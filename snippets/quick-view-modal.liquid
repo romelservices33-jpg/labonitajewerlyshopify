@@ -329,6 +329,16 @@
         <span class="mock-camera-label" style="font-size:0.75rem; font-weight:700; letter-spacing:0.12em; text-transform:uppercase; color:var(--color-royal-navy, #08195B);">Oro Sólido Certificado</span>
       </div>
       <span class="modal-floating-gold-badge" id="modalBadge">Oro 100% Auténtico</span>
+      <div id="modalEngravingLoader" style="display:none; position:absolute; inset:0; z-index:12; background:rgba(255,253,247,0.8); backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px); align-items:center; justify-content:center; flex-direction:column; gap:10px; text-align:center; padding:18px;">
+        <div style="width:34px; height:34px; border:3px solid rgba(209,176,84,0.28); border-top-color:#B8902E; border-radius:50%; animation:modalEngSpin 0.85s linear infinite;"></div>
+        <span style="font-size:0.82rem; font-weight:800; color:#08195B;">Grabando tu nombre en la joya...</span>
+        <span style="font-size:0.7rem; color:#64748B;">Solo tomará unos segundos</span>
+      </div>
+      <div id="modalEngravingBadgeBar" style="display:none; position:absolute; top:14px; right:14px; z-index:11; align-items:center; gap:6px; background:rgba(8,25,91,0.92); color:#FFF; padding:5px 8px 5px 11px; border-radius:999px; font-size:0.7rem; font-weight:700; box-shadow:0 6px 16px rgba(8,25,91,0.22); border:1px solid rgba(209,176,84,0.55);">
+        <span id="modalEngravingBadgeText" style="color:#F5DF97;">✦ Vista con grabado</span>
+        <button type="button" id="modalEngravingToggleBtn" onclick="event.stopPropagation(); toggleModalEngravingPhoto();" style="border:none; background:rgba(255,255,255,0.16); color:#FFF; font-size:0.66rem; font-weight:700; padding:3px 8px; border-radius:999px; cursor:pointer;">Ver original</button>
+      </div>
+      <style>@keyframes modalEngSpin { to { transform: rotate(360deg); } }</style>
     </div>
 
     <!-- Right Details & Selectors -->
@@ -358,20 +368,19 @@
       <div id="modalFreeEngravingBanner" style="display:none; flex-direction:column; margin:0 0 12px; padding:12px; border-radius:12px; background:linear-gradient(135deg, rgba(209,176,84,0.16), rgba(209,176,84,0.05)); border:1.5px solid rgba(209,176,84,0.55); color:#08195B; gap:8px;">
         <div style="font-size:0.8rem; font-weight:800; display:flex; align-items:center; gap:6px;">
           <span style="color:#B8902E; font-size:0.95rem;">✦</span>
-          <span>Grabado del nombre <strong>GRATIS</strong> — Vista Previa en Vivo</span>
+          <span>Grabado del nombre <strong>GRATIS</strong></span>
         </div>
-        <div style="display:flex; align-items:center; justify-content:center; padding:9px 6px; background:radial-gradient(circle at 50% 40%, #FFFDF7, #F3EDE0); border-radius:9px; border:1px solid rgba(209,176,84,0.35);">
-          <div style="height:4px; width:20px; background:repeating-linear-gradient(90deg,#B8892B 0 5px,#F5DF97 5px 8px); border-radius:2px;"></div>
-          <div style="min-width:160px; max-width:230px; flex:1; height:36px; border-radius:18px; background:linear-gradient(180deg,#FCE8A6 0%,#DFB852 46%,#C3922E 54%,#F4D986 100%); box-shadow:inset 0 1px 2px rgba(255,255,255,0.75), inset 0 -2px 3px rgba(120,82,12,0.45), 0 4px 10px rgba(8,25,91,0.12); border:1px solid #B5872A; display:flex; align-items:center; justify-content:center; padding:0 12px; overflow:hidden;">
-            <span id="modalEngravingPreview" style="font-family:'Georgia','Times New Roman',serif; font-style:italic; font-size:1.05rem; font-weight:700; color:rgba(82,53,8,0.88); text-shadow:0 1px 0 rgba(255,244,200,0.85); letter-spacing:0.04em; white-space:nowrap;">Tu Nombre</span>
-          </div>
-          <div style="height:4px; width:20px; background:repeating-linear-gradient(90deg,#B8892B 0 5px,#F5DF97 5px 8px); border-radius:2px;"></div>
+        <div style="display:flex; gap:6px; align-items:stretch; flex-wrap:wrap;">
+          <input type="text" id="modalEngravingInput" maxlength="16" placeholder="Escribe el nombre (ej. Mateo)..." onkeydown="if(event.key==='Enter'){event.preventDefault();generateModalEngravingPreview();}" style="flex:1; min-width:140px; padding:8px 10px; border-radius:8px; border:1px solid rgba(8,25,91,0.22); background:#FFFFFF; color:#08195B; font-size:0.8rem; font-weight:600; outline:none;">
+          <button type="button" id="modalEngravingGenBtn" onclick="generateModalEngravingPreview()" style="padding:8px 15px; border-radius:8px; border:none; background:linear-gradient(135deg,#08195B,#122B86); color:#F8E3A3; font-size:0.78rem; font-weight:800; cursor:pointer; white-space:nowrap;">Generar</button>
         </div>
-        <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
-          <input type="text" id="modalEngravingInput" maxlength="14" placeholder="Escribe el nombre (ej. Mateo)..." oninput="updateModalEngravingPreview()" style="flex:1; min-width:140px; padding:7px 10px; border-radius:8px; border:1px solid rgba(8,25,91,0.22); background:#FFFFFF; color:#08195B; font-size:0.8rem; font-weight:600; outline:none;">
-          <button type="button" class="modal-eng-font-btn active" data-font="Cursiva Elegante" onclick="setModalEngravingFont(this)" style="padding:6px 9px; border-radius:7px; border:1px solid #08195B; background:#08195B; color:#FFF; font-size:0.72rem; font-weight:700; cursor:pointer;">Cursiva</button>
-          <button type="button" class="modal-eng-font-btn" data-font="Clásica Mayúscula" onclick="setModalEngravingFont(this)" style="padding:6px 9px; border-radius:7px; border:1px solid rgba(8,25,91,0.25); background:#FFF; color:#08195B; font-size:0.72rem; font-weight:700; cursor:pointer;">Clásica</button>
+        <div style="display:flex; gap:5px; align-items:center; flex-wrap:wrap;">
+          <span style="font-size:0.7rem; font-weight:700; color:#475569;">Estilo:</span>
+          <button type="button" class="modal-eng-font-btn active" data-style="cursiva" data-font="Cursiva Elegante" onclick="setModalEngravingFont(this)" style="padding:4px 9px; border-radius:999px; border:1px solid #08195B; background:#08195B; color:#FFF; font-size:0.7rem; font-weight:700; cursor:pointer;">Cursiva</button>
+          <button type="button" class="modal-eng-font-btn" data-style="clasica" data-font="Clásica Mayúscula" onclick="setModalEngravingFont(this)" style="padding:4px 9px; border-radius:999px; border:1px solid rgba(8,25,91,0.25); background:#FFF; color:#08195B; font-size:0.7rem; font-weight:700; cursor:pointer;">Clásica</button>
+          <button type="button" class="modal-eng-font-btn" data-style="moderna" data-font="Moderna Fina" onclick="setModalEngravingFont(this)" style="padding:4px 9px; border-radius:999px; border:1px solid rgba(8,25,91,0.25); background:#FFF; color:#08195B; font-size:0.7rem; font-weight:700; cursor:pointer;">Moderna</button>
         </div>
+        <div id="modalEngravingStatus" style="font-size:0.7rem; color:#475569;">Escribe el nombre y presiona <strong>Generar</strong> para verlo sobre la joya.</div>
       </div>
 
       <!-- Variant Selector: Pureza / Metal (Real registered karat only, or options if real variants exist) -->
@@ -415,7 +424,7 @@
           </tr>
           <tr id="modalFreeEngravingRow" style="display:none;">
             <td class="spec-name">Personalización</td>
-            <td class="spec-val" style="color:#059669; font-weight:800;">✦ Grabado del nombre del niño GRATIS</td>
+            <td class="spec-val" style="color:#059669; font-weight:800;">✦ Grabado personalizado GRATIS</td>
           </tr>
           <tr>
             <td class="spec-name">Garantía Oficial</td>
@@ -707,6 +716,7 @@
       badge: badge,
       variantId: variantId,
       sku: sku,
+      search: card.getAttribute('data-search') || '',
       url: productUrl,
       hasMultipleKaratVariants: false
     };
@@ -726,6 +736,11 @@
     var safeIdx = ((idx % total) + total) % total;
     currentModalProduct.activeImageIdx = safeIdx;
     currentModalProduct.imgSrc = currentModalProduct.images[safeIdx];
+    modalShowingEngraving = false;
+    var toggleBtn = document.getElementById('modalEngravingToggleBtn');
+    var badgeText = document.getElementById('modalEngravingBadgeText');
+    if (toggleBtn) toggleBtn.textContent = 'Ver con grabado';
+    if (badgeText) badgeText.textContent = 'Foto original';
     var imgEl = document.getElementById('modalMainImg');
     if (imgEl) {
       imgEl.src = currentModalProduct.imgSrc;
@@ -974,14 +989,24 @@
       specSize.textContent = p.selectedSize || 'Estándar / Ajustable';
     }
 
-    var isFreeEngraving = /manilla id|placa lisa|grabado gratis/i.test(p.title || '');
+    var isFreeEngraving = /manilla id|placa lisa|dije ovalado liso|dije placa|esclava|medalla lisa|grabado gratis|grabable/i.test((p.title || '') + ' ' + (p.search || ''));
     var engBanner = document.getElementById('modalFreeEngravingBanner');
     var engRow = document.getElementById('modalFreeEngravingRow');
     if (engBanner) engBanner.style.display = isFreeEngraving ? 'flex' : 'none';
     if (engRow) engRow.style.display = isFreeEngraving ? 'table-row' : 'none';
     var engInpReset = document.getElementById('modalEngravingInput');
     if (engInpReset) engInpReset.value = '';
-    if (typeof updateModalEngravingPreview === 'function') updateModalEngravingPreview();
+    modalGeneratedEngravingImg = '';
+    modalShowingEngraving = false;
+    var mBadgeBar = document.getElementById('modalEngravingBadgeBar');
+    if (mBadgeBar) mBadgeBar.style.display = 'none';
+    var mLoader = document.getElementById('modalEngravingLoader');
+    if (mLoader) mLoader.style.display = 'none';
+    var mStatus = document.getElementById('modalEngravingStatus');
+    if (mStatus) {
+      mStatus.style.color = '#475569';
+      mStatus.innerHTML = 'Escribe el nombre y presiona <strong>Generar</strong> para verlo sobre la joya.';
+    }
 
     // Reset Qty
     var qtyInput = document.getElementById('modalQtyInput');
@@ -1024,30 +1049,14 @@
   }
 
   var modalEngravingStyle = 'Cursiva Elegante';
-
-  function updateModalEngravingPreview() {
-    var inp = document.getElementById('modalEngravingInput');
-    var prev = document.getElementById('modalEngravingPreview');
-    if (!prev) return;
-    var val = inp ? inp.value.trim() : '';
-    prev.textContent = val || 'Tu Nombre';
-    if (modalEngravingStyle === 'Clásica Mayúscula') {
-      prev.style.fontFamily = "'Plus Jakarta Sans', Arial, sans-serif";
-      prev.style.fontStyle = 'normal';
-      prev.style.textTransform = 'uppercase';
-      prev.style.letterSpacing = '0.14em';
-      prev.style.fontSize = '0.9rem';
-    } else {
-      prev.style.fontFamily = "'Georgia', 'Times New Roman', serif";
-      prev.style.fontStyle = 'italic';
-      prev.style.textTransform = 'none';
-      prev.style.letterSpacing = '0.04em';
-      prev.style.fontSize = '1.05rem';
-    }
-  }
+  var modalEngravingStyleKey = 'cursiva';
+  var modalGeneratedEngravingImg = '';
+  var modalShowingEngraving = false;
+  var modalEngravingApiUrl = 'https://la-bonita-crm.vercel.app/api/storefront/engraving-preview';
 
   function setModalEngravingFont(btn) {
     modalEngravingStyle = btn.getAttribute('data-font') || 'Cursiva Elegante';
+    modalEngravingStyleKey = btn.getAttribute('data-style') || 'cursiva';
     document.querySelectorAll('.modal-eng-font-btn').forEach(function(b) {
       var active = (b === btn);
       b.classList.toggle('active', active);
@@ -1055,7 +1064,94 @@
       b.style.color = active ? '#FFF' : '#08195B';
       b.style.borderColor = active ? '#08195B' : 'rgba(8,25,91,0.25)';
     });
-    updateModalEngravingPreview();
+  }
+
+  function toggleModalEngravingPhoto() {
+    var imgEl = document.getElementById('modalMainImg');
+    var toggleBtn = document.getElementById('modalEngravingToggleBtn');
+    var badgeText = document.getElementById('modalEngravingBadgeText');
+    if (!imgEl || !modalGeneratedEngravingImg || !currentModalProduct) return;
+    var origUrl = (currentModalProduct.images && currentModalProduct.images[0]) || currentModalProduct.imgSrc || '';
+    if (modalShowingEngraving) {
+      if (origUrl) imgEl.src = origUrl;
+      modalShowingEngraving = false;
+      if (toggleBtn) toggleBtn.textContent = 'Ver con grabado';
+      if (badgeText) badgeText.textContent = 'Foto original';
+    } else {
+      imgEl.src = modalGeneratedEngravingImg;
+      modalShowingEngraving = true;
+      if (toggleBtn) toggleBtn.textContent = 'Ver original';
+      var inp = document.getElementById('modalEngravingInput');
+      var nm = inp ? inp.value.trim() : '';
+      if (badgeText) badgeText.textContent = nm ? ('✦ Grabado: ' + nm) : '✦ Vista con grabado';
+    }
+  }
+
+  function generateModalEngravingPreview() {
+    if (!currentModalProduct) return;
+    var inp = document.getElementById('modalEngravingInput');
+    var btn = document.getElementById('modalEngravingGenBtn');
+    var statusEl = document.getElementById('modalEngravingStatus');
+    var loader = document.getElementById('modalEngravingLoader');
+    var imgEl = document.getElementById('modalMainImg');
+    var badgeBar = document.getElementById('modalEngravingBadgeBar');
+    var badgeText = document.getElementById('modalEngravingBadgeText');
+    var toggleBtn = document.getElementById('modalEngravingToggleBtn');
+    var name = inp ? inp.value.trim().slice(0, 16) : '';
+    if (!name) {
+      if (statusEl) {
+        statusEl.style.color = '#B45309';
+        statusEl.textContent = 'Escribe primero el nombre que deseas grabar.';
+      }
+      if (inp) inp.focus();
+      return;
+    }
+    var origUrl = (currentModalProduct.images && currentModalProduct.images[0]) || currentModalProduct.imgSrc || (imgEl ? imgEl.src : '');
+    if (origUrl && origUrl.indexOf('//') === 0) origUrl = 'https:' + origUrl;
+
+    if (btn) { btn.disabled = true; btn.textContent = 'Generando...'; btn.style.opacity = '0.72'; }
+    if (loader) loader.style.display = 'flex';
+    if (statusEl) { statusEl.style.color = '#08195B'; statusEl.textContent = 'Preparando vista del grabado sobre la joya...'; }
+
+    fetch(modalEngravingApiUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        name: name,
+        style: modalEngravingStyleKey,
+        imageUrl: origUrl,
+        productTitle: currentModalProduct.title || ''
+      })
+    })
+    .then(function(res) { return res.json().then(function(d) { return { ok: res.ok, data: d }; }); })
+    .then(function(out) {
+      if (!out.ok || !out.data || !out.data.ok || !out.data.imageDataUrl) {
+        throw new Error((out.data && out.data.error) || 'No se pudo generar la vista previa.');
+      }
+      modalGeneratedEngravingImg = out.data.imageDataUrl;
+      modalShowingEngraving = true;
+      if (imgEl) {
+        imgEl.src = modalGeneratedEngravingImg;
+        imgEl.style.display = 'block';
+      }
+      if (badgeBar) badgeBar.style.display = 'inline-flex';
+      if (badgeText) badgeText.textContent = '✦ Grabado: ' + name;
+      if (toggleBtn) toggleBtn.textContent = 'Ver original';
+      if (statusEl) {
+        statusEl.style.color = '#059669';
+        statusEl.innerHTML = '✓ Vista previa lista con <strong>' + name.replace(/</g, '&lt;') + '</strong> (' + modalEngravingStyle + ').';
+      }
+    })
+    .catch(function(err) {
+      if (statusEl) {
+        statusEl.style.color = '#DC2626';
+        statusEl.textContent = (err && err.message) ? err.message : 'Intenta nuevamente en unos segundos.';
+      }
+    })
+    .finally(function() {
+      if (loader) loader.style.display = 'none';
+      if (btn) { btn.disabled = false; btn.textContent = 'Generar'; btn.style.opacity = '1'; }
+    });
   }
 
   function addModalProductToCart() {
@@ -1073,7 +1169,7 @@
 
     var engBanner = document.getElementById('modalFreeEngravingBanner');
     var engInp = document.getElementById('modalEngravingInput');
-    var engName = (engBanner && engBanner.style.display !== 'none' && engInp) ? engInp.value.trim().slice(0, 14) : '';
+    var engName = (engBanner && engBanner.style.display !== 'none' && engInp) ? engInp.value.trim().slice(0, 16) : '';
     var cartPayload = { id: Number(variantId), quantity: qty };
     if (engName) {
       cartPayload.properties = {

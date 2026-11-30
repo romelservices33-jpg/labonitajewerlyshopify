@@ -408,7 +408,26 @@
   </button>
 
   <div class="cat-slider-track" id="catSliderTrack">
-  <!-- Card 1: Aretes (Prendas pequeñas al frente) -->
+  <!-- Card 1: Anillos (Protagonista al frente) -->
+  <a href="#catalogo" onclick="handleNavCategory(event, 'anillos')" class="cat-square-card" data-cat-link="anillos" aria-label="Ver Colección de Anillos">
+  <div class="cat-card-header">
+  <span class="cat-card-label">Destacado</span>
+  <h3 class="cat-card-title">Anillos</h3>
+  </div>
+  <div class="cat-card-img-wrap">
+  <img src="{{ 'collection-anillos.jpg' | asset_img_url: '640x640' }}" alt="Anillos de Oro 10K y 14K" class="cat-square-img" width="640" height="640" loading="lazy" decoding="async">
+  </div>
+  <div class="cat-card-footer">
+  <span class="cat-pill-btn">
+  <span>Ver Colección</span>
+  <svg class="cat-pill-arrow" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 12h14M12 5l7 7-7 7"/>
+  </svg>
+  </span>
+  </div>
+  </a>
+
+  <!-- Card 2: Aretes -->
   <a href="#catalogo" onclick="handleNavCategory(event, 'aretes')" class="cat-square-card" data-cat-link="aretes" aria-label="Ver Colección de Aretes">
   <div class="cat-card-header">
   <span class="cat-card-label">Categorías</span>
@@ -427,14 +446,14 @@
   </div>
   </a>
 
-  <!-- Card 2: Anillos -->
-  <a href="#catalogo" onclick="handleNavCategory(event, 'anillos')" class="cat-square-card" data-cat-link="anillos" aria-label="Ver Colección de Anillos">
+  <!-- Card 3: Pulseras -->
+  <a href="#catalogo" onclick="handleNavCategory(event, 'pulseras')" class="cat-square-card" data-cat-link="pulseras" aria-label="Ver Colección de Pulseras">
   <div class="cat-card-header">
   <span class="cat-card-label">Categorías</span>
-  <h3 class="cat-card-title">Anillos</h3>
+  <h3 class="cat-card-title">Pulseras</h3>
   </div>
   <div class="cat-card-img-wrap">
-  <img src="{{ 'collection-anillos.jpg' | asset_img_url: '640x640' }}" alt="Anillos de Oro 10K y 14K" class="cat-square-img" width="640" height="640" loading="lazy" decoding="async">
+  <img src="{{ 'collection-pulseras.jpg' | asset_img_url: '640x640' }}" alt="Pulseras y Manillas de Oro 10K y 14K" class="cat-square-img" width="640" height="640" loading="lazy" decoding="async">
   </div>
   <div class="cat-card-footer">
   <span class="cat-pill-btn">
@@ -446,7 +465,26 @@
   </div>
   </a>
 
-  <!-- Card 3: Dijes & Medallas -->
+  <!-- Card 4: Cadenas -->
+  <a href="#catalogo" onclick="handleNavCategory(event, 'cadenas')" class="cat-square-card" data-cat-link="cadenas" aria-label="Ver Colección de Cadenas">
+  <div class="cat-card-header">
+  <span class="cat-card-label">Categorías</span>
+  <h3 class="cat-card-title">Cadenas</h3>
+  </div>
+  <div class="cat-card-img-wrap">
+  <img src="{{ 'collection-cadenas.jpg' | asset_img_url: '640x640' }}" alt="Cadenas de Oro 10K y 14K" class="cat-square-img" width="640" height="640" loading="lazy" decoding="async">
+  </div>
+  <div class="cat-card-footer">
+  <span class="cat-pill-btn">
+  <span>Ver Colección</span>
+  <svg class="cat-pill-arrow" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 12h14M12 5l7 7-7 7"/>
+  </svg>
+  </span>
+  </div>
+  </a>
+
+  <!-- Card 5: Dijes & Medallas -->
   <a href="#catalogo" onclick="handleNavCategory(event, 'dijes')" class="cat-square-card" data-cat-link="dijes" aria-label="Ver Colección de Dijes">
   <div class="cat-card-header">
   <span class="cat-card-label">Categorías</span>
@@ -465,14 +503,14 @@
   </div>
   </a>
 
-  <!-- Card 4: Piercings -->
-  <a href="#catalogo" onclick="handleNavCategory(event, 'piercings')" class="cat-square-card" data-cat-link="piercings" aria-label="Ver Colección de Piercings">
+  <!-- Card 6: Cadenas Cubanas -->
+  <a href="#catalogo" onclick="handleNavCategory(event, 'cuban')" class="cat-square-card" data-cat-link="cuban" aria-label="Ver Colección Cadenas Cubanas">
   <div class="cat-card-header">
-  <span class="cat-card-label">Nueva Colección</span>
-  <h3 class="cat-card-title">Piercings</h3>
+  <span class="cat-card-label">Especialidad</span>
+  <h3 class="cat-card-title">Cadenas Cubanas</h3>
   </div>
   <div class="cat-card-img-wrap">
-  <img src="{{ 'collection-piercings.jpg' | asset_img_url: '640x640' }}" alt="Piercings de Oro 10K y 14K" class="cat-square-img" width="640" height="640" loading="lazy" decoding="async">
+  <img src="{{ 'collection-cuban.jpg' | asset_img_url: '640x640' }}" alt="Cadenas Cubanas Miami de Oro" class="cat-square-img" width="640" height="640" loading="lazy" decoding="async">
   </div>
   <div class="cat-card-footer">
   <span class="cat-pill-btn">
@@ -484,7 +522,7 @@
   </div>
   </a>
 
-  <!-- Card 5: Niños & Bebés -->
+  <!-- Card 7: Niños & Bebés -->
   {%- assign ninos_fallback_img = 'collection-dijes.jpg' | asset_img_url: '640x640' -%}
   {%- assign ninos_card_img = '' -%}
   {%- if collections['ninos'].products.first.featured_image != blank -%}
@@ -508,52 +546,14 @@
   </div>
   </a>
 
-  <!-- Card 6: Pulseras -->
-  <a href="#catalogo" onclick="handleNavCategory(event, 'pulseras')" class="cat-square-card" data-cat-link="pulseras" aria-label="Ver Colección de Pulseras">
+  <!-- Card 8: Piercings -->
+  <a href="#catalogo" onclick="handleNavCategory(event, 'piercings')" class="cat-square-card" data-cat-link="piercings" aria-label="Ver Colección de Piercings">
   <div class="cat-card-header">
-  <span class="cat-card-label">Categorías</span>
-  <h3 class="cat-card-title">Pulseras</h3>
+  <span class="cat-card-label">Nueva Colección</span>
+  <h3 class="cat-card-title">Piercings</h3>
   </div>
   <div class="cat-card-img-wrap">
-  <img src="{{ 'collection-pulseras.jpg' | asset_img_url: '640x640' }}" alt="Pulseras y Manillas de Oro 10K y 14K" class="cat-square-img" width="640" height="640" loading="lazy" decoding="async">
-  </div>
-  <div class="cat-card-footer">
-  <span class="cat-pill-btn">
-  <span>Ver Colección</span>
-  <svg class="cat-pill-arrow" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-  <path d="M5 12h14M12 5l7 7-7 7"/>
-  </svg>
-  </span>
-  </div>
-  </a>
-
-  <!-- Card 7: Cadenas -->
-  <a href="#catalogo" onclick="handleNavCategory(event, 'cadenas')" class="cat-square-card" data-cat-link="cadenas" aria-label="Ver Colección de Cadenas">
-  <div class="cat-card-header">
-  <span class="cat-card-label">Categorías</span>
-  <h3 class="cat-card-title">Cadenas</h3>
-  </div>
-  <div class="cat-card-img-wrap">
-  <img src="{{ 'collection-cadenas.jpg' | asset_img_url: '640x640' }}" alt="Cadenas de Oro 10K y 14K" class="cat-square-img" width="640" height="640" loading="lazy" decoding="async">
-  </div>
-  <div class="cat-card-footer">
-  <span class="cat-pill-btn">
-  <span>Ver Colección</span>
-  <svg class="cat-pill-arrow" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-  <path d="M5 12h14M12 5l7 7-7 7"/>
-  </svg>
-  </span>
-  </div>
-  </a>
-
-  <!-- Card 8: Cadenas Cubanas -->
-  <a href="#catalogo" onclick="handleNavCategory(event, 'cuban')" class="cat-square-card" data-cat-link="cuban" aria-label="Ver Colección Cadenas Cubanas">
-  <div class="cat-card-header">
-  <span class="cat-card-label">Especialidad</span>
-  <h3 class="cat-card-title">Cadenas Cubanas</h3>
-  </div>
-  <div class="cat-card-img-wrap">
-  <img src="{{ 'collection-cuban.jpg' | asset_img_url: '640x640' }}" alt="Cadenas Cubanas Miami de Oro" class="cat-square-img" width="640" height="640" loading="lazy" decoding="async">
+  <img src="{{ 'collection-piercings.jpg' | asset_img_url: '640x640' }}" alt="Piercings de Oro 10K y 14K" class="cat-square-img" width="640" height="640" loading="lazy" decoding="async">
   </div>
   <div class="cat-card-footer">
   <span class="cat-pill-btn">
@@ -1337,14 +1337,14 @@
   <!-- Category Tabs -->
   <nav class="catalog-category-tabs" id="catalogCategoryTabs" aria-label="Filtrar por colección">
   <button class="cat-tab-btn active" data-cat="todos" onclick="filterCatalog('todos', this)">Todas</button>
-  <button class="cat-tab-btn" data-cat="cadenas" onclick="filterCatalog('cadenas', this)">Cadenas</button>
-  <button class="cat-tab-btn" data-cat="cuban" onclick="filterCatalog('cuban', this)">Cadenas Cubanas</button>
   <button class="cat-tab-btn" data-cat="anillos" onclick="filterCatalog('anillos', this)">Anillos</button>
   <button class="cat-tab-btn" data-cat="aretes" onclick="filterCatalog('aretes', this)">Aretes</button>
   <button class="cat-tab-btn" data-cat="pulseras" onclick="filterCatalog('pulseras', this)">Pulseras</button>
+  <button class="cat-tab-btn" data-cat="cadenas" onclick="filterCatalog('cadenas', this)">Cadenas</button>
+  <button class="cat-tab-btn" data-cat="cuban" onclick="filterCatalog('cuban', this)">Cadenas Cubanas</button>
   <button class="cat-tab-btn" data-cat="dijes" onclick="filterCatalog('dijes', this)">Dijes & Medallas</button>
-  <button class="cat-tab-btn" data-cat="piercings" onclick="filterCatalog('piercings', this)">Piercings</button>
   <button class="cat-tab-btn" data-cat="ninos" onclick="filterCatalog('ninos', this)">Niños</button>
+  <button class="cat-tab-btn" data-cat="piercings" onclick="filterCatalog('piercings', this)">Piercings</button>
   <button class="cat-tab-btn" data-cat="relojes" onclick="filterCatalog('relojes', this)">Relojes</button>
   <button class="cat-tab-btn" data-cat="combos" onclick="filterCatalog('combos', this)">Combos</button>
   </nav>
@@ -2903,10 +2903,10 @@
 
   <!-- STOREFRONT JAVASCRIPT CONTROLLER -->
   <script>
-  /* Catalog Dynamic Responsive Pagination & Filtering Engine (8 on Desktop, 6 on Mobile) */
+  /* Catalog Dynamic Responsive Pagination & Filtering Engine (16 on Desktop, 12 on Mobile) */
   var catalogPage = 1;
   function getCatalogPerPage() {
-  return (window.innerWidth && window.innerWidth <= 860) ? 6 : 8;
+  return (window.innerWidth && window.innerWidth <= 860) ? 12 : 16;
   }
   var currentCatalogCategory = 'todos';
   var activeCatalogKidsSubcat = 'all';
@@ -3105,20 +3105,46 @@
   return (parseFloat(a.getAttribute('data-weight')) || 0) - (parseFloat(b.getAttribute('data-weight')) || 0);
   });
   } else {
-  var smallPriorityCats = { aretes: 0, anillos: 0, dijes: 0, piercings: 0, ninos: 0, pulseras: 0 };
+  // Default curated order: Anillos at the front, alternated across categories (never clumping dijes together)
   cards.sort(function(a, b) {
-  var catA = (a.getAttribute('data-category') || '').toLowerCase();
-  var catB = (b.getAttribute('data-category') || '').toLowerCase();
-  var tierA = (catA in smallPriorityCats) ? 0 : 1;
-  var tierB = (catB in smallPriorityCats) ? 0 : 1;
-  if (tierA !== tierB) return tierA - tierB;
-  var priceA = parseFloat(a.getAttribute('data-price')) || 0;
-  var priceB = parseFloat(b.getAttribute('data-price')) || 0;
-  if (tierA === 0 && priceA !== priceB) return priceA - priceB;
-  var orderA = parseInt(a.getAttribute('data-default-order')) || 0;
-  var orderB = parseInt(b.getAttribute('data-default-order')) || 0;
-  return orderA - orderB;
+  return (parseInt(a.getAttribute('data-default-order')) || 0) - (parseInt(b.getAttribute('data-default-order')) || 0);
   });
+  var buckets = {};
+  cards.forEach(function(card) {
+  var rawCat = (card.getAttribute('data-category') || '').toLowerCase();
+  var tokens = rawCat.split(/\s+/).filter(Boolean);
+  var key = 'other';
+  if (tokens.indexOf('anillos') !== -1 && tokens.indexOf('ninos') === -1) key = 'anillos';
+  else if (tokens.indexOf('cuban') !== -1) key = 'cuban';
+  else if (tokens.indexOf('pulseras') !== -1) key = 'pulseras';
+  else if (tokens.indexOf('ninos') !== -1) key = 'ninos';
+  else if (tokens.indexOf('aretes') !== -1) key = 'aretes';
+  else if (tokens.indexOf('cadenas') !== -1) key = 'cadenas';
+  else if (tokens.indexOf('dijes') !== -1) key = 'dijes';
+  else if (tokens.indexOf('piercings') !== -1) key = 'piercings';
+  else if (tokens.indexOf('relojes') !== -1) key = 'relojes';
+  if (!buckets[key]) buckets[key] = [];
+  buckets[key].push(card);
+  });
+  var cycle = ['anillos', 'aretes', 'pulseras', 'anillos', 'cadenas', 'dijes', 'anillos', 'cuban', 'ninos', 'aretes', 'anillos', 'cadenas', 'dijes', 'piercings', 'relojes', 'other'];
+  var interleaved = [];
+  var guard = 0;
+  while (interleaved.length < cards.length && guard < 5000) {
+  guard++;
+  var addedInPass = false;
+  for (var i = 0; i < cycle.length; i++) {
+  var k = cycle[i];
+  if (buckets[k] && buckets[k].length > 0) {
+  interleaved.push(buckets[k].shift());
+  addedInPass = true;
+  }
+  }
+  if (!addedInPass) break;
+  }
+  if (interleaved.length === cards.length) {
+  cards.length = 0;
+  for (var j = 0; j < interleaved.length; j++) cards.push(interleaved[j]);
+  }
   }
   return cards;
   }

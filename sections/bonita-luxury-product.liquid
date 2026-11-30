@@ -708,6 +708,18 @@
 
         <span class="pdp-floating-badge" id="pdpKaratBadge">Oro {{ karat_tag }} Sólido</span>
 
+        <!-- Real-Photo Engraving Loading & Toggle Overlay -->
+        <div id="pdpEngravingLoader" style="display:none; position:absolute; inset:0; z-index:9; background:rgba(255,253,247,0.78); backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px); align-items:center; justify-content:center; flex-direction:column; gap:10px; text-align:center; padding:18px;">
+          <div style="width:36px; height:36px; border:3px solid rgba(209,176,84,0.28); border-top-color:#B8902E; border-radius:50%; animation:pdpEngSpin 0.85s linear infinite;"></div>
+          <span style="font-size:0.84rem; font-weight:800; color:#08195B; letter-spacing:0.02em;">Grabando tu nombre en la joya...</span>
+          <span style="font-size:0.72rem; color:#64748B;">Solo tomará unos segundos</span>
+        </div>
+        <div id="pdpEngravingBadgeBar" style="display:none; position:absolute; top:14px; right:14px; z-index:8; align-items:center; gap:6px; background:rgba(8,25,91,0.92); color:#FFF; padding:5px 8px 5px 11px; border-radius:999px; font-size:0.72rem; font-weight:700; box-shadow:0 6px 16px rgba(8,25,91,0.22); border:1px solid rgba(209,176,84,0.55);">
+          <span id="pdpEngravingBadgeText" style="color:#F5DF97;">✦ Vista con grabado</span>
+          <button type="button" id="pdpEngravingToggleBtn" onclick="togglePdpEngravingPhoto()" style="border:none; background:rgba(255,255,255,0.16); color:#FFF; font-size:0.68rem; font-weight:700; padding:3px 8px; border-radius:999px; cursor:pointer;">Ver original</button>
+        </div>
+        <style>@keyframes pdpEngSpin { to { transform: rotate(360deg); } }</style>
+
         {%- if product.images.size > 1 -%}
           <div class="pdp-thumbs-row">
             {%- for image in product.images -%}
@@ -767,28 +779,29 @@
           </div>
           {%- assign pdp_tags_str = product.tags | join: ' ' | downcase -%}
           {%- assign pdp_title_low = product.title | downcase -%}
-          {%- if pdp_tags_str contains 'grabado gratis' or pdp_title_low contains 'manilla id' or pdp_title_low contains 'placa lisa' -%}
+          {%- assign pdp_is_engravable = false -%}
+          {%- if pdp_tags_str contains 'grabado gratis' or pdp_tags_str contains 'grabable' or pdp_title_low contains 'manilla id' or pdp_title_low contains 'placa lisa' or pdp_title_low contains 'dije ovalado liso' or pdp_title_low contains 'dije placa' or pdp_title_low contains 'esclava' or pdp_title_low contains 'medalla lisa' -%}
+            {%- assign pdp_is_engravable = true -%}
+          {%- endif -%}
+          {%- if pdp_is_engravable -%}
             <div style="margin:0 0 14px; padding:14px; border-radius:14px; background:linear-gradient(135deg, rgba(209,176,84,0.16), rgba(209,176,84,0.05)); border:1.5px solid rgba(209,176,84,0.55); color:#08195B;">
-              <div style="font-size:0.84rem; font-weight:800; display:flex; align-items:center; gap:7px; margin-bottom:10px;">
+              <div style="font-size:0.84rem; font-weight:800; display:flex; align-items:center; gap:7px; margin-bottom:8px;">
                 <span style="color:#B8902E; font-size:1rem;">✦</span>
-                <span>Grabado del Nombre <strong>TOTALMENTE GRATIS</strong> — Vista Previa en Vivo</span>
+                <span>Grabado del Nombre <strong>TOTALMENTE GRATIS</strong></span>
               </div>
-              <!-- Realistic 10K Gold Bracelet Plate Preview -->
-              <div style="display:flex; align-items:center; justify-content:center; padding:12px 8px; margin-bottom:10px; background:radial-gradient(circle at 50% 40%, #FFFDF7, #F3EDE0); border-radius:10px; border:1px solid rgba(209,176,84,0.35);">
-                <div style="height:5px; width:26px; background:repeating-linear-gradient(90deg,#B8892B 0 6px,#F5DF97 6px 10px); border-radius:3px;"></div>
-                <div style="min-width:190px; max-width:260px; flex:1; height:42px; border-radius:21px; background:linear-gradient(180deg,#FCE8A6 0%,#DFB852 46%,#C3922E 54%,#F4D986 100%); box-shadow:inset 0 2px 3px rgba(255,255,255,0.75), inset 0 -2px 4px rgba(120,82,12,0.45), 0 6px 14px rgba(8,25,91,0.14); border:1px solid #B5872A; display:flex; align-items:center; justify-content:center; padding:0 16px; overflow:hidden;">
-                  <span id="pdpEngravingPreview" style="font-family:'Georgia','Times New Roman',serif; font-style:italic; font-size:1.15rem; font-weight:700; color:rgba(82,53,8,0.88); text-shadow:0 1px 0 rgba(255,244,200,0.85), 0 -1px 0 rgba(70,44,4,0.35); letter-spacing:0.04em; white-space:nowrap;">Tu Nombre</span>
-                </div>
-                <div style="height:5px; width:26px; background:repeating-linear-gradient(90deg,#B8892B 0 6px,#F5DF97 6px 10px); border-radius:3px;"></div>
+              <div style="display:flex; gap:8px; align-items:stretch; flex-wrap:wrap; margin-bottom:8px;">
+                <input type="text" id="pdpEngravingInput" maxlength="16" placeholder="Escribe el nombre (ej. Mateo, Sofía)..." onkeydown="if(event.key==='Enter'){event.preventDefault();generatePdpEngravingPreview();}" style="flex:1; min-width:165px; padding:9px 12px; border-radius:9px; border:1px solid rgba(8,25,91,0.22); background:#FFFFFF; color:#08195B; font-size:0.85rem; font-weight:600; outline:none;">
+                <button type="button" id="pdpEngravingGenBtn" onclick="generatePdpEngravingPreview()" style="padding:9px 18px; border-radius:9px; border:none; background:linear-gradient(135deg,#08195B,#122B86); color:#F8E3A3; font-size:0.82rem; font-weight:800; letter-spacing:0.03em; cursor:pointer; box-shadow:0 4px 12px rgba(8,25,91,0.18); white-space:nowrap;">Generar</button>
               </div>
-              <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-                <input type="text" id="pdpEngravingInput" maxlength="14" placeholder="Escribe el nombre (ej. Mateo, Sofía)..." oninput="updatePdpEngravingPreview()" style="flex:1; min-width:170px; padding:8px 11px; border-radius:8px; border:1px solid rgba(8,25,91,0.22); background:#FFFFFF; color:#08195B; font-size:0.84rem; font-weight:600; outline:none;">
-                <div style="display:inline-flex; gap:4px;">
-                  <button type="button" class="pdp-eng-font-btn active" data-font="Cursiva Elegante" onclick="setPdpEngravingFont(this)" style="padding:7px 10px; border-radius:8px; border:1px solid #08195B; background:#08195B; color:#FFF; font-size:0.74rem; font-weight:700; cursor:pointer;">Cursiva</button>
-                  <button type="button" class="pdp-eng-font-btn" data-font="Clásica Mayúscula" onclick="setPdpEngravingFont(this)" style="padding:7px 10px; border-radius:8px; border:1px solid rgba(8,25,91,0.25); background:#FFF; color:#08195B; font-size:0.74rem; font-weight:700; cursor:pointer;">Clásica</button>
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+                <div style="display:inline-flex; gap:5px; align-items:center;">
+                  <span style="font-size:0.72rem; font-weight:700; color:#475569; margin-right:2px;">Estilo:</span>
+                  <button type="button" class="pdp-eng-font-btn active" data-style="cursiva" data-font="Cursiva Elegante" onclick="setPdpEngravingFont(this)" style="padding:5px 10px; border-radius:999px; border:1px solid #08195B; background:#08195B; color:#FFF; font-size:0.72rem; font-weight:700; cursor:pointer;">Cursiva</button>
+                  <button type="button" class="pdp-eng-font-btn" data-style="clasica" data-font="Clásica Mayúscula" onclick="setPdpEngravingFont(this)" style="padding:5px 10px; border-radius:999px; border:1px solid rgba(8,25,91,0.25); background:#FFF; color:#08195B; font-size:0.72rem; font-weight:700; cursor:pointer;">Clásica</button>
+                  <button type="button" class="pdp-eng-font-btn" data-style="moderna" data-font="Moderna Fina" onclick="setPdpEngravingFont(this)" style="padding:5px 10px; border-radius:999px; border:1px solid rgba(8,25,91,0.25); background:#FFF; color:#08195B; font-size:0.72rem; font-weight:700; cursor:pointer;">Moderna</button>
                 </div>
               </div>
-              <div style="margin-top:6px; font-size:0.72rem; color:#64748B;">Opcional (máx. 14 caracteres). El nombre se guarda directo en tu pedido al agregar al carrito.</div>
+              <div id="pdpEngravingStatus" style="margin-top:7px; font-size:0.73rem; color:#475569;">Escribe el nombre y presiona <strong>Generar</strong> para verlo sobre la joya. Se guarda en tu pedido al agregar al carrito.</div>
             </div>
           {%- endif -%}
 
@@ -849,10 +862,10 @@
                   {%- endif -%}
                   <td class="spec-data" id="pdpSpecSize">{{ pdp_init_size }}</td>
                 </tr>
-                {%- if pdp_tags_str contains 'grabado gratis' or pdp_title_low contains 'manilla id' or pdp_title_low contains 'placa lisa' -%}
+                {%- if pdp_is_engravable -%}
                 <tr>
                   <td class="spec-title">Personalización</td>
-                  <td class="spec-data" style="color:#059669; font-weight:800;">✦ Grabado del nombre del niño GRATIS</td>
+                  <td class="spec-data" style="color:#059669; font-weight:800;">✦ Grabado personalizado GRATIS</td>
                 </tr>
                 {%- endif -%}
                 <tr>
@@ -998,9 +1011,21 @@
     }
   }
 
+  var pdpOriginalMainImg = {{ product.featured_image | image_url: width: 900 | json }};
+  var pdpGeneratedEngravingImg = '';
+  var pdpShowingEngraving = false;
+  var pdpEngravingStyle = 'Cursiva Elegante';
+  var pdpEngravingStyleKey = 'cursiva';
+  var pdpEngravingApiUrl = 'https://la-bonita-crm.vercel.app/api/storefront/engraving-preview';
+
   function switchPdpThumb(src, btn) {
     var main = document.getElementById('pdpMainImg');
     if (main) main.src = src;
+    pdpShowingEngraving = false;
+    var toggleBtn = document.getElementById('pdpEngravingToggleBtn');
+    var badgeText = document.getElementById('pdpEngravingBadgeText');
+    if (toggleBtn) toggleBtn.textContent = 'Ver con grabado';
+    if (badgeText) badgeText.textContent = 'Foto original';
     var thumbs = document.querySelectorAll('.pdp-thumb-item');
     thumbs.forEach(function(t) { t.classList.remove('active'); });
     if (btn) btn.classList.add('active');
@@ -1108,31 +1133,9 @@
     }
   }
 
-  var pdpEngravingStyle = 'Cursiva Elegante';
-
-  function updatePdpEngravingPreview() {
-    var inp = document.getElementById('pdpEngravingInput');
-    var prev = document.getElementById('pdpEngravingPreview');
-    if (!prev) return;
-    var val = inp ? inp.value.trim() : '';
-    prev.textContent = val || 'Tu Nombre';
-    if (pdpEngravingStyle === 'Clásica Mayúscula') {
-      prev.style.fontFamily = "'Plus Jakarta Sans', Arial, sans-serif";
-      prev.style.fontStyle = 'normal';
-      prev.style.textTransform = 'uppercase';
-      prev.style.letterSpacing = '0.14em';
-      prev.style.fontSize = '0.95rem';
-    } else {
-      prev.style.fontFamily = "'Georgia', 'Times New Roman', serif";
-      prev.style.fontStyle = 'italic';
-      prev.style.textTransform = 'none';
-      prev.style.letterSpacing = '0.04em';
-      prev.style.fontSize = '1.15rem';
-    }
-  }
-
   function setPdpEngravingFont(btn) {
     pdpEngravingStyle = btn.getAttribute('data-font') || 'Cursiva Elegante';
+    pdpEngravingStyleKey = btn.getAttribute('data-style') || 'cursiva';
     document.querySelectorAll('.pdp-eng-font-btn').forEach(function(b) {
       var active = (b === btn);
       b.classList.toggle('active', active);
@@ -1140,7 +1143,90 @@
       b.style.color = active ? '#FFF' : '#08195B';
       b.style.borderColor = active ? '#08195B' : 'rgba(8,25,91,0.25)';
     });
-    updatePdpEngravingPreview();
+  }
+
+  function togglePdpEngravingPhoto() {
+    var main = document.getElementById('pdpMainImg');
+    var toggleBtn = document.getElementById('pdpEngravingToggleBtn');
+    var badgeText = document.getElementById('pdpEngravingBadgeText');
+    if (!main || !pdpGeneratedEngravingImg) return;
+    if (pdpShowingEngraving) {
+      main.src = pdpOriginalMainImg || main.getAttribute('data-orig-src') || main.src;
+      pdpShowingEngraving = false;
+      if (toggleBtn) toggleBtn.textContent = 'Ver con grabado';
+      if (badgeText) badgeText.textContent = 'Foto original';
+    } else {
+      main.src = pdpGeneratedEngravingImg;
+      pdpShowingEngraving = true;
+      if (toggleBtn) toggleBtn.textContent = 'Ver original';
+      var inp = document.getElementById('pdpEngravingInput');
+      var nm = inp ? inp.value.trim() : '';
+      if (badgeText) badgeText.textContent = nm ? ('✦ Grabado: ' + nm) : '✦ Vista con grabado';
+    }
+  }
+
+  function generatePdpEngravingPreview() {
+    var inp = document.getElementById('pdpEngravingInput');
+    var btn = document.getElementById('pdpEngravingGenBtn');
+    var statusEl = document.getElementById('pdpEngravingStatus');
+    var loader = document.getElementById('pdpEngravingLoader');
+    var main = document.getElementById('pdpMainImg');
+    var badgeBar = document.getElementById('pdpEngravingBadgeBar');
+    var badgeText = document.getElementById('pdpEngravingBadgeText');
+    var toggleBtn = document.getElementById('pdpEngravingToggleBtn');
+    var name = inp ? inp.value.trim().slice(0, 16) : '';
+    if (!name) {
+      if (statusEl) {
+        statusEl.style.color = '#B45309';
+        statusEl.textContent = 'Escribe primero el nombre que deseas grabar.';
+      }
+      if (inp) inp.focus();
+      return;
+    }
+    var origUrl = pdpOriginalMainImg || (main ? main.src : '');
+    if (origUrl && origUrl.indexOf('//') === 0) origUrl = 'https:' + origUrl;
+    if (main && !main.getAttribute('data-orig-src')) main.setAttribute('data-orig-src', origUrl);
+
+    if (btn) { btn.disabled = true; btn.textContent = 'Generando...'; btn.style.opacity = '0.72'; }
+    if (loader) loader.style.display = 'flex';
+    if (statusEl) { statusEl.style.color = '#08195B'; statusEl.textContent = 'Preparando vista del grabado sobre la joya...'; }
+
+    fetch(pdpEngravingApiUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        name: name,
+        style: pdpEngravingStyleKey,
+        imageUrl: origUrl,
+        productTitle: {{ product.title | json }}
+      })
+    })
+    .then(function(res) { return res.json().then(function(d) { return { ok: res.ok, data: d }; }); })
+    .then(function(out) {
+      if (!out.ok || !out.data || !out.data.ok || !out.data.imageDataUrl) {
+        throw new Error((out.data && out.data.error) || 'No se pudo generar la vista previa.');
+      }
+      pdpGeneratedEngravingImg = out.data.imageDataUrl;
+      pdpShowingEngraving = true;
+      if (main) main.src = pdpGeneratedEngravingImg;
+      if (badgeBar) badgeBar.style.display = 'inline-flex';
+      if (badgeText) badgeText.textContent = '✦ Grabado: ' + name;
+      if (toggleBtn) toggleBtn.textContent = 'Ver original';
+      if (statusEl) {
+        statusEl.style.color = '#059669';
+        statusEl.innerHTML = '✓ Vista previa lista con <strong>' + name.replace(/</g, '&lt;') + '</strong> (' + pdpEngravingStyle + ').';
+      }
+    })
+    .catch(function(err) {
+      if (statusEl) {
+        statusEl.style.color = '#DC2626';
+        statusEl.textContent = (err && err.message) ? err.message : 'Intenta nuevamente en unos segundos.';
+      }
+    })
+    .finally(function() {
+      if (loader) loader.style.display = 'none';
+      if (btn) { btn.disabled = false; btn.textContent = 'Generar'; btn.style.opacity = '1'; }
+    });
   }
 
   function handlePdpAddToCart(ev, formEl) {
@@ -1154,7 +1240,7 @@
     if (!variantId) return true;
 
     var engInput = document.getElementById('pdpEngravingInput');
-    var engName = engInput ? engInput.value.trim().slice(0, 14) : '';
+    var engName = engInput ? engInput.value.trim().slice(0, 16) : '';
     var payload = { id: Number(variantId), quantity: qty };
     if (engName) {
       payload.properties = {

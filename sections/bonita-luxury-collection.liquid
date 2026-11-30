@@ -409,7 +409,7 @@
 <script>
   var collectionPage = 1;
   function getCollectionPerPage() {
-    return (window.innerWidth && window.innerWidth <= 860) ? 6 : 8;
+    return (window.innerWidth && window.innerWidth <= 860) ? 12 : 16;
   }
   var activeCollectionKarat = 'all';
   var activeCollectionSort = 'default';
@@ -503,6 +503,45 @@
       filtered.sort(function(a, b) {
         return (parseInt(a.getAttribute('data-default-order')) || 0) - (parseInt(b.getAttribute('data-default-order')) || 0);
       });
+      // When viewing a multi-category collection (like /collections/all), alternate with Anillos leading
+      var colBuckets = {};
+      var colKeysCount = 0;
+      filtered.forEach(function(card) {
+        var rawCat = (card.getAttribute('data-category') || '').toLowerCase();
+        var tokens = rawCat.split(/\s+/).filter(Boolean);
+        var key = 'other';
+        if (tokens.indexOf('anillos') !== -1 && tokens.indexOf('ninos') === -1) key = 'anillos';
+        else if (tokens.indexOf('cuban') !== -1) key = 'cuban';
+        else if (tokens.indexOf('pulseras') !== -1) key = 'pulseras';
+        else if (tokens.indexOf('ninos') !== -1) key = 'ninos';
+        else if (tokens.indexOf('aretes') !== -1) key = 'aretes';
+        else if (tokens.indexOf('cadenas') !== -1) key = 'cadenas';
+        else if (tokens.indexOf('dijes') !== -1) key = 'dijes';
+        else if (tokens.indexOf('piercings') !== -1) key = 'piercings';
+        else if (tokens.indexOf('relojes') !== -1) key = 'relojes';
+        if (!colBuckets[key]) { colBuckets[key] = []; colKeysCount++; }
+        colBuckets[key].push(card);
+      });
+      if (colKeysCount > 1) {
+        var colCycle = ['anillos', 'aretes', 'pulseras', 'anillos', 'cadenas', 'dijes', 'anillos', 'cuban', 'ninos', 'aretes', 'anillos', 'cadenas', 'dijes', 'piercings', 'relojes', 'other'];
+        var colInterleaved = [];
+        var colGuard = 0;
+        while (colInterleaved.length < filtered.length && colGuard < 5000) {
+          colGuard++;
+          var colAdded = false;
+          for (var ci = 0; ci < colCycle.length; ci++) {
+            var ck = colCycle[ci];
+            if (colBuckets[ck] && colBuckets[ck].length > 0) {
+              colInterleaved.push(colBuckets[ck].shift());
+              colAdded = true;
+            }
+          }
+          if (!colAdded) break;
+        }
+        if (colInterleaved.length === filtered.length) {
+          filtered = colInterleaved;
+        }
+      }
     }
 
     return filtered;
