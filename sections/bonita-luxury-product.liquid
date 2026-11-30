@@ -743,6 +743,10 @@
 
           <!-- Product Title -->
           <h1 class="pdp-title-main">{{ product.title }}</h1>
+          {%- assign pdp_sku = selected_variant.sku | default: product.variants.first.sku | strip -%}
+          <div id="pdpSkuWrap" style="margin:4px 0 10px;{% if pdp_sku == blank %}display:none;{% endif %}">
+            <span style="display:inline-flex;align-items:center;gap:5px;font-size:0.76rem;font-weight:700;letter-spacing:0.06em;color:#8A6516;background:rgba(209,176,84,0.14);border:1px solid rgba(209,176,84,0.42);padding:3px 10px;border-radius:999px;">SKU: <strong id="pdpSkuValue">{{ pdp_sku }}</strong></span>
+          </div>
 
           <!-- Pricing Row -->
           <div class="pdp-pricing-row-single">
@@ -801,6 +805,10 @@
             <!-- Goldsmith Specs Table -->
             <table class="pdp-specs-table-compact">
               <tbody>
+                <tr id="pdpSpecSkuRow"{% if pdp_sku == blank %} style="display:none;"{% endif %}>
+                  <td class="spec-title">Código SKU</td>
+                  <td class="spec-data" id="pdpSpecSku">{{ pdp_sku }}</td>
+                </tr>
                 <tr>
                   <td class="spec-title">Pureza de Metal</td>
                   <td class="spec-data" id="pdpSpecMetal">Oro {{ karat_tag }} Sólido Garantizado</td>
@@ -1043,6 +1051,16 @@
 
       var sizeSpec = document.getElementById('pdpSpecSize');
       if (sizeSpec) sizeSpec.textContent = matched.title;
+
+      var vSku = (matched.sku || '').trim();
+      var skuWrap = document.getElementById('pdpSkuWrap');
+      var skuVal = document.getElementById('pdpSkuValue');
+      var specSkuRow = document.getElementById('pdpSpecSkuRow');
+      var specSku = document.getElementById('pdpSpecSku');
+      if (skuVal) skuVal.textContent = vSku;
+      if (skuWrap) skuWrap.style.display = vSku ? 'block' : 'none';
+      if (specSku) specSku.textContent = vSku;
+      if (specSkuRow) specSkuRow.style.display = vSku ? 'table-row' : 'none';
 
       var subBtn = document.getElementById('pdpSubmitBtn');
       var stockStatus = document.getElementById('pdpStockStatus');

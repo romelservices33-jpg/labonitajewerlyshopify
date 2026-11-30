@@ -341,6 +341,9 @@
       </div>
 
       <h2 class="modal-product-title" id="modalProductTitle">Joya de Oro La Bonita</h2>
+      <div id="modalSkuWrap" style="display:none;margin:2px 0 10px;">
+        <span style="display:inline-flex;align-items:center;gap:5px;font-size:0.74rem;font-weight:700;letter-spacing:0.06em;color:#8A6516;background:rgba(209,176,84,0.14);border:1px solid rgba(209,176,84,0.42);padding:2px 9px;border-radius:999px;">SKU: <strong id="modalSkuValue"></strong></span>
+      </div>
 
       <div class="modal-price-row">
         <span class="modal-price-current" id="modalPriceCurrent">$575.00 USD</span>
@@ -380,6 +383,10 @@
       <!-- Goldsmith Specs Table (Binds directly to inventory characteristics) -->
       <table class="pdp-specs-table">
         <tbody>
+          <tr id="modalSpecSkuRow" style="display:none;">
+            <td class="spec-name">Código SKU</td>
+            <td class="spec-val" id="modalSpecSku"></td>
+          </tr>
           <tr>
             <td class="spec-name">Pureza de Metal</td>
             <td class="spec-val" id="modalSpecKarat">Oro Garantizado</td>
@@ -648,6 +655,7 @@
     }
 
     var variantId = card.getAttribute('data-variant-id') || null;
+    var sku = (card.getAttribute('data-sku') || '').trim();
     var linkEl = card.querySelector('a[href*="/products/"]');
     var productUrl = card.getAttribute('data-url') || (linkEl ? linkEl.getAttribute('href') : '') || '';
     var imgSrc = imgEl ? imgEl.getAttribute('src') : null;
@@ -684,6 +692,7 @@
       activeImageIdx: initialIdx,
       badge: badge,
       variantId: variantId,
+      sku: sku,
       url: productUrl,
       hasMultipleKaratVariants: false
     };
@@ -920,6 +929,16 @@
     }
 
     // Specs Table
+    var modalSkuWrap = document.getElementById('modalSkuWrap');
+    var modalSkuVal = document.getElementById('modalSkuValue');
+    var modalSpecSkuRow = document.getElementById('modalSpecSkuRow');
+    var modalSpecSku = document.getElementById('modalSpecSku');
+    var pSku = (p.sku || '').trim();
+    if (modalSkuVal) modalSkuVal.textContent = pSku;
+    if (modalSkuWrap) modalSkuWrap.style.display = pSku ? 'block' : 'none';
+    if (modalSpecSku) modalSpecSku.textContent = pSku;
+    if (modalSpecSkuRow) modalSpecSkuRow.style.display = pSku ? 'table-row' : 'none';
+
     var specKarat = document.getElementById('modalSpecKarat');
     if (specKarat) {
       specKarat.textContent = isWatchModal ? 'Acero Inoxidable (No es Oro)' : ('Oro ' + p.selectedKarat.toUpperCase() + ' Sólido Garantizado');
