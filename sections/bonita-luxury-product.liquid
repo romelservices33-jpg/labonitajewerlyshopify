@@ -768,9 +768,27 @@
           {%- assign pdp_tags_str = product.tags | join: ' ' | downcase -%}
           {%- assign pdp_title_low = product.title | downcase -%}
           {%- if pdp_tags_str contains 'grabado gratis' or pdp_title_low contains 'manilla id' or pdp_title_low contains 'placa lisa' -%}
-            <div style="margin:0 0 12px; padding:10px 14px; border-radius:10px; background:linear-gradient(135deg, rgba(209,176,84,0.16), rgba(209,176,84,0.06)); border:1px solid rgba(209,176,84,0.55); color:#08195B; font-size:0.84rem; font-weight:700; display:flex; align-items:center; gap:8px;">
-              <span style="color:#B8902E; font-size:1rem;">✦</span>
-              <span>Incluye el <strong>grabado del nombre del niño totalmente GRATIS</strong></span>
+            <div style="margin:0 0 14px; padding:14px; border-radius:14px; background:linear-gradient(135deg, rgba(209,176,84,0.16), rgba(209,176,84,0.05)); border:1.5px solid rgba(209,176,84,0.55); color:#08195B;">
+              <div style="font-size:0.84rem; font-weight:800; display:flex; align-items:center; gap:7px; margin-bottom:10px;">
+                <span style="color:#B8902E; font-size:1rem;">✦</span>
+                <span>Grabado del Nombre <strong>TOTALMENTE GRATIS</strong> — Vista Previa en Vivo</span>
+              </div>
+              <!-- Realistic 10K Gold Bracelet Plate Preview -->
+              <div style="display:flex; align-items:center; justify-content:center; padding:12px 8px; margin-bottom:10px; background:radial-gradient(circle at 50% 40%, #FFFDF7, #F3EDE0); border-radius:10px; border:1px solid rgba(209,176,84,0.35);">
+                <div style="height:5px; width:26px; background:repeating-linear-gradient(90deg,#B8892B 0 6px,#F5DF97 6px 10px); border-radius:3px;"></div>
+                <div style="min-width:190px; max-width:260px; flex:1; height:42px; border-radius:21px; background:linear-gradient(180deg,#FCE8A6 0%,#DFB852 46%,#C3922E 54%,#F4D986 100%); box-shadow:inset 0 2px 3px rgba(255,255,255,0.75), inset 0 -2px 4px rgba(120,82,12,0.45), 0 6px 14px rgba(8,25,91,0.14); border:1px solid #B5872A; display:flex; align-items:center; justify-content:center; padding:0 16px; overflow:hidden;">
+                  <span id="pdpEngravingPreview" style="font-family:'Georgia','Times New Roman',serif; font-style:italic; font-size:1.15rem; font-weight:700; color:rgba(82,53,8,0.88); text-shadow:0 1px 0 rgba(255,244,200,0.85), 0 -1px 0 rgba(70,44,4,0.35); letter-spacing:0.04em; white-space:nowrap;">Tu Nombre</span>
+                </div>
+                <div style="height:5px; width:26px; background:repeating-linear-gradient(90deg,#B8892B 0 6px,#F5DF97 6px 10px); border-radius:3px;"></div>
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                <input type="text" id="pdpEngravingInput" maxlength="14" placeholder="Escribe el nombre (ej. Mateo, Sofía)..." oninput="updatePdpEngravingPreview()" style="flex:1; min-width:170px; padding:8px 11px; border-radius:8px; border:1px solid rgba(8,25,91,0.22); background:#FFFFFF; color:#08195B; font-size:0.84rem; font-weight:600; outline:none;">
+                <div style="display:inline-flex; gap:4px;">
+                  <button type="button" class="pdp-eng-font-btn active" data-font="Cursiva Elegante" onclick="setPdpEngravingFont(this)" style="padding:7px 10px; border-radius:8px; border:1px solid #08195B; background:#08195B; color:#FFF; font-size:0.74rem; font-weight:700; cursor:pointer;">Cursiva</button>
+                  <button type="button" class="pdp-eng-font-btn" data-font="Clásica Mayúscula" onclick="setPdpEngravingFont(this)" style="padding:7px 10px; border-radius:8px; border:1px solid rgba(8,25,91,0.25); background:#FFF; color:#08195B; font-size:0.74rem; font-weight:700; cursor:pointer;">Clásica</button>
+                </div>
+              </div>
+              <div style="margin-top:6px; font-size:0.72rem; color:#64748B;">Opcional (máx. 14 caracteres). El nombre se guarda directo en tu pedido al agregar al carrito.</div>
             </div>
           {%- endif -%}
 
@@ -1090,6 +1108,41 @@
     }
   }
 
+  var pdpEngravingStyle = 'Cursiva Elegante';
+
+  function updatePdpEngravingPreview() {
+    var inp = document.getElementById('pdpEngravingInput');
+    var prev = document.getElementById('pdpEngravingPreview');
+    if (!prev) return;
+    var val = inp ? inp.value.trim() : '';
+    prev.textContent = val || 'Tu Nombre';
+    if (pdpEngravingStyle === 'Clásica Mayúscula') {
+      prev.style.fontFamily = "'Plus Jakarta Sans', Arial, sans-serif";
+      prev.style.fontStyle = 'normal';
+      prev.style.textTransform = 'uppercase';
+      prev.style.letterSpacing = '0.14em';
+      prev.style.fontSize = '0.95rem';
+    } else {
+      prev.style.fontFamily = "'Georgia', 'Times New Roman', serif";
+      prev.style.fontStyle = 'italic';
+      prev.style.textTransform = 'none';
+      prev.style.letterSpacing = '0.04em';
+      prev.style.fontSize = '1.15rem';
+    }
+  }
+
+  function setPdpEngravingFont(btn) {
+    pdpEngravingStyle = btn.getAttribute('data-font') || 'Cursiva Elegante';
+    document.querySelectorAll('.pdp-eng-font-btn').forEach(function(b) {
+      var active = (b === btn);
+      b.classList.toggle('active', active);
+      b.style.background = active ? '#08195B' : '#FFF';
+      b.style.color = active ? '#FFF' : '#08195B';
+      b.style.borderColor = active ? '#08195B' : 'rgba(8,25,91,0.25)';
+    });
+    updatePdpEngravingPreview();
+  }
+
   function handlePdpAddToCart(ev, formEl) {
     if (!window.fetch) return true;
     if (ev) ev.preventDefault();
@@ -1099,6 +1152,16 @@
     var variantId = hid ? hid.value : '';
     var qty = qtyEl ? (parseInt(qtyEl.value, 10) || 1) : 1;
     if (!variantId) return true;
+
+    var engInput = document.getElementById('pdpEngravingInput');
+    var engName = engInput ? engInput.value.trim().slice(0, 14) : '';
+    var payload = { id: Number(variantId), quantity: qty };
+    if (engName) {
+      payload.properties = {
+        'Nombre Grabado Gratis': engName,
+        'Estilo Grabado': pdpEngravingStyle
+      };
+    }
 
     var origHtml = subBtn ? subBtn.innerHTML : '';
     if (subBtn) {
@@ -1117,7 +1180,7 @@
         'Accept': 'application/json',
         'X-Requested-With': 'XMLHttpRequest'
       },
-      body: JSON.stringify({ id: Number(variantId), quantity: qty })
+      body: JSON.stringify(payload)
     })
     .then(function(res) {
       if (!res.ok) throw new Error('HTTP ' + res.status);

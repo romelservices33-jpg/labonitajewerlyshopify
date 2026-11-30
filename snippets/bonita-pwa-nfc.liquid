@@ -1,0 +1,99 @@
+{%- comment -%}
+  La Bonita Jewelry — Tap-NFC Direct Web App Install (PWA)
+  Program NFC tags with: https://www.labonitajewelry.com/?nfc=1
+  - Android Chrome: Triggers native 1-tap PWA install dialog
+  - iPhone Safari: Shows sleek 2-step "Agregar a pantalla de inicio" sheet
+{%- endcomment -%}
+<div id="bonitaNfcInstallSheet" style="display:none;position:fixed;inset:0;z-index:99999;background:rgba(5,14,54,0.62);backdrop-filter:blur(6px);align-items:flex-end;justify-content:center;padding:16px;" role="dialog" aria-modal="true" aria-label="Instalar App La Bonita Jewelry">
+  <div style="width:100%;max-width:420px;background:#FAF9F6;border:1.5px solid #D1B054;border-radius:22px;padding:22px 20px;box-shadow:0 20px 50px rgba(8,25,91,0.38);color:#08195B;font-family:'Plus Jakarta Sans',sans-serif;position:relative;">
+    <button type="button" id="bonitaNfcCloseBtn" aria-label="Cerrar" style="position:absolute;top:14px;right:14px;width:30px;height:30px;border-radius:50%;border:1px solid rgba(8,25,91,0.16);background:#FFF;color:#08195B;font-size:16px;font-weight:700;cursor:pointer;">✕</button>
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">
+      <div style="width:48px;height:48px;border-radius:14px;background:linear-gradient(135deg,#08195B,#0E2578);border:1.5px solid #D1B054;display:flex;align-items:center;justify-content:center;color:#F5D77F;font-family:'Sentient',Georgia,serif;font-weight:700;font-size:1.25rem;flex-shrink:0;">LB</div>
+      <div>
+        <div style="font-size:0.68rem;font-weight:800;letter-spacing:0.14em;color:#B48E2F;text-transform:uppercase;">APP OFICIAL · LA BONITA JEWELRY</div>
+        <h3 style="margin:2px 0 0;font-family:'Sentient',Georgia,serif;font-size:1.18rem;color:#08195B;">Guarda nuestra tienda en tu celular</h3>
+      </div>
+    </div>
+    <p id="bonitaNfcDesc" style="margin:0 0 16px;font-size:0.84rem;line-height:1.5;color:#475569;">
+      Accede en 1 toque a todo nuestro catálogo en oro sólido 10K y 14K, precios actualizados y financiamiento al instante.
+    </p>
+
+    <div id="bonitaNfcAndroidBox" style="display:none;">
+      <button type="button" id="bonitaNfcInstallBtn" style="width:100%;padding:13px 18px;border:none;border-radius:12px;background:linear-gradient(135deg,#08195B,#132F8E);color:#FFFFFF;font-size:0.9rem;font-weight:800;letter-spacing:0.03em;cursor:pointer;box-shadow:0 8px 20px rgba(8,25,91,0.28);">
+        ✦ Descargar / Instalar App Ahora
+      </button>
+    </div>
+
+    <div id="bonitaNfcIosBox" style="display:none;background:#FFFFFF;border:1px solid rgba(209,176,84,0.45);border-radius:14px;padding:13px 14px;font-size:0.82rem;line-height:1.55;color:#08195B;">
+      <div style="font-weight:800;margin-bottom:6px;color:#8A6516;">En iPhone se instala en 2 toques:</div>
+      <div><strong>1.</strong> Pulsa el botón <strong>Compartir</strong> (cuadro con flecha ⬆️) abajo en Safari.</div>
+      <div><strong>2.</strong> Elige <strong>"Agregar a inicio"</strong> (Add to Home Screen) y toca <strong>Agregar</strong>.</div>
+    </div>
+
+    <div id="bonitaNfcFallbackBox" style="display:none;background:#FFFFFF;border:1px solid rgba(8,25,91,0.14);border-radius:14px;padding:12px 14px;font-size:0.8rem;color:#475569;">
+      Abre el menú de tu navegador (⋮) y selecciona <strong>"Instalar aplicación"</strong> o <strong>"Agregar a pantalla principal"</strong>.
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  var deferredPrompt = null;
+  var sheet = document.getElementById('bonitaNfcInstallSheet');
+  var closeBtn = document.getElementById('bonitaNfcCloseBtn');
+  var androidBox = document.getElementById('bonitaNfcAndroidBox');
+  var iosBox = document.getElementById('bonitaNfcIosBox');
+  var fallbackBox = document.getElementById('bonitaNfcFallbackBox');
+  var installBtn = document.getElementById('bonitaNfcInstallBtn');
+
+  var ua = navigator.userAgent || '';
+  var isIos = /iPad|iPhone|iPod/.test(ua) && !window.MSStream;
+  var isStandalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+
+  function openSheet() {
+    if (!sheet || isStandalone) return;
+    androidBox.style.display = deferredPrompt ? 'block' : 'none';
+    iosBox.style.display = (!deferredPrompt && isIos) ? 'block' : 'none';
+    fallbackBox.style.display = (!deferredPrompt && !isIos) ? 'block' : 'none';
+    sheet.style.display = 'flex';
+  }
+
+  function closeSheet() {
+    if (sheet) sheet.style.display = 'none';
+  }
+
+  window.bonitaOpenInstallPrompt = openSheet;
+
+  window.addEventListener('beforeinstallprompt', function(e) {
+    e.preventDefault();
+    deferredPrompt = e;
+    if (sheet && sheet.style.display === 'flex') openSheet();
+  });
+
+  if (installBtn) {
+    installBtn.addEventListener('click', function() {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      deferredPrompt.userChoice.then(function() {
+        deferredPrompt = null;
+        closeSheet();
+      });
+    });
+  }
+
+  if (closeBtn) closeBtn.addEventListener('click', closeSheet);
+  if (sheet) {
+    sheet.addEventListener('click', function(ev) {
+      if (ev.target === sheet) closeSheet();
+    });
+  }
+
+  // Trigger automatically when opened via NFC Tap (?nfc=1 or ?app=1 or ?descargar=1)
+  try {
+    var qp = new URLSearchParams(window.location.search || '');
+    if (qp.has('nfc') || qp.has('app') || qp.has('descargar')) {
+      setTimeout(openSheet, 650);
+    }
+  } catch (e) {}
+})();
+</script>

@@ -562,20 +562,38 @@
     };
     bar.appendChild(prevBtn);
 
-    // Page number buttons
-    for (var i = 1; i <= totalPages; i++) {
-      (function(pageNum) {
-        var numBtn = document.createElement('button');
-        numBtn.className = 'catalog-page-btn' + (pageNum === collectionPage ? ' active' : '');
-        numBtn.textContent = pageNum;
-        numBtn.onclick = function() {
-          collectionPage = pageNum;
-          paginateCollectionGrid();
-          window.scrollTo({ top: 180, behavior: 'smooth' });
-        };
-        bar.appendChild(numBtn);
-      })(i);
+    // Compact smart page numbers with ellipsis (prevents mobile overflow)
+    var pagesToRender = [];
+    if (totalPages <= 7) {
+      for (var i = 1; i <= totalPages; i++) pagesToRender.push(i);
+    } else {
+      pagesToRender.push(1);
+      if (collectionPage > 3) pagesToRender.push('...');
+      var winStart = Math.max(2, collectionPage - 1);
+      var winEnd = Math.min(totalPages - 1, collectionPage + 1);
+      for (var j = winStart; j <= winEnd; j++) pagesToRender.push(j);
+      if (collectionPage < totalPages - 2) pagesToRender.push('...');
+      pagesToRender.push(totalPages);
     }
+
+    pagesToRender.forEach(function(item) {
+      if (item === '...') {
+        var dots = document.createElement('span');
+        dots.textContent = '…';
+        dots.style.cssText = 'padding:0 6px;color:#94A3B8;font-weight:700;align-self:center;';
+        bar.appendChild(dots);
+        return;
+      }
+      var numBtn = document.createElement('button');
+      numBtn.className = 'catalog-page-btn' + (item === collectionPage ? ' active' : '');
+      numBtn.textContent = item;
+      numBtn.onclick = function() {
+        collectionPage = item;
+        paginateCollectionGrid();
+        window.scrollTo({ top: 180, behavior: 'smooth' });
+      };
+      bar.appendChild(numBtn);
+    });
 
     // Next Button
     var nextBtn = document.createElement('button');

@@ -355,9 +355,23 @@
         <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M20 4H4c-1.11 0-1.99.89-1.99 2L2 18c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V6c0-1.11-.89-2-2-2zm0 14H4v-6h16v6zm0-10H4V6h16v2z"/></svg>
         <span>O paga desde <strong id="modalAffirmMo">$47/mes</strong> en cuotas con <strong>Affirm</strong></span>
       </div>
-      <div id="modalFreeEngravingBanner" style="display:none; margin:0 0 12px; padding:9px 13px; border-radius:10px; background:linear-gradient(135deg, rgba(209,176,84,0.16), rgba(209,176,84,0.06)); border:1px solid rgba(209,176,84,0.55); color:#08195B; font-size:0.82rem; font-weight:700; align-items:center; gap:7px;">
-        <span style="color:#B8902E; font-size:0.95rem;">✦</span>
-        <span>Incluye el <strong>grabado del nombre del niño totalmente GRATIS</strong></span>
+      <div id="modalFreeEngravingBanner" style="display:none; flex-direction:column; margin:0 0 12px; padding:12px; border-radius:12px; background:linear-gradient(135deg, rgba(209,176,84,0.16), rgba(209,176,84,0.05)); border:1.5px solid rgba(209,176,84,0.55); color:#08195B; gap:8px;">
+        <div style="font-size:0.8rem; font-weight:800; display:flex; align-items:center; gap:6px;">
+          <span style="color:#B8902E; font-size:0.95rem;">✦</span>
+          <span>Grabado del nombre <strong>GRATIS</strong> — Vista Previa en Vivo</span>
+        </div>
+        <div style="display:flex; align-items:center; justify-content:center; padding:9px 6px; background:radial-gradient(circle at 50% 40%, #FFFDF7, #F3EDE0); border-radius:9px; border:1px solid rgba(209,176,84,0.35);">
+          <div style="height:4px; width:20px; background:repeating-linear-gradient(90deg,#B8892B 0 5px,#F5DF97 5px 8px); border-radius:2px;"></div>
+          <div style="min-width:160px; max-width:230px; flex:1; height:36px; border-radius:18px; background:linear-gradient(180deg,#FCE8A6 0%,#DFB852 46%,#C3922E 54%,#F4D986 100%); box-shadow:inset 0 1px 2px rgba(255,255,255,0.75), inset 0 -2px 3px rgba(120,82,12,0.45), 0 4px 10px rgba(8,25,91,0.12); border:1px solid #B5872A; display:flex; align-items:center; justify-content:center; padding:0 12px; overflow:hidden;">
+            <span id="modalEngravingPreview" style="font-family:'Georgia','Times New Roman',serif; font-style:italic; font-size:1.05rem; font-weight:700; color:rgba(82,53,8,0.88); text-shadow:0 1px 0 rgba(255,244,200,0.85); letter-spacing:0.04em; white-space:nowrap;">Tu Nombre</span>
+          </div>
+          <div style="height:4px; width:20px; background:repeating-linear-gradient(90deg,#B8892B 0 5px,#F5DF97 5px 8px); border-radius:2px;"></div>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+          <input type="text" id="modalEngravingInput" maxlength="14" placeholder="Escribe el nombre (ej. Mateo)..." oninput="updateModalEngravingPreview()" style="flex:1; min-width:140px; padding:7px 10px; border-radius:8px; border:1px solid rgba(8,25,91,0.22); background:#FFFFFF; color:#08195B; font-size:0.8rem; font-weight:600; outline:none;">
+          <button type="button" class="modal-eng-font-btn active" data-font="Cursiva Elegante" onclick="setModalEngravingFont(this)" style="padding:6px 9px; border-radius:7px; border:1px solid #08195B; background:#08195B; color:#FFF; font-size:0.72rem; font-weight:700; cursor:pointer;">Cursiva</button>
+          <button type="button" class="modal-eng-font-btn" data-font="Clásica Mayúscula" onclick="setModalEngravingFont(this)" style="padding:6px 9px; border-radius:7px; border:1px solid rgba(8,25,91,0.25); background:#FFF; color:#08195B; font-size:0.72rem; font-weight:700; cursor:pointer;">Clásica</button>
+        </div>
       </div>
 
       <!-- Variant Selector: Pureza / Metal (Real registered karat only, or options if real variants exist) -->
@@ -965,6 +979,9 @@
     var engRow = document.getElementById('modalFreeEngravingRow');
     if (engBanner) engBanner.style.display = isFreeEngraving ? 'flex' : 'none';
     if (engRow) engRow.style.display = isFreeEngraving ? 'table-row' : 'none';
+    var engInpReset = document.getElementById('modalEngravingInput');
+    if (engInpReset) engInpReset.value = '';
+    if (typeof updateModalEngravingPreview === 'function') updateModalEngravingPreview();
 
     // Reset Qty
     var qtyInput = document.getElementById('modalQtyInput');
@@ -1006,6 +1023,41 @@
     if (currentModalProduct) currentModalProduct.qty = next;
   }
 
+  var modalEngravingStyle = 'Cursiva Elegante';
+
+  function updateModalEngravingPreview() {
+    var inp = document.getElementById('modalEngravingInput');
+    var prev = document.getElementById('modalEngravingPreview');
+    if (!prev) return;
+    var val = inp ? inp.value.trim() : '';
+    prev.textContent = val || 'Tu Nombre';
+    if (modalEngravingStyle === 'Clásica Mayúscula') {
+      prev.style.fontFamily = "'Plus Jakarta Sans', Arial, sans-serif";
+      prev.style.fontStyle = 'normal';
+      prev.style.textTransform = 'uppercase';
+      prev.style.letterSpacing = '0.14em';
+      prev.style.fontSize = '0.9rem';
+    } else {
+      prev.style.fontFamily = "'Georgia', 'Times New Roman', serif";
+      prev.style.fontStyle = 'italic';
+      prev.style.textTransform = 'none';
+      prev.style.letterSpacing = '0.04em';
+      prev.style.fontSize = '1.05rem';
+    }
+  }
+
+  function setModalEngravingFont(btn) {
+    modalEngravingStyle = btn.getAttribute('data-font') || 'Cursiva Elegante';
+    document.querySelectorAll('.modal-eng-font-btn').forEach(function(b) {
+      var active = (b === btn);
+      b.classList.toggle('active', active);
+      b.style.background = active ? '#08195B' : '#FFF';
+      b.style.color = active ? '#FFF' : '#08195B';
+      b.style.borderColor = active ? '#08195B' : 'rgba(8,25,91,0.25)';
+    });
+    updateModalEngravingPreview();
+  }
+
   function addModalProductToCart() {
     if (!currentModalProduct) return;
     var p = currentModalProduct;
@@ -1017,6 +1069,17 @@
     if (!variantId) {
       window.location.href = '/collections/all';
       return;
+    }
+
+    var engBanner = document.getElementById('modalFreeEngravingBanner');
+    var engInp = document.getElementById('modalEngravingInput');
+    var engName = (engBanner && engBanner.style.display !== 'none' && engInp) ? engInp.value.trim().slice(0, 14) : '';
+    var cartPayload = { id: Number(variantId), quantity: qty };
+    if (engName) {
+      cartPayload.properties = {
+        'Nombre Grabado Gratis': engName,
+        'Estilo Grabado': modalEngravingStyle
+      };
     }
 
     if (btn) {
@@ -1036,7 +1099,7 @@
         'Accept': 'application/json',
         'X-Requested-With': 'XMLHttpRequest'
       },
-      body: JSON.stringify({ id: Number(variantId), quantity: qty })
+      body: JSON.stringify(cartPayload)
     })
     .then(function(res) {
       if (!res.ok) throw new Error('Add to cart failed: ' + res.status);

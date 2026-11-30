@@ -8,7 +8,11 @@
     {%- if settings.google_site_verification != blank -%}
       <meta name="google-site-verification" content="{{ settings.google_site_verification | strip | escape }}" />
     {%- endif -%}
-    <meta name="theme-color" content="">
+    <meta name="theme-color" content="#08195B">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="La Bonita">
+    <link rel="manifest" href="{{ 'bonita-manifest.json' | asset_url }}">
     {%- if request.page_type == 'page' and page.template_suffix == 'vendedores' -%}
       <meta name="robots" content="noindex, nofollow">
     {%- endif -%}
@@ -954,5 +958,6 @@
     {% render 'quick-view-modal' %}
     {% render 'combo-popup-banner' %}
     {% render 'bonita-referral-tracker' %}
+    {% render 'bonita-pwa-nfc' %}
   </body>
 </html>

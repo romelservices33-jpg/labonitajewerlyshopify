@@ -1,0 +1,19 @@
+{
+  "name": "La Bonita Jewelry",
+  "short_name": "La Bonita",
+  "description": "Oro sólido 10K y 14K garantizado de por vida en Louisville, KY. Financiamiento y envíos asegurados a todo EE. UU.",
+  "start_url": "/?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FAF9F6",
+  "theme_color": "#08195B",
+  "icons": [
+    {
+      "src": "https://www.labonitajewelry.com/cdn/shop/t/1/assets/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
