@@ -125,6 +125,7 @@
     "show_vendor": false,
     "show_cart_note": false,
     "cart_drawer_collection": "",
+    "gtm_tag_id": "GTM-MPK2N699",
     "theme_name": "Flora",
     "sections": {
       "main-password-header": {
@@ -141,6 +142,48 @@
       }
     },
     "content_for_index": [],
+    "blocks": {
+      "6159598353363395418": {
+        "type": "shopify://apps/google-youtube/blocks/store_widget/14ec7bd0-ac77-49a9-9417-90752398bdff",
+        "disabled": true,
+        "settings": {
+          "widget_position": "LEFT_BOTTOM",
+          "side_margin": 36,
+          "bottom_margin": 36,
+          "mobile_side_margin": 16,
+          "mobile_bottom_margin": 46
+        }
+      },
+      "5057006142565981955": {
+        "type": "shopify://apps/affirm-pay-over-time-messaging/blocks/cart-drawer-embed-block/6dce54be-130d-4d13-9636-1e8f611b3071",
+        "disabled": true,
+        "settings": {
+          "logo_align_drawer": "left",
+          "font_size_drawer": 16,
+          "logo_color_drawer": "blue",
+          "logo_type_drawer": "logo",
+          "public_api_key_drawer": "",
+          "cart_drawer_selector": "",
+          "cart_drawer_total_selector": "",
+          "add_to_cart_selector": "",
+          "adjacent_element_selector": ""
+        }
+      },
+      "12526071353035850722": {
+        "type": "shopify://apps/amp-back-in-stock/blocks/app-embed/bfa6a8c4-24e2-411a-9396-e35031b33f34",
+        "disabled": true,
+        "settings": {}
+      },
+      "881952305448416657": {
+        "type": "shopify://apps/synchrony-marketing-messaging/blocks/syf-unifi-embed/6cbea19b-c25e-432f-9e83-819fb723f147",
+        "disabled": false,
+        "settings": {
+          "theme_app_block": "widget",
+          "syf_promo_tag": "",
+          "syf_promo_code": ""
+        }
+      }
+    },
     "color_schemes": {
       "background-1": {
         "settings": {
@@ -208,8 +251,7 @@
           "shadow": "#014c9d"
         }
       }
-    },
-    "gtm_tag_id": "GTM-MPK2N699"
+    }
   },
   "presets": {
     "Default": {
