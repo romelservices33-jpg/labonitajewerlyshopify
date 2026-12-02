@@ -83,9 +83,13 @@
         <span style="font-family:'Plus Jakarta Sans',sans-serif; font-size:0.72rem; font-weight:800; letter-spacing:0.08em; text-transform:uppercase; color:#08195B; margin-right:4px;">✦ Subcategorías Anillos:</span>
         {%- if collection.handle == 'anillos' -%}
         <button type="button" class="kids-subcat-pill active" data-subcat="all" onclick="filterCollectionBySubcat('all', this)">Todo Anillos</button>
+        <button type="button" class="kids-subcat-pill" data-subcat="mujer" onclick="filterCollectionBySubcat('mujer', this)">Mujer</button>
+        <button type="button" class="kids-subcat-pill" data-subcat="hombre" onclick="filterCollectionBySubcat('hombre', this)">Hombre</button>
         <button type="button" class="kids-subcat-pill" data-subcat="compromiso" onclick="filterCollectionBySubcat('compromiso', this)">Anillos de Compromiso</button>
         {%- else -%}
         <a href="/collections/anillos" class="kids-subcat-pill" style="text-decoration:none;">Todo Anillos</a>
+        <a href="/collections/anillos?subcat=mujer" class="kids-subcat-pill" style="text-decoration:none;">Mujer</a>
+        <a href="/collections/anillos?subcat=hombre" class="kids-subcat-pill" style="text-decoration:none;">Hombre</a>
         <button type="button" class="kids-subcat-pill active" data-subcat="all" onclick="filterCollectionBySubcat('all', this)">Anillos de Compromiso</button>
         {%- endif -%}
       </div>
@@ -282,6 +286,22 @@
             {%- assign cat_tag = 'anillos' -%}
             {%- assign cat_label = 'Anillos' -%}
           {%- endif -%}
+          {%- assign ring_tags_low = product.tags | join: ',' | downcase -%}
+          {%- assign ring_is_men = false -%}
+          {%- assign ring_is_women = false -%}
+          {%- if ring_tags_low contains 'subcat:hombre' or ring_tags_low contains 'hombre' or ring_tags_low contains 'caballero' or ptitle_down contains 'caballero' or ptitle_down contains 'hombre' or ptitle_down contains 'sello' or ptitle_down contains 'herradura' or ptitle_down contains 'ancla' or ptitle_down contains 'caballo' or ptitle_down contains 'estrella de david' or ptitle_down contains 'bandera' or ptitle_down contains 'religioso' or ptitle_down contains 'virgen' or ptitle_down contains 'cubano' or ptitle_down contains 'talla 10' or ptitle_down contains 'talla 11' or ptitle_down contains 'talla 12' or ptitle_down contains 'talla 13' -%}
+            {%- assign ring_is_men = true -%}
+          {%- endif -%}
+          {%- if ring_tags_low contains 'subcat:mujer' or ring_tags_low contains 'mujer' or ring_tags_low contains 'dama' or ptitle_down contains 'dama' or ptitle_down contains 'mujer' or ptitle_down contains 'compromiso' or ptitle_down contains 'solitario' or ptitle_down contains 'churumbela' or ptitle_down contains 'rosetón' or ptitle_down contains 'roseton' or ptitle_down contains 'flor' or ptitle_down contains 'corazón' or ptitle_down contains 'corazon' or ptitle_down contains 'mariposa' or ptitle_down contains 'trébol' or ptitle_down contains 'trebol' or ptitle_down contains 'corona' or ptitle_down contains 'amatista' or ptitle_down contains 'zafiro' or ptitle_down contains 'catedral' or ptitle_down contains 'milgrain' or ptitle_down contains 'dúo de anillos' or ptitle_down contains 'duo de anillos' -%}
+            {%- assign ring_is_women = true -%}
+          {%- endif -%}
+          {%- if ptitle_down contains 'argolla de matrimonio' or ptitle_down contains 'trío de anillos' or ptitle_down contains 'trio de anillos' or ptitle_down contains 'alianza plana' -%}
+            {%- assign ring_is_men = true -%}
+            {%- assign ring_is_women = true -%}
+          {%- endif -%}
+          {%- if ring_is_men == false and ring_is_women == false -%}{%- assign ring_is_women = true -%}{%- endif -%}
+          {%- if ring_is_men -%}{%- assign cat_tag = cat_tag | append: ' hombre' -%}{%- endif -%}
+          {%- if ring_is_women -%}{%- assign cat_tag = cat_tag | append: ' mujer' -%}{%- endif -%}
         {%- endif -%}
         {%- assign is_kids_item = false -%}
         {%- if product.tags contains 'cat:ninos' or product.tags contains 'subcat:aretes' or ptitle_down contains 'niña' or ptitle_down contains 'nina' or ptitle_down contains 'niño' or ptitle_down contains 'nino' or ptitle_down contains 'bebé' or ptitle_down contains 'bebe' or ptitle_down contains 'infantil' -%}
