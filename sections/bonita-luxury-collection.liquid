@@ -208,7 +208,7 @@
         {%- endif -%}
       {%- endfor -%}
     {%- endif -%}
-    <div class="catalog-products-grid" id="collectionProductsGrid">
+    <div class="catalog-products-grid" id="collectionProductsGrid" data-total-pages="{{ paginate.pages }}" data-current-page="{{ paginate.current_page }}" data-section-id="{{ section.id }}" data-collection-url="{{ collection.url }}">
       {%- for product in collection.products -%}
         {%- unless product.available -%}{%- continue -%}{%- endunless -%}
         {%- assign deps_ok = true -%}
@@ -414,8 +414,8 @@
       {%- endfor -%}
     </div>
 
-    <!-- Pagination Controls (8 on Desktop, 6 on Mobile) -->
-    <div class="catalog-pagination-bar" id="collectionPaginationBar"></div>
+    <!-- Continuous Scroll Status Sentinel (loads all products seamlessly to the end) -->
+    <div class="catalog-pagination-bar" id="collectionPaginationBar" style="justify-content:center;"></div>
 
     <!-- Trust Strip Horizontal -->
     <div style="margin-top:40px;">
@@ -425,12 +425,16 @@
 </div>
 {%- endpaginate -%}
 
-<!-- JavaScript for Collection Filtering & Pagination -->
+<!-- JavaScript for Collection Filtering & Full Continuous Scroll -->
 <script>
-  var collectionPage = 1;
-  function getCollectionPerPage() {
-    return (window.innerWidth && window.innerWidth <= 860) ? 12 : 16;
+  var collectionVisibleCount = 0;
+  function getCollectionRevealBatch() {
+    return (window.innerWidth && window.innerWidth <= 860) ? 24 : 36;
   }
+  var collectionTotalPages = 1;
+  var collectionLoadedPages = 1;
+  var collectionFetchingMore = false;
+  var collectionScrollObserver = null;
   var activeCollectionKarat = 'all';
   var activeCollectionSort = 'default';
   var activeCollectionSearch = '';
@@ -446,11 +450,85 @@
       b.classList.toggle('active', b.getAttribute('data-subcat') === activeCollectionSubcat);
     });
     if (btnEl) btnEl.classList.add('active');
-    collectionPage = 1;
-    paginateCollectionGrid();
+    collectionVisibleCount = 0;
+    paginateCollectionGrid(false);
+  }
+
+  function setupCollectionInfiniteObserver() {
+    var sentinel = document.getElementById('collectionPaginationBar');
+    if (!sentinel) return;
+    if (!collectionScrollObserver && 'IntersectionObserver' in window) {
+      collectionScrollObserver = new IntersectionObserver(function(entries) {
+        for (var i = 0; i < entries.length; i++) {
+          if (entries[i].isIntersecting) {
+            revealMoreCollectionCards();
+            break;
+          }
+        }
+      }, { rootMargin: '950px 0px' });
+      collectionScrollObserver.observe(sentinel);
+    }
+  }
+
+  function fetchRemainingCollectionPages() {
+    var grid = document.getElementById('collectionProductsGrid');
+    if (!grid || collectionFetchingMore || collectionLoadedPages >= collectionTotalPages) return;
+    collectionFetchingMore = true;
+
+    var baseUrl = grid.getAttribute('data-collection-url') || window.location.pathname;
+    var secId = grid.getAttribute('data-section-id') || '';
+    var seenKeys = {};
+    grid.querySelectorAll('.product-shop-card').forEach(function(el) {
+      var k = el.getAttribute('data-variant-id') || el.getAttribute('data-url') || '';
+      if (k) seenKeys[k] = true;
+    });
+
+    var nextPage = collectionLoadedPages + 1;
+    function loadNext() {
+      if (nextPage > collectionTotalPages) {
+        collectionFetchingMore = false;
+        paginateCollectionGrid(true);
+        return;
+      }
+      var sep = baseUrl.indexOf('?') === -1 ? '?' : '&';
+      var fetchUrl = baseUrl + sep + 'page=' + nextPage + (secId ? '&section_id=' + encodeURIComponent(secId) : '');
+      fetch(fetchUrl, { credentials: 'same-origin' })
+        .then(function(r) { return r.ok ? r.text() : ''; })
+        .then(function(html) {
+          if (html) {
+            var doc = new DOMParser().parseFromString(html, 'text/html');
+            var incoming = doc.querySelectorAll('#collectionProductsGrid .product-shop-card');
+            incoming.forEach(function(card) {
+              var k = card.getAttribute('data-variant-id') || card.getAttribute('data-url') || '';
+              if (k && seenKeys[k]) return;
+              if (k) seenKeys[k] = true;
+              card.style.display = 'none';
+              grid.appendChild(card);
+            });
+          }
+          collectionLoadedPages = nextPage;
+          var heroCountEl = document.getElementById('collectionHeroAvailCount');
+          if (heroCountEl) {
+            heroCountEl.textContent = String(grid.querySelectorAll('.product-shop-card').length);
+          }
+          paginateCollectionGrid(true);
+          nextPage++;
+          loadNext();
+        })
+        .catch(function() {
+          collectionFetchingMore = false;
+          paginateCollectionGrid(true);
+        });
+    }
+    loadNext();
   }
 
   function initCollectionPagination() {
+    var grid = document.getElementById('collectionProductsGrid');
+    if (grid) {
+      collectionTotalPages = parseInt(grid.getAttribute('data-total-pages') || '1', 10) || 1;
+      collectionLoadedPages = parseInt(grid.getAttribute('data-current-page') || '1', 10) || 1;
+    }
     try {
       var params = new URLSearchParams(window.location.search);
       var qParam = params.get('q') || params.get('search') || '';
@@ -471,16 +549,21 @@
       }
     } catch(e) {}
     var heroCountEl = document.getElementById('collectionHeroAvailCount');
-    if (heroCountEl) {
-      heroCountEl.textContent = String(document.querySelectorAll('#collectionProductsGrid .product-shop-card').length);
+    if (heroCountEl && grid) {
+      heroCountEl.textContent = String(grid.querySelectorAll('.product-shop-card').length);
     }
-    paginateCollectionGrid();
+    collectionVisibleCount = 0;
+    paginateCollectionGrid(false);
+    setupCollectionInfiniteObserver();
+    if (collectionTotalPages > 1) {
+      setTimeout(fetchRemainingCollectionPages, 120);
+    }
   }
 
   function filterCollectionBySearch(val) {
     activeCollectionSearch = (val || '').trim();
-    collectionPage = 1;
-    paginateCollectionGrid();
+    collectionVisibleCount = 0;
+    paginateCollectionGrid(false);
   }
 
   function getActiveCollectionCards() {
@@ -567,7 +650,15 @@
     return filtered;
   }
 
-  function paginateCollectionGrid() {
+  function revealMoreCollectionCards() {
+    var activeCards = getActiveCollectionCards();
+    if (collectionVisibleCount < activeCards.length) {
+      collectionVisibleCount = Math.min(activeCards.length, collectionVisibleCount + getCollectionRevealBatch());
+      paginateCollectionGrid(true);
+    }
+  }
+
+  function paginateCollectionGrid(preserveVisible) {
     var grid = document.getElementById('collectionProductsGrid');
     if (!grid) return;
     var activeCards = getActiveCollectionCards();
@@ -575,15 +666,15 @@
     allCards.forEach(function(c) { c.style.display = 'none'; });
 
     var total = activeCards.length;
-    var perPage = getCollectionPerPage();
-    var totalPages = Math.max(1, Math.ceil(total / perPage));
-    if (collectionPage > totalPages) collectionPage = 1;
+    var batch = getCollectionRevealBatch();
+    if (!preserveVisible || collectionVisibleCount <= 0) {
+      collectionVisibleCount = Math.min(total, batch);
+    } else {
+      collectionVisibleCount = Math.min(total, Math.max(batch, collectionVisibleCount));
+    }
 
-    var start = (collectionPage - 1) * perPage;
-    var end = start + perPage;
-    var pageCards = activeCards.slice(start, end);
-
-    pageCards.forEach(function(c) {
+    var shownCards = activeCards.slice(0, collectionVisibleCount);
+    shownCards.forEach(function(c) {
       c.style.display = 'flex';
       grid.appendChild(c);
     });
@@ -592,81 +683,40 @@
     if (countText) {
       if (total === 0) {
         countText.textContent = 'No se encontraron joyas con los filtros seleccionados.';
+      } else if (collectionVisibleCount >= total && collectionLoadedPages >= collectionTotalPages) {
+        countText.textContent = 'Mostrando todas las ' + total + ' joyas disponibles en esta categoría';
       } else {
-        countText.textContent = 'Mostrando ' + (start + 1) + '-' + Math.min(end, total) + ' de ' + total + ' joyas de oro';
+        countText.textContent = 'Mostrando ' + collectionVisibleCount + ' de ' + total + ' joyas (desliza para ver todas)';
       }
     }
 
-    renderCollectionPaginationButtons(totalPages);
+    renderCollectionPaginationButtons(total);
   }
 
-  function renderCollectionPaginationButtons(totalPages) {
+  function renderCollectionPaginationButtons(total) {
     var bar = document.getElementById('collectionPaginationBar');
     if (!bar) return;
     bar.innerHTML = '';
 
-    if (totalPages <= 1) return;
+    if (total === 0) return;
 
-    // Prev Button
-    var prevBtn = document.createElement('button');
-    prevBtn.className = 'catalog-page-btn nav-btn';
-    prevBtn.innerHTML = '← Anterior';
-    prevBtn.disabled = (collectionPage === 1);
-    prevBtn.onclick = function() {
-      if (collectionPage > 1) {
-        collectionPage--;
-        paginateCollectionGrid();
-        window.scrollTo({ top: 180, behavior: 'smooth' });
-      }
-    };
-    bar.appendChild(prevBtn);
+    var hasMoreLocal = collectionVisibleCount < total;
+    var isFetchingPages = collectionLoadedPages < collectionTotalPages;
 
-    // Compact smart page numbers with ellipsis (prevents mobile overflow)
-    var pagesToRender = [];
-    if (totalPages <= 7) {
-      for (var i = 1; i <= totalPages; i++) pagesToRender.push(i);
+    var statusEl = document.createElement('div');
+    statusEl.style.cssText = 'display:flex;align-items:center;gap:10px;padding:10px 18px;border-radius:999px;font-size:0.82rem;font-weight:700;letter-spacing:0.03em;';
+    if (hasMoreLocal || isFetchingPages) {
+      statusEl.style.background = '#F8FAFC';
+      statusEl.style.border = '1px solid #E2E8F0';
+      statusEl.style.color = '#08195B';
+      statusEl.textContent = 'Cargando más joyas (' + collectionVisibleCount + ' de ' + total + ')…';
     } else {
-      pagesToRender.push(1);
-      if (collectionPage > 3) pagesToRender.push('...');
-      var winStart = Math.max(2, collectionPage - 1);
-      var winEnd = Math.min(totalPages - 1, collectionPage + 1);
-      for (var j = winStart; j <= winEnd; j++) pagesToRender.push(j);
-      if (collectionPage < totalPages - 2) pagesToRender.push('...');
-      pagesToRender.push(totalPages);
+      statusEl.style.background = 'rgba(209,176,84,0.12)';
+      statusEl.style.border = '1px solid rgba(209,176,84,0.38)';
+      statusEl.style.color = '#8A6516';
+      statusEl.textContent = '✓ Has visto todas las ' + total + ' prendas de esta categoría';
     }
-
-    pagesToRender.forEach(function(item) {
-      if (item === '...') {
-        var dots = document.createElement('span');
-        dots.textContent = '…';
-        dots.style.cssText = 'padding:0 6px;color:#94A3B8;font-weight:700;align-self:center;';
-        bar.appendChild(dots);
-        return;
-      }
-      var numBtn = document.createElement('button');
-      numBtn.className = 'catalog-page-btn' + (item === collectionPage ? ' active' : '');
-      numBtn.textContent = item;
-      numBtn.onclick = function() {
-        collectionPage = item;
-        paginateCollectionGrid();
-        window.scrollTo({ top: 180, behavior: 'smooth' });
-      };
-      bar.appendChild(numBtn);
-    });
-
-    // Next Button
-    var nextBtn = document.createElement('button');
-    nextBtn.className = 'catalog-page-btn nav-btn';
-    nextBtn.innerHTML = 'Siguiente →';
-    nextBtn.disabled = (collectionPage === totalPages);
-    nextBtn.onclick = function() {
-      if (collectionPage < totalPages) {
-        collectionPage++;
-        paginateCollectionGrid();
-        window.scrollTo({ top: 180, behavior: 'smooth' });
-      }
-    };
-    bar.appendChild(nextBtn);
+    bar.appendChild(statusEl);
   }
 
   function filterCollectionProducts(type, val, text) {
@@ -680,8 +730,8 @@
       if (s) s.textContent = text;
     }
     document.querySelectorAll('.uiverse-select').forEach(function(sel) { sel.classList.remove('is-open'); });
-    collectionPage = 1;
-    paginateCollectionGrid();
+    collectionVisibleCount = 0;
+    paginateCollectionGrid(false);
   }
 
   function resetCollectionFilters() {
@@ -702,9 +752,18 @@
     if (sDef) sDef.checked = true;
     var s = document.getElementById('selectedCollectionSortText');
     if (s) s.textContent = 'Destacados';
-    collectionPage = 1;
-    paginateCollectionGrid();
+    collectionVisibleCount = 0;
+    paginateCollectionGrid(false);
   }
+
+  window.addEventListener('scroll', function() {
+    var bar = document.getElementById('collectionPaginationBar');
+    if (!bar) return;
+    var rect = bar.getBoundingClientRect();
+    if (rect.top < (window.innerHeight || 900) + 950) {
+      revealMoreCollectionCards();
+    }
+  }, { passive: true });
 
   document.addEventListener('click', function(e) {
     var selectedEl = e.target.closest('.uiverse-select .selected');
@@ -727,7 +786,7 @@
   window.addEventListener('resize', function() {
     clearTimeout(resizeCollectionTimer);
     resizeCollectionTimer = setTimeout(function() {
-      paginateCollectionGrid();
+      paginateCollectionGrid(true);
     }, 150);
   });
 </script>

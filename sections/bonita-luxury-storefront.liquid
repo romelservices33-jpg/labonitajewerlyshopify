@@ -2804,10 +2804,12 @@ Opiniones auténticas compartidas por clientes en nuestro perfil oficial de Goog
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
 <!-- STOREFRONT JAVASCRIPT CONTROLLER -->
 <script>
-/* Catalog Dynamic Responsive Pagination & Filtering Engine (16 on Desktop, 12 on Mobile) */
+/* Catalog Dynamic Continuous Scroll & Filtering Engine */
 var catalogPage = 1;
+var catalogVisibleCount = 0;
+var catalogScrollObserver = null;
 function getCatalogPerPage() {
-return (window.innerWidth && window.innerWidth <= 860) ? 12 : 16;
+return (window.innerWidth && window.innerWidth <= 860) ? 24 : 36;
 }
 var currentCatalogCategory = 'todos';
 var activeCatalogKidsSubcat = 'all';
@@ -3040,7 +3042,39 @@ for (var j = 0; j < interleaved.length; j++) cards.push(interleaved[j]);
 }
 return cards;
 }
-function paginateCatalogGrid() {
+function revealMoreCatalogCards() {
+var grid = document.getElementById('catalogProductsGrid');
+if (!grid) return;
+var activeCards = getActiveFilteredCatalogCards();
+if (catalogVisibleCount < activeCards.length) {
+catalogVisibleCount = Math.min(activeCards.length, catalogVisibleCount + getCatalogPerPage());
+paginateCatalogGrid(true);
+}
+}
+function setupCatalogInfiniteObserver() {
+var sentinel = document.getElementById('catalogPaginationBar');
+if (!sentinel) return;
+if (!catalogScrollObserver && 'IntersectionObserver' in window) {
+catalogScrollObserver = new IntersectionObserver(function(entries) {
+for (var i = 0; i < entries.length; i++) {
+if (entries[i].isIntersecting) {
+revealMoreCatalogCards();
+break;
+}
+}
+}, { rootMargin: '950px 0px' });
+catalogScrollObserver.observe(sentinel);
+}
+}
+window.addEventListener('scroll', function() {
+var bar = document.getElementById('catalogPaginationBar');
+if (!bar) return;
+var rect = bar.getBoundingClientRect();
+if (rect.top < (window.innerHeight || 900) + 950) {
+revealMoreCatalogCards();
+}
+}, { passive: true });
+function paginateCatalogGrid(preserveVisible) {
 var grid = document.getElementById('catalogProductsGrid');
 if (!grid) return;
 var allCards = grid.querySelectorAll('.cutout-product-card');
@@ -3048,13 +3082,14 @@ allCards.forEach(function(c) { c.style.display = 'none'; });
 var activeCards = getActiveFilteredCatalogCards();
 activeCards = sortCatalogCards(activeCards);
 var total = activeCards.length;
-var perPage = getCatalogPerPage();
-var totalPages = Math.max(1, Math.ceil(total / perPage));
-if (catalogPage > totalPages) catalogPage = 1;
-var start = (catalogPage - 1) * perPage;
-var end = start + perPage;
-var pageCards = activeCards.slice(start, end);
-pageCards.forEach(function(c) {
+var batch = getCatalogPerPage();
+if (!preserveVisible || catalogVisibleCount <= 0) {
+catalogVisibleCount = Math.min(total, batch);
+} else {
+catalogVisibleCount = Math.min(total, Math.max(batch, catalogVisibleCount));
+}
+var shownCards = activeCards.slice(0, catalogVisibleCount);
+shownCards.forEach(function(c) {
 c.style.display = 'flex';
 grid.appendChild(c);
 });
@@ -3067,8 +3102,10 @@ if (total === 0) {
 countText.textContent = '0 piezas encontradas';
 } else if (total === 1) {
 countText.textContent = 'Mostrando 1 ' + singleUnitSuffix;
+} else if (catalogVisibleCount >= total) {
+countText.textContent = 'Mostrando todas las ' + total + ' ' + unitSuffix;
 } else {
-countText.textContent = 'Mostrando ' + (start + 1) + '-' + Math.min(end, total) + ' de ' + total + ' ' + unitSuffix;
+countText.textContent = 'Mostrando ' + catalogVisibleCount + ' de ' + total + ' ' + unitSuffix + ' (desliza para ver todas)';
 }
 }
 // Empty State
@@ -3083,74 +3120,27 @@ if (resetBtn) {
 var isModified = (currentCatalogCategory !== 'todos') || (activeKaratFilter !== 'all') || (activeSizeFilter !== 'all') || (activeSortFilter !== 'default') || (activeSearchQuery !== '') || hasHeroPriceFilter();
 resetBtn.classList.toggle('active', isModified);
 }
-renderCatalogPaginationButtons(totalPages);
+renderCatalogPaginationButtons(total);
 }
-function renderCatalogPaginationButtons(totalPages) {
+function renderCatalogPaginationButtons(total) {
 var bar = document.getElementById('catalogPaginationBar');
 if (!bar) return;
 bar.innerHTML = '';
-if (totalPages <= 1) return;
-// Prev Button
-var prevBtn = document.createElement('button');
-prevBtn.className = 'catalog-page-btn nav-btn';
-prevBtn.innerHTML = '← Anterior';
-prevBtn.disabled = (catalogPage === 1);
-prevBtn.onclick = function() {
-if (catalogPage > 1) {
-catalogPage--;
-paginateCatalogGrid();
-var catEl = document.getElementById('catalogo');
-if (catEl) catEl.scrollIntoView({ behavior: 'smooth' });
-}
-};
-bar.appendChild(prevBtn);
-// Compact smart page numbers with ellipsis (prevents mobile overflow)
-var pagesToRender = [];
-if (totalPages <= 7) {
-for (var i = 1; i <= totalPages; i++) pagesToRender.push(i);
+if (total === 0) return;
+var statusEl = document.createElement('div');
+statusEl.style.cssText = 'display:flex;align-items:center;justify-content:center;gap:10px;padding:10px 18px;border-radius:999px;font-size:0.82rem;font-weight:700;letter-spacing:0.03em;margin:0 auto;';
+if (catalogVisibleCount < total) {
+statusEl.style.background = '#F8FAFC';
+statusEl.style.border = '1px solid #E2E8F0';
+statusEl.style.color = '#08195B';
+statusEl.textContent = 'Cargando más joyas (' + catalogVisibleCount + ' de ' + total + ')…';
 } else {
-pagesToRender.push(1);
-if (catalogPage > 3) pagesToRender.push('...');
-var winStart = Math.max(2, catalogPage - 1);
-var winEnd = Math.min(totalPages - 1, catalogPage + 1);
-for (var j = winStart; j <= winEnd; j++) pagesToRender.push(j);
-if (catalogPage < totalPages - 2) pagesToRender.push('...');
-pagesToRender.push(totalPages);
+statusEl.style.background = 'rgba(209,176,84,0.12)';
+statusEl.style.border = '1px solid rgba(209,176,84,0.38)';
+statusEl.style.color = '#8A6516';
+statusEl.textContent = '✓ Has visto todas las ' + total + ' piezas de esta categoría';
 }
-pagesToRender.forEach(function(item) {
-if (item === '...') {
-var dots = document.createElement('span');
-dots.className = 'catalog-page-dots';
-dots.textContent = '…';
-dots.style.cssText = 'padding:0 6px;color:#94A3B8;font-weight:700;align-self:center;';
-bar.appendChild(dots);
-return;
-}
-var numBtn = document.createElement('button');
-numBtn.className = 'catalog-page-btn' + (item === catalogPage ? ' active' : '');
-numBtn.textContent = item;
-numBtn.onclick = function() {
-catalogPage = item;
-paginateCatalogGrid();
-var catEl = document.getElementById('catalogo');
-if (catEl) catEl.scrollIntoView({ behavior: 'smooth' });
-};
-bar.appendChild(numBtn);
-});
-// Next Button
-var nextBtn = document.createElement('button');
-nextBtn.className = 'catalog-page-btn nav-btn';
-nextBtn.innerHTML = 'Siguiente →';
-nextBtn.disabled = (catalogPage === totalPages);
-nextBtn.onclick = function() {
-if (catalogPage < totalPages) {
-catalogPage++;
-paginateCatalogGrid();
-var catEl = document.getElementById('catalogo');
-if (catEl) catEl.scrollIntoView({ behavior: 'smooth' });
-}
-};
-bar.appendChild(nextBtn);
+bar.appendChild(statusEl);
 }
 function handleSelectOption(type, val, txt) {
 if (type === 'karat') {
@@ -3791,13 +3781,15 @@ setTimeout(dismissSplashScreen, 300);
 updateCategorySliderArrows();
 });
 document.addEventListener('DOMContentLoaded', function() {
-paginateCatalogGrid();
+paginateCatalogGrid(false);
+setupCatalogInfiniteObserver();
 initCategorySlider();
 setTimeout(checkStorefrontHashNavigation, 150);
 setTimeout(dismissSplashScreen, 800);
 });
 if (document.readyState !== 'loading') {
-paginateCatalogGrid();
+paginateCatalogGrid(false);
+setupCatalogInfiniteObserver();
 initCategorySlider();
 setTimeout(checkStorefrontHashNavigation, 150);
 setTimeout(dismissSplashScreen, 500);
@@ -3806,7 +3798,7 @@ var resizeCatalogTimer;
 window.addEventListener('resize', function() {
 clearTimeout(resizeCatalogTimer);
 resizeCatalogTimer = setTimeout(function() {
-paginateCatalogGrid();
+paginateCatalogGrid(true);
 updateCategorySliderArrows();
 }, 150);
 });
