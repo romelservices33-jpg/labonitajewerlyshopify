@@ -16,6 +16,12 @@
     {%- if request.page_type == 'page' and page.template_suffix == 'vendedores' -%}
       <meta name="robots" content="noindex, nofollow">
     {%- endif -%}
+    {%- if request.page_type == 'collection' and collection.handle == 'interno-piezas-110g-collabs' -%}
+      <meta name="robots" content="noindex, nofollow">
+      <script>
+        window.location.replace('/collections/all');
+      </script>
+    {%- endif -%}
     <link rel="canonical" href="{% if request.page_type == 'product' %}{{ shop.url }}/products/{{ product.handle }}{% else %}{{ canonical_url }}{% endif %}">
     <script>
       if (window.location.pathname === '/es' || window.location.pathname.indexOf('/es/') === 0) {

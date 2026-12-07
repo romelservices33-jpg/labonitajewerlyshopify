@@ -29,6 +29,7 @@
       role="list"
     >
       {%- for collection in collections -%}
+        {%- if collection.handle == 'interno-piezas-110g-collabs' -%}{%- continue -%}{%- endif -%}
         <li
           class="collection-list__item grid__item{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
           {% if settings.animations_reveal_on_scroll %}
