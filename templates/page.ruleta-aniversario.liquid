@@ -808,48 +808,52 @@
         const count = p.items.length;
         // Negative Y goes radially OUTWARD toward the rim!
         if (count === 1) {
-          // 1 hero medallion (huge & gorgeous!)
-          drawPhotoMedallion(0, -wheelR * 0.67, wheelR * 0.195, p.items[0].img, isWon);
+          // 1 hero medallion (huge & centered cleanly in wide outer zone)
+          drawPhotoMedallion(0, -wheelR * 0.66, wheelR * 0.215, p.items[0].img, isWon);
         } else if (count === 2) {
           // 2 balanced circular medallions side-by-side along the wide outer arc
-          const medR = wheelR * 0.142;
-          const xOff = wheelR * 0.155;
-          const yOut = -wheelR * 0.72;
+          const medR = wheelR * 0.148;
+          const xOff = wheelR * 0.158;
+          const yOut = -wheelR * 0.71;
           drawPhotoMedallion(-xOff, yOut, medR, p.items[0].img, isWon);
           drawPhotoMedallion(xOff, yOut, medR, p.items[1].img, isWon);
         } else {
           // 3 medallions in a luxury crown triangle: 2 along the wide outer arc + 1 centered below
-          const medR = wheelR * 0.128;
-          const xOff = wheelR * 0.148;
-          drawPhotoMedallion(-xOff, -wheelR * 0.77, medR, p.items[0].img, isWon);
-          drawPhotoMedallion(xOff, -wheelR * 0.77, medR, p.items[1].img, isWon);
+          const medR = wheelR * 0.132;
+          const xOff = wheelR * 0.150;
+          drawPhotoMedallion(-xOff, -wheelR * 0.785, medR, p.items[0].img, isWon);
+          drawPhotoMedallion(xOff, -wheelR * 0.785, medR, p.items[1].img, isWon);
           drawPhotoMedallion(0, -wheelR * 0.565, medR, p.items[2].img, isWon);
         }
 
-        // Crisp package badge & short title cleanly between photos and center hub
+        // Sleek compact gold pill badge (#1..#7) in the narrow inner apex — zero overlap with dividers!
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
-        const labelY = count === 3 ? -wheelR * 0.36 : -wheelR * 0.41;
 
         if (isWon) {
-          // Translucent ribbon across the slice
-          ctx.fillStyle = "rgba(4, 10, 34, 0.84)";
-          const rw = wheelR * 0.56, rh = size * 0.048;
+          ctx.fillStyle = "rgba(4, 10, 34, 0.88)";
+          const rw = wheelR * 0.54, rh = size * 0.048;
           ctx.fillRect(-rw / 2, -wheelR * 0.64 - rh / 2, rw, rh);
-          ctx.strokeStyle = "rgba(213,178,84,0.75)";
-          ctx.lineWidth = 1;
+          ctx.strokeStyle = "rgba(213,178,84,0.8)";
+          ctx.lineWidth = 1.2;
           ctx.strokeRect(-rw / 2, -wheelR * 0.64 - rh / 2, rw, rh);
           ctx.fillStyle = "#F6E2A1";
-          ctx.font = `800 ${Math.round(size * 0.020)}px Montserrat, sans-serif`;
+          ctx.font = `800 ${Math.round(size * 0.019)}px Montserrat, sans-serif`;
           ctx.fillText("ENTREGADO ✓", 0, -wheelR * 0.64);
         } else {
-          ctx.fillStyle = "#F8E6A8";
-          ctx.font = `800 ${Math.round(size * 0.0205)}px Montserrat, sans-serif`;
-          ctx.fillText(`#${p.id}`, 0, labelY - size * 0.017);
+          const badgeY = count === 3 ? -wheelR * 0.345 : -wheelR * 0.375;
+          const bw = size * 0.064, bh = size * 0.036, br = bh / 2;
+          ctx.beginPath();
+          ctx.roundRect(-bw / 2, badgeY - bh / 2, bw, bh, br);
+          ctx.fillStyle = "rgba(5, 13, 46, 0.85)";
+          ctx.fill();
+          ctx.strokeStyle = "#F6E2A1";
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
 
-          ctx.fillStyle = "#FFFFFF";
-          ctx.font = `700 ${Math.round(size * 0.0185)}px Montserrat, sans-serif`;
-          ctx.fillText(p.shortTitle, 0, labelY + size * 0.008, wheelR * 0.44);
+          ctx.fillStyle = "#F8E6A8";
+          ctx.font = `800 ${Math.round(size * 0.020)}px Montserrat, sans-serif`;
+          ctx.fillText(`#${p.id}`, 0, badgeY + 0.5);
         }
 
         ctx.restore();
