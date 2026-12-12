@@ -1,0 +1,1124 @@
+{% layout none %}
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Ruleta La Bonita">
+  <meta name="theme-color" content="#061142">
+  <title>Ruleta de Aniversario VIP — La Bonita Joyería</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Montserrat:wght@400;500;600;700;800&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --navy-deep: #030922;
+      --navy-mid: #08195B;
+      --navy-glow: #102B8A;
+      --gold-light: #F6E2A1;
+      --gold: #D5B254;
+      --gold-dark: #A67E26;
+      --ivory: #FAF5E8;
+      --muted: rgba(226, 232, 248, 0.72);
+      --glass: rgba(8, 22, 74, 0.62);
+      --glass-border: rgba(213, 178, 84, 0.34);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      width: 100%; height: 100%;
+      overflow: hidden;
+      font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--ivory);
+      background:
+        radial-gradient(ellipse 80% 70% at 32% 45%, #112C8E 0%, #07164D 48%, #030820 100%);
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    body::before {
+      content: "";
+      position: fixed; inset: 0; pointer-events: none; z-index: 0;
+      background-image: repeating-linear-gradient(-45deg, rgba(213,178,84,0.025) 0 1px, transparent 1px 8px);
+    }
+    #confettiCanvas {
+      position: fixed; inset: 0; width: 100%; height: 100%;
+      pointer-events: none; z-index: 90;
+    }
+
+    /* ---------------- APP SHELL ---------------- */
+    .app-shell {
+      position: relative; z-index: 2;
+      display: flex; flex-direction: column;
+      width: 100%; height: 100dvh;
+      padding: max(12px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
+      gap: 12px;
+    }
+
+    /* TOP BAR */
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 18px;
+      border-radius: 16px;
+      background: rgba(5, 13, 46, 0.72);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      flex-shrink: 0;
+    }
+    .brand-cluster { display: flex; align-items: center; gap: 14px; }
+    .brand-crown { width: 38px; height: 24px; flex-shrink: 0; filter: drop-shadow(0 2px 6px rgba(213,178,84,0.35)); }
+    .brand-crown svg { width: 100%; height: 100%; display: block; }
+    .brand-titles { display: flex; flex-direction: column; }
+    .brand-kicker {
+      font-size: 10px; font-weight: 700; letter-spacing: 0.24em;
+      color: var(--gold-light); text-transform: uppercase;
+    }
+    .brand-main {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 24px; font-weight: 700; letter-spacing: 0.03em; line-height: 1.05;
+      color: var(--ivory);
+    }
+    .topbar-controls { display: flex; align-items: center; gap: 10px; }
+    .counter-pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 8px 14px; border-radius: 999px;
+      background: rgba(213, 178, 84, 0.14);
+      border: 1px solid rgba(213, 178, 84, 0.55);
+      font-size: 12px; font-weight: 700; letter-spacing: 0.06em;
+      color: var(--gold-light);
+    }
+    .counter-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: #4ADE80; box-shadow: 0 0 8px #4ADE80;
+    }
+    .counter-dot.empty { background: #F59E0B; box-shadow: 0 0 8px #F59E0B; }
+    .icon-btn {
+      width: 44px; height: 44px; border-radius: 12px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(213,178,84,0.35);
+      color: var(--gold-light); font-size: 18px; cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+    .icon-btn:active { transform: scale(0.94); background: rgba(213,178,84,0.18); }
+
+    /* MAIN STAGE (iPad Landscape: 2 columns) */
+    .stage {
+      flex: 1; min-height: 0;
+      display: grid;
+      grid-template-columns: minmax(0, 1.18fr) minmax(330px, 0.82fr);
+      gap: 20px;
+      align-items: center;
+    }
+
+    /* WHEEL COLUMN */
+    .wheel-stage {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      height: 100%; min-height: 0; position: relative;
+    }
+    .wheel-container {
+      position: relative;
+      width: min(100%, 560px, calc(100dvh - 135px));
+      aspect-ratio: 1 / 1;
+      display: flex; align-items: center; justify-content: center;
+      filter: drop-shadow(0 24px 48px rgba(0, 0, 0, 0.58));
+    }
+    #wheelCanvas {
+      width: 100%; height: 100%; display: block;
+    }
+    /* Gold Pointer at 12 o'clock */
+    .pointer-wrap {
+      position: absolute; top: -10px; left: 50%; transform: translateX(-50%);
+      z-index: 10; width: 46px; height: 56px;
+      transform-origin: 50% 10px;
+      transition: transform 0.06s ease-out;
+      filter: drop-shadow(0 6px 10px rgba(0,0,0,0.65));
+      pointer-events: none;
+    }
+    .pointer-wrap.tick { transform: translateX(-50%) rotate(-16deg); }
+
+    /* Center Spin Hub */
+    .hub-btn {
+      position: absolute; z-index: 12;
+      width: 23%; height: 23%; min-width: 84px; min-height: 84px;
+      border-radius: 50%;
+      border: 3px solid #FFF2C2;
+      background: radial-gradient(circle at 32% 28%, #F8E6A8 0%, #D4AF49 52%, #98711D 100%);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.65), inset 0 2px 6px rgba(255,255,255,0.65);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+      cursor: pointer;
+      transition: transform 0.14s ease, filter 0.14s ease;
+    }
+    .hub-btn:active { transform: scale(0.94); }
+    .hub-btn:disabled { opacity: 0.72; cursor: default; }
+    .hub-crown { width: 48%; height: 30%; }
+    .hub-crown svg { width: 100%; height: 100%; display: block; }
+    .hub-crown svg path { fill: #061142 !important; }
+    .hub-text {
+      font-size: 11px; font-weight: 800; letter-spacing: 0.16em;
+      color: #061142; text-transform: uppercase;
+    }
+
+    /* RIGHT DECK COLUMN */
+    .deck-panel {
+      height: 100%; min-height: 0;
+      display: flex; flex-direction: column;
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      border-radius: 20px;
+      padding: 14px 16px;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      gap: 10px;
+    }
+    .deck-head {
+      display: flex; align-items: baseline; justify-content: space-between;
+      border-bottom: 1px solid rgba(213, 178, 84, 0.25);
+      padding-bottom: 8px;
+    }
+    .deck-title {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 21px; font-weight: 700; color: var(--gold-light);
+    }
+    .deck-sub { font-size: 10.5px; color: var(--muted); letter-spacing: 0.06em; text-transform: uppercase; }
+
+    .prize-list {
+      flex: 1; min-height: 0;
+      display: flex; flex-direction: column; gap: 7px;
+      overflow-y: auto; padding-right: 2px;
+    }
+    .prize-row {
+      display: flex; align-items: center; gap: 11px;
+      padding: 7px 10px; border-radius: 12px;
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid rgba(213, 178, 84, 0.22);
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+    }
+    .prize-row:active { transform: scale(0.985); background: rgba(213,178,84,0.12); }
+    .prize-row.won {
+      opacity: 0.48;
+      background: rgba(3, 9, 34, 0.45);
+      border-color: rgba(255,255,255,0.1);
+    }
+    .prize-thumb {
+      width: 44px; height: 44px; border-radius: 9px; object-fit: cover;
+      background: #FFFFFF; border: 1px solid rgba(213,178,84,0.6); flex-shrink: 0;
+    }
+    .prize-info { flex: 1; min-width: 0; }
+    .prize-name {
+      font-size: 12.5px; font-weight: 700; color: var(--ivory);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .prize-meta {
+      font-size: 10.5px; color: var(--muted); margin-top: 2px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .prize-right { text-align: right; flex-shrink: 0; }
+    .prize-val {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-variant-numeric: lining-nums;
+      font-size: 15px; font-weight: 700; color: var(--gold-light);
+    }
+    .prize-status {
+      display: inline-block; margin-top: 2px;
+      font-size: 9px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+      padding: 2px 7px; border-radius: 999px;
+      background: rgba(74, 222, 128, 0.16); color: #86EFAC; border: 1px solid rgba(74,222,128,0.35);
+    }
+    .prize-row.won .prize-status {
+      background: rgba(213, 178, 84, 0.18); color: var(--gold-light); border-color: rgba(213,178,84,0.45);
+    }
+
+    /* HERO SPIN CTA */
+    .spin-cta {
+      width: 100%; height: 58px; flex-shrink: 0;
+      border-radius: 14px; border: 1.5px solid #FFF2C2;
+      background: linear-gradient(135deg, #F6E2A1 0%, #D5B254 50%, #B88F30 100%);
+      color: #050E36;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 16px; font-weight: 800; letter-spacing: 0.18em; text-transform: uppercase;
+      box-shadow: 0 10px 28px rgba(213, 178, 84, 0.35), inset 0 1px 2px rgba(255,255,255,0.8);
+      cursor: pointer;
+      transition: transform 0.12s ease, filter 0.15s ease;
+    }
+    .spin-cta:active { transform: scale(0.98); filter: brightness(0.96); }
+    .spin-cta:disabled {
+      opacity: 0.55; cursor: not-allowed; filter: grayscale(0.3);
+    }
+
+    /* ---------------- MODALS ---------------- */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 60;
+      background: rgba(2, 6, 22, 0.84);
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      display: none; align-items: center; justify-content: center;
+      padding: 20px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: min(100%, 760px); max-height: 92dvh; overflow-y: auto;
+      background: radial-gradient(ellipse at top, #0E2475 0%, #061242 58%, #030922 100%);
+      border: 1.5px solid rgba(213, 178, 84, 0.72);
+      border-radius: 24px;
+      padding: 26px 28px;
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.75);
+      text-align: center;
+      position: relative;
+    }
+    .modal-eyebrow {
+      font-size: 11px; font-weight: 700; letter-spacing: 0.26em;
+      color: var(--gold-light); text-transform: uppercase;
+    }
+    .modal-title {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 34px; font-weight: 700; color: var(--ivory); line-height: 1.08;
+      margin-top: 6px;
+    }
+    .modal-value-pill {
+      display: inline-flex; align-items: baseline; gap: 8px;
+      margin: 12px 0 18px;
+      padding: 8px 22px; border-radius: 999px;
+      background: rgba(213, 178, 84, 0.14);
+      border: 1px solid rgba(213, 178, 84, 0.65);
+    }
+    .modal-value-label { font-size: 11px; font-weight: 700; letter-spacing: 0.16em; color: var(--ivory); text-transform: uppercase; }
+    .modal-value-num {
+      font-family: 'Playfair Display', Georgia, serif; font-variant-numeric: lining-nums;
+      font-size: 28px; font-weight: 700; color: var(--gold-light);
+    }
+
+    .winner-items-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 14px; margin-bottom: 20px; text-align: left;
+    }
+    .winner-item {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(213, 178, 84, 0.32);
+      border-radius: 14px; overflow: hidden;
+      display: flex; flex-direction: column;
+    }
+    .winner-item img {
+      width: 100%; aspect-ratio: 1 / 1; object-fit: cover; background: #FFFFFF; display: block;
+    }
+    .winner-item-body { padding: 10px 11px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 4px; }
+    .winner-item-name { font-size: 11.5px; font-weight: 600; color: var(--ivory); line-height: 1.3; }
+    .winner-item-price { font-size: 12px; font-weight: 700; color: var(--gold-light); }
+
+    .winner-form {
+      display: flex; gap: 10px; align-items: center; justify-content: center; flex-wrap: wrap;
+    }
+    .winner-input {
+      flex: 1; min-width: 220px; height: 50px;
+      padding: 0 16px; border-radius: 12px;
+      border: 1px solid rgba(213,178,84,0.55);
+      background: rgba(255,255,255,0.96); color: #061142;
+      font-family: 'Montserrat', sans-serif; font-size: 15px; font-weight: 600;
+      outline: none;
+    }
+    .btn-gold {
+      height: 50px; padding: 0 24px; border-radius: 12px;
+      border: 1.5px solid #FFF2C2;
+      background: linear-gradient(135deg, #F6E2A1 0%, #D5B254 55%, #B88F30 100%);
+      color: #050E36; font-family: 'Montserrat', sans-serif;
+      font-size: 13px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase;
+      cursor: pointer;
+    }
+    .btn-ghost {
+      background: transparent; border: none; color: var(--muted);
+      font-size: 12px; font-weight: 600; text-decoration: underline;
+      margin-top: 14px; cursor: pointer; padding: 6px 10px;
+    }
+
+    /* ---------------- PIN LOCK SCREEN ---------------- */
+    .pin-overlay {
+      position: fixed; inset: 0; z-index: 100;
+      background: radial-gradient(ellipse at center, #0D247A 0%, #050E36 58%, #02071A 100%);
+      display: flex; align-items: center; justify-content: center; padding: 20px;
+    }
+    .pin-overlay.hidden { display: none; }
+    .pin-box {
+      width: min(100%, 380px); text-align: center;
+      background: rgba(5, 13, 46, 0.82);
+      border: 1.5px solid rgba(213, 178, 84, 0.58);
+      border-radius: 26px; padding: 28px 26px 24px;
+      box-shadow: 0 28px 70px rgba(0,0,0,0.7);
+    }
+    .pin-logo { width: 140px; height: 106px; margin: 0 auto 10px; }
+    .pin-logo svg { width: 100%; height: 100%; display: block; }
+    .pin-sub { font-size: 11px; letter-spacing: 0.2em; color: var(--gold-light); text-transform: uppercase; font-weight: 700; margin-bottom: 14px; }
+    .pin-dots { display: flex; justify-content: center; gap: 14px; margin-bottom: 18px; }
+    .pin-dot {
+      width: 15px; height: 15px; border-radius: 50%;
+      border: 1.5px solid var(--gold); background: transparent;
+      transition: background 0.12s ease, transform 0.12s ease;
+    }
+    .pin-dot.filled { background: var(--gold-light); transform: scale(1.12); box-shadow: 0 0 10px rgba(246,226,161,0.7); }
+    .pin-error { height: 18px; font-size: 12px; color: #FCA5A5; font-weight: 600; margin-bottom: 8px; }
+    .keypad {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+    }
+    .key-btn {
+      height: 58px; border-radius: 14px;
+      border: 1px solid rgba(213, 178, 84, 0.35);
+      background: rgba(255,255,255,0.06);
+      color: var(--ivory); font-size: 22px; font-weight: 700;
+      cursor: pointer; transition: background 0.1s ease, transform 0.1s ease;
+    }
+    .key-btn:active { background: rgba(213,178,84,0.28); transform: scale(0.95); }
+    .key-btn.alt { font-size: 14px; letter-spacing: 0.08em; color: var(--gold-light); }
+
+    /* OPERATOR MODAL */
+    .op-list { display: flex; flex-direction: column; gap: 8px; text-align: left; margin: 14px 0 18px; }
+    .op-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 12px; border-radius: 12px;
+      background: rgba(255,255,255,0.05); border: 1px solid rgba(213,178,84,0.25);
+      font-size: 12.5px;
+    }
+    .op-small-btn {
+      padding: 6px 12px; border-radius: 8px; font-size: 11px; font-weight: 700;
+      border: 1px solid rgba(213,178,84,0.5); background: rgba(213,178,84,0.14);
+      color: var(--gold-light); cursor: pointer;
+    }
+    .op-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 12px; }
+    .btn-danger {
+      height: 44px; padding: 0 18px; border-radius: 10px;
+      border: 1px solid rgba(248,113,113,0.6); background: rgba(220,38,38,0.22);
+      color: #FECACA; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer;
+    }
+    .btn-secondary {
+      height: 44px; padding: 0 18px; border-radius: 10px;
+      border: 1px solid rgba(213,178,84,0.5); background: rgba(255,255,255,0.08);
+      color: var(--gold-light); font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer;
+    }
+
+    /* PORTRAIT iPAD / TABLET */
+    @media (max-width: 900px), (orientation: portrait) {
+      .stage {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto minmax(0, 1fr);
+        gap: 12px;
+      }
+      .wheel-container {
+        width: min(86vw, 430px, 44dvh);
+      }
+      .brand-main { font-size: 20px; }
+      .deck-panel { padding: 12px; }
+      .prize-thumb { width: 38px; height: 38px; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confettiCanvas"></canvas>
+
+  <!-- STAFF PIN LOCK -->
+  <div id="pinOverlay" class="pin-overlay">
+    <div class="pin-box">
+      <div class="pin-logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 5540.76 4305.37" preserveAspectRatio="xMidYMid meet">
+  
+  <g id="_1909532659488">
+   <path fill="#DFC068" fill-rule="nonzero" d="M1094.63 3813.94c1.13,0 1.7,1.13 1.7,3.4 0,2.27 -0.57,3.4 -1.7,3.4 -9.45,0 -16.64,1.13 -21.54,3.4 -4.91,2.27 -8.13,6.23 -9.64,11.9 -1.51,5.67 -2.27,13.99 -2.27,24.94l0 309.48c0,42.31 -10.48,75.39 -31.45,99.19 -20.98,23.81 -50.17,35.71 -87.58,35.71 -13.98,0 -25.59,-2.93 -34.86,-8.78 -9.26,-5.86 -13.88,-14.27 -13.88,-25.23 0,-6.8 2.27,-13.32 6.79,-19.55 4.54,-6.24 12.1,-9.36 22.67,-9.36 9.07,0 16.07,2.55 20.98,7.65 4.9,5.11 8.78,11.06 11.61,17.85 2.84,6.8 5.47,12.76 7.94,17.85 2.46,5.11 5.95,7.66 10.49,7.66 7.93,0 13.79,-6.33 17.57,-18.99 3.77,-12.67 5.67,-34.11 5.67,-64.33l0 -350.29c0,-10.95 -1.14,-19.17 -3.41,-24.65 -2.26,-5.47 -6.79,-9.26 -13.59,-11.34 -6.8,-2.06 -17.01,-3.11 -30.61,-3.11 -0.76,0 -1.13,-1.14 -1.13,-3.4 0,-2.27 0.37,-3.4 1.13,-3.4 11.71,0 24.18,0.29 37.41,0.85 13.22,0.57 27.01,0.86 41.38,0.86 13.22,0 25.41,-0.29 36.55,-0.86 11.15,-0.56 21.06,-0.85 29.76,-0.85z"/>
+   <path fill="#DFC068" fill-rule="nonzero" d="M1586.61 4041.8c0,-15.48 -5.86,-27.68 -17.57,-36.56 -11.72,-8.88 -28.91,-13.32 -51.59,-13.32l-76.52 0 0 -15.87 77.09 0c22.29,0 39.2,-3.87 50.72,-11.62 11.53,-7.74 17.29,-18.23 17.29,-31.46 0,-1.13 1.04,-1.7 3.12,-1.7 2.08,0 3.13,0.57 3.13,1.7 0,12.47 -0.1,22.2 -0.29,29.19 -0.2,6.99 -0.29,14.27 -0.29,21.82 0,9.46 0.29,18.71 0.85,27.78 0.56,9.07 0.85,19.09 0.85,30.04 0,0.76 -1.13,1.13 -3.41,1.13 -2.26,0 -3.39,-0.37 -3.39,-1.13zm31.74 126.4l-250.53 0c-1.14,0 -1.7,-1.13 -1.7,-3.4 0,-2.27 0.56,-3.4 1.7,-3.4 11.7,0 20.41,-0.94 26.07,-2.84 5.67,-1.88 9.45,-5.67 11.34,-11.34 1.88,-5.67 2.84,-13.97 2.84,-24.93l0 -262.43c0,-10.96 -0.96,-19.17 -2.84,-24.66 -1.89,-5.47 -5.67,-9.25 -11.34,-11.34 -5.67,-2.08 -14.37,-3.12 -26.07,-3.12 -1.14,0 -1.7,-1.13 -1.7,-3.4 0,-2.27 0.56,-3.4 1.7,-3.4l240.33 0c3.77,0 5.67,1.69 5.67,5.1l1.13 75.39c0,0.76 -0.94,1.33 -2.83,1.7 -1.9,0.38 -3.22,0 -3.96,-1.13 -6.06,-22.3 -16.25,-38.64 -30.61,-49.03 -14.37,-10.39 -33.25,-15.59 -56.68,-15.59l-17 0c-7.57,0 -13.81,1.05 -18.71,3.12 -4.91,2.08 -8.51,5.39 -10.77,9.93 -2.26,4.53 -3.39,10.2 -3.39,17.01l0 259.6c0,7.18 0.93,13.23 2.83,18.14 1.89,4.91 4.72,8.5 8.5,10.77 3.78,2.27 8.69,3.4 14.74,3.4l18.71 0c29.47,0 53.08,-6.04 70.85,-18.14 17.75,-12.08 30.8,-30.79 39.11,-56.11 0.38,-1.14 1.6,-1.42 3.69,-0.85 2.07,0.56 3.12,1.23 3.12,1.98 -1.51,10.96 -2.84,23.9 -3.96,38.82 -1.14,14.94 -1.71,28.82 -1.71,41.66 0,5.67 -2.84,8.51 -8.51,8.51z"/>
+   <path fill="#DFC068" fill-rule="nonzero" d="M2149.44 3964.72l29.47 -78.79c8.68,-22.29 12.94,-38.73 12.75,-49.31 -0.19,-10.57 -5,-15.87 -14.44,-15.87 -1.14,0 -1.71,-1.14 -1.71,-3.4 0,-2.27 0.56,-3.4 1.71,-3.4 3.77,0 6.23,0.19 7.36,0.57 1.14,0.38 3.49,0.66 7.08,0.85 3.59,0.19 11.06,0.29 22.4,0.29 9.44,0 17.09,-0.29 22.95,-0.86 5.85,-0.56 12.94,-0.85 21.26,-0.85 0.75,0 1.13,1.13 1.13,3.4 0,2.27 -0.39,3.4 -1.13,3.4 -12.86,0 -24.38,5.48 -34.58,16.43 -10.19,10.97 -19.65,27.78 -28.34,50.45l-35.14 92.95 -10.77 -15.87zm254.5 -150.77c0.75,0 1.13,1.13 1.13,3.4 0,2.27 -0.39,3.4 -1.13,3.4 -13.98,0 -27.12,5.95 -39.39,17.85 -12.29,11.91 -22.39,28.26 -30.32,49.03l-104.86 280c-0.38,1.51 -2.36,2.28 -5.95,2.28 -3.6,0 -5.77,-0.76 -6.52,-2.28l-144.53 -306.64c-6.05,-12.47 -11.91,-22.29 -17.57,-29.47 -5.67,-7.18 -11.9,-10.77 -18.7,-10.77 -1.13,0 -1.7,-1.14 -1.7,-3.4 0,-2.27 0.57,-3.4 1.7,-3.4 3.78,0 6.8,0.19 9.07,0.57 2.27,0.38 5.19,0.66 8.78,0.85 3.59,0.19 9.36,0.29 17.29,0.29 21.15,0 36.36,-0.29 45.62,-0.86 9.26,-0.56 16.91,-0.85 22.96,-0.85 1.14,0 1.7,1.13 1.7,3.4 0,2.27 -0.56,3.4 -1.7,3.4 -10.2,0 -15.22,3.11 -15.02,9.36 0.19,6.23 5.19,19.94 15.02,41.09l108.26 227.29 -24.38 39.11 91.83 -245.99c7.55,-20.41 8.78,-37.31 3.68,-50.73 -5.11,-13.4 -14.84,-20.12 -29.2,-20.12 -1.13,0 -1.69,-1.14 -1.69,-3.4 0,-2.27 0.56,-3.4 1.69,-3.4 9.83,0 19.36,0.29 28.63,0.85 9.26,0.57 20.87,0.86 34.85,0.86 10.58,0 19.28,-0.29 26.08,-0.86 6.8,-0.56 14.92,-0.85 24.37,-0.85zm-247.13 166.64l-69.72 187.04c-0.39,1.51 -2.37,2.28 -5.95,2.28 -3.59,0 -5.77,-0.76 -6.52,-2.28l-144.53 -306.64c-5.29,-11.34 -9.83,-19.84 -13.6,-25.5 -3.78,-5.67 -7.84,-9.54 -12.19,-11.62 -4.34,-2.06 -10.11,-3.11 -17.28,-3.11 -1.14,0 -1.7,-1.14 -1.7,-3.4 0,-2.27 0.56,-3.4 1.7,-3.4 4.53,0 8.02,0.19 10.48,0.57 2.46,0.38 5.85,0.66 10.2,0.85 4.34,0.19 11.24,0.29 20.69,0.29 17.01,0 30.51,-0.09 40.53,-0.29 10.01,-0.18 18.22,-0.47 24.66,-0.85 6.42,-0.38 12.09,-0.57 17,-0.57 1.14,0 1.7,1.13 1.7,3.4 0,2.27 -0.56,3.4 -1.7,3.4 -15.5,0 -24,3.11 -25.5,9.36 -1.52,6.23 2.63,19.94 12.46,41.09l107.13 227.29 -23.81 39.11 65.19 -172.87 10.77 15.87z"/>
+   <path fill="#DFC068" fill-rule="nonzero" d="M2869.28 4041.8c0,-15.48 -5.86,-27.68 -17.57,-36.56 -11.72,-8.88 -28.91,-13.32 -51.59,-13.32l-76.52 0 0 -15.87 77.09 0c22.29,0 39.2,-3.87 50.73,-11.62 11.52,-7.74 17.29,-18.23 17.29,-31.46 0,-1.13 1.03,-1.7 3.11,-1.7 2.08,0 3.12,0.57 3.12,1.7 0,12.47 -0.1,22.2 -0.29,29.19 -0.19,6.99 -0.28,14.27 -0.28,21.82 0,9.46 0.28,18.71 0.85,27.78 0.57,9.07 0.85,19.09 0.85,30.04 0,0.76 -1.14,1.13 -3.4,1.13 -2.27,0 -3.4,-0.37 -3.4,-1.13zm31.74 126.4l-250.54 0c-1.12,0 -1.69,-1.13 -1.69,-3.4 0,-2.27 0.57,-3.4 1.69,-3.4 11.72,0 20.41,-0.94 26.08,-2.84 5.67,-1.88 9.44,-5.67 11.34,-11.34 1.88,-5.67 2.83,-13.97 2.83,-24.93l0 -262.43c0,-10.96 -0.95,-19.17 -2.83,-24.66 -1.9,-5.47 -5.67,-9.25 -11.34,-11.34 -5.67,-2.08 -14.37,-3.12 -26.08,-3.12 -1.12,0 -1.69,-1.13 -1.69,-3.4 0,-2.27 0.57,-3.4 1.69,-3.4l240.33 0c3.77,0 5.67,1.69 5.67,5.1l1.13 75.39c0,0.76 -0.95,1.33 -2.84,1.7 -1.89,0.38 -3.21,0 -3.96,-1.13 -6.06,-22.3 -16.25,-38.64 -30.61,-49.03 -14.37,-10.39 -33.25,-15.59 -56.68,-15.59l-17.01 0c-7.57,0 -13.8,1.05 -18.71,3.12 -4.91,2.08 -8.5,5.39 -10.76,9.93 -2.27,4.53 -3.4,10.2 -3.4,17.01l0 259.6c0,7.18 0.94,13.23 2.84,18.14 1.88,4.91 4.71,8.5 8.5,10.77 3.77,2.27 8.69,3.4 14.74,3.4l18.7 0c29.48,0 53.08,-6.04 70.85,-18.14 17.76,-12.08 30.79,-30.79 39.12,-56.11 0.37,-1.14 1.6,-1.42 3.68,-0.85 2.07,0.56 3.11,1.23 3.11,1.98 -1.51,10.96 -2.83,23.9 -3.96,38.82 -1.14,14.94 -1.7,28.82 -1.7,41.66 0,5.67 -2.83,8.51 -8.5,8.51z"/>
+   <path fill="#DFC068" fill-rule="nonzero" d="M3287.58 3860.42l0 259.6c0,9.45 0.75,16.43 2.27,20.98 1.5,4.53 4.62,7.56 9.36,9.06 4.71,1.52 11.61,2.27 20.68,2.27l19.27 0c29.47,0 54.98,-7.94 76.52,-23.8 21.53,-15.87 35.89,-37.03 43.08,-63.49 0.37,-1.13 1.5,-1.5 3.39,-1.13 1.89,0.38 2.84,1.13 2.84,2.27 -1.13,12.47 -2.27,27.49 -3.4,45.06 -1.13,17.57 -1.7,33.73 -1.7,48.46 0,5.67 -2.83,8.5 -8.5,8.5l-267.53 0c-0.76,0 -1.13,-1.13 -1.13,-3.4 0,-2.27 0.38,-3.4 1.13,-3.4 11.71,0 20.41,-0.94 26.08,-2.83 5.67,-1.89 9.53,-5.67 11.61,-11.34 2.07,-5.67 3.12,-13.97 3.12,-24.94l0 -262.44c0,-10.95 -1.05,-19.17 -3.12,-24.65 -2.08,-5.47 -5.95,-9.26 -11.61,-11.33 -5.67,-2.08 -14.37,-3.13 -26.08,-3.13 -0.76,0 -1.13,-1.13 -1.13,-3.4 0,-2.27 0.38,-3.4 1.13,-3.4 9.07,0 19.93,0.29 32.59,0.85 12.66,0.57 25.79,0.86 39.39,0.86 14.36,0 27.58,-0.29 39.68,-0.86 12.08,-0.56 22.86,-0.85 32.3,-0.85 1.13,0 1.7,1.13 1.7,3.4 0,2.27 -0.56,3.4 -1.7,3.4 -11.34,0 -19.94,1.05 -25.79,3.13 -5.87,2.07 -9.73,5.94 -11.62,11.61 -1.9,5.67 -2.83,13.98 -2.83,24.94z"/>
+   <path fill="#DFC068" fill-rule="nonzero" d="M4002.89 4168.2c-5.67,0 -14.83,-7.09 -27.48,-21.25 -12.66,-14.18 -27.88,-34.67 -45.63,-61.5 -17.77,-26.83 -37.79,-58.95 -60.08,-96.36l52.14 -15.87c30.23,45.73 56.01,82.38 77.37,109.97 21.35,27.58 40.33,47.52 56.97,59.8 16.62,12.28 32.49,18.42 47.62,18.42 0.75,0 1.12,1.14 1.12,3.4 0,2.27 -0.38,3.4 -1.12,3.4l-64.62 0 -36.28 0zm-78.22 -262.44c0,-22.29 -2.27,-39.29 -6.79,-51.01 -4.54,-11.7 -10.77,-19.74 -18.71,-24.09 -7.94,-4.33 -17.01,-6.52 -27.2,-6.52 -15.13,0 -25.89,2.83 -32.31,8.5 -6.43,5.67 -9.63,15.12 -9.63,28.34l0 120.16c5.28,0.76 10.95,1.33 17,1.7 6.04,0.38 11.34,0.56 15.86,0.56 22.3,0 38.17,-6.14 47.62,-18.42 9.44,-12.28 14.17,-32.03 14.17,-59.24zm-43.63 -93.52c34.76,0 61.5,6.33 80.2,18.99 18.7,12.66 28.06,30.32 28.06,52.99 0,22.3 -6.23,42.05 -18.7,59.24 -12.47,17.2 -28.43,30.52 -47.9,39.96 -19.46,9.46 -39.96,14.17 -61.5,14.17l-16.16 0c-5.48,0 -10.49,-0.18 -15.01,-0.57l0 125.27c0,10.96 0.94,19.27 2.84,24.94 1.88,5.67 5.67,9.45 11.33,11.34 5.67,1.89 14.36,2.83 26.08,2.83 0.75,0 1.13,1.14 1.13,3.4 0,2.27 -0.38,3.4 -1.13,3.4 -9.83,0 -20.79,-0.19 -32.88,-0.57 -12.09,-0.37 -25.32,-0.56 -39.68,-0.56 -13.6,0 -26.55,0.19 -38.82,0.56 -12.29,0.39 -23.34,0.57 -33.15,0.57 -1.14,0 -1.7,-1.13 -1.7,-3.4 0,-2.27 0.56,-3.4 1.7,-3.4 11.71,0 20.4,-0.94 26.07,-2.83 5.67,-1.89 9.54,-5.67 11.62,-11.34 2.07,-5.67 3.12,-13.98 3.12,-24.94l0 -262.43c0,-10.95 -0.94,-19.17 -2.83,-24.66 -1.9,-5.47 -5.67,-9.25 -11.34,-11.34 -5.67,-2.08 -14.36,-3.12 -26.08,-3.12 -0.76,0 -1.13,-1.13 -1.13,-3.4 0,-2.27 0.37,-3.4 1.13,-3.4 9.82,0 20.78,0.29 32.88,0.85 12.09,0.57 24.93,0.85 38.54,0.85 12.48,0 26.17,-0.56 41.1,-1.7 14.92,-1.13 29,-1.69 42.23,-1.69z"/>
+   <path fill="#DFC068" fill-rule="nonzero" d="M4472.2 4010.63l69.72 -118.46c12.47,-21.15 17.28,-38.34 14.45,-51.58 -2.84,-13.22 -13.13,-19.84 -30.89,-19.84 -1.13,0 -1.7,-1.13 -1.7,-3.4 0,-2.27 0.57,-3.4 1.7,-3.4 12.09,0 23.42,0.29 34,0.85 10.57,0.57 24.75,0.85 42.52,0.85 9.44,0 17.09,-0.28 22.96,-0.85 5.85,-0.56 12.93,-0.85 21.25,-0.85 0.75,0 1.13,1.13 1.13,3.4 0,2.27 -0.38,3.4 -1.13,3.4 -7.57,0 -16.63,3.31 -27.22,9.92 -10.58,6.62 -21.16,15.58 -31.74,26.92 -10.58,11.34 -20.41,24.57 -29.47,39.68l-73.69 122.99 -11.9 -9.63zm-36.28 -18.14l62.91 -5.1 0 134.9c0,10.96 0.94,19.26 2.84,24.93 1.89,5.67 5.67,9.46 11.34,11.34 5.67,1.9 14.35,2.84 26.07,2.84 1.13,0 1.7,1.13 1.7,3.4 0,2.27 -0.57,3.4 -1.7,3.4 -9.83,0 -20.69,-0.18 -32.59,-0.57 -11.91,-0.37 -25.04,-0.56 -39.4,-0.56 -13.6,0 -26.63,0.19 -39.11,0.56 -12.46,0.39 -23.61,0.57 -33.44,0.57 -0.75,0 -1.13,-1.13 -1.13,-3.4 0,-2.27 0.38,-3.4 1.13,-3.4 11.71,0 20.5,-0.94 26.35,-2.84 5.86,-1.88 9.83,-5.67 11.91,-11.34 2.07,-5.67 3.12,-13.97 3.12,-24.93l0 -129.8zm3.4 20.41l-86.15 -133.77c-15.13,-23.43 -27.13,-39.02 -35.99,-46.77 -8.89,-7.73 -16.35,-11.61 -22.39,-11.61 -1.14,0 -1.7,-1.13 -1.7,-3.4 0,-2.27 0.57,-3.4 1.7,-3.4 5.67,0 11.52,0.29 17.57,0.85 6.04,0.57 11.91,0.85 17.57,0.85 10.57,0 21.91,-0.08 34.01,-0.28 12.08,-0.19 23.51,-0.47 34.29,-0.86 10.76,-0.37 19.56,-0.56 26.35,-0.56 0.76,0 1.13,1.13 1.13,3.4 0,2.27 -0.38,3.4 -1.13,3.4 -10.96,0 -17.48,3.78 -19.55,11.34 -2.08,7.56 0.28,16.43 7.09,26.64l81.62 128.67 -54.42 25.5z"/>
+  </g>
+  <path fill="#DFC068" fill-rule="nonzero" d="M3741.91 1854.56c-369.44,-129.69 -787.04,-182.47 -1193.18,-152.65 0.05,0.72 0.09,1.44 0.14,2.17 -259.28,18.69 -514.43,70.09 -750.02,152.81l-269.69 -855.68 211.23 250.36c187.86,203.78 345.79,207.76 390.23,206.34 234.11,-7.41 481.28,-264.14 587.02,-676.95 31.99,-112.17 47.12,-219.51 52.69,-315.15 6.15,108.28 24.49,231.69 65.75,360.18 111.97,385.01 349.06,622.48 574.1,629.6 44.44,1.42 202.36,-2.56 390.23,-206.36l211.2 -250.33 -269.68 855.67zm-574.57 158.82c-10.52,1.14 -21.11,2.25 -31.78,3.33 -23.93,2.39 -60.66,5.85 -108.35,8.94 -0.26,0.02 -0.51,0.04 -0.77,0.04 -193.46,13.81 -357.09,10.82 -472.22,4.7 -67.75,-3.61 -118.68,-8.31 -149.02,-11.36 -223.81,-22.44 -417.93,-63.7 -576.24,-107.02 92.61,-32.01 191.43,-60.67 296.36,-84.2 146.48,-32.85 289.31,-52.2 427.03,-61.02 42.21,-2.7 83.95,-4.43 125.17,-5.24l0.05 0c145.83,-6.47 299.53,-2.43 459.09,16.41 91.12,10.73 184.18,26.31 278.74,47.51 104.95,23.54 203.75,52.2 296.38,84.21 -150.76,41.25 -334.02,80.62 -544.46,103.69zm-1128.77 -810.82c42.9,-107.42 49.77,-203.92 48.96,-265.94 9.03,36.57 35.52,122.36 114.12,196.14 58.23,54.67 143.3,81.88 178.33,92.73 -12.48,25.65 -74.26,92.38 -156.93,133.75 -128.55,64.35 -254.88,5.05 -270.56,-2.63 28.1,-37.9 60.18,-89.19 86.09,-154.04zm1300.54 -72.13c78.59,-73.77 105.09,-159.57 114.12,-196.14 -0.79,62.02 6.05,158.51 48.96,265.93 25.93,64.86 57.99,116.15 86.09,154.05 -15.7,7.68 -142.01,66.97 -270.57,2.63 -82.64,-41.36 -144.46,-108.09 -156.91,-133.75 35.02,-10.85 120.1,-38.07 178.31,-92.72zm745.98 -516.52c-34.48,55.87 14.25,73.71 -5.26,106.41 -13.32,67.09 -215.32,359.22 -270.1,422.85 -23.56,27.38 -157.77,170.74 -182.59,153.51 -79.83,-124.71 -161.85,-428.24 -113.38,-564.86 9.59,-27.01 53.12,-42.75 68.07,-64.42 12.27,-17.83 17.43,-80.59 -28.54,-100.66 -34.18,-14.9 -78.83,-8.92 -94.31,20.2 -26.94,50.73 9,105.56 5.49,133.87 -21.28,172.07 -159.73,387.16 -321.92,454.97 -120.97,-182.25 -197.72,-345.04 -239.14,-464.41 -45.42,-130.93 -76.11,-219.34 -87.21,-293.94 -5.12,-38.27 -5.15,-73.09 0.58,-108.5 17.51,-108.23 73.1,-223.05 20.86,-277 -8.45,-8.72 -17.57,-14.9 -26.17,-19.21 -11.89,-7.05 -27.28,-13.03 -44.95,-12.73 0,0 -35.32,0.6 -63.42,29.61 -21.53,22.24 -24.75,54.83 -19.84,93.05 0.03,0.24 0.05,0.46 0.09,0.7 3.89,29.94 12.74,63.3 21.58,97.82 0.05,0.24 0.12,0.45 0.17,0.68 7.38,27.72 14.83,56.31 19.57,84.66 10.25,61.02 2.65,120.72 -19.3,199.77 -0.07,0.28 -0.16,0.56 -0.24,0.84 -15.74,56.46 -38.76,122.83 -67.81,206.56 -41.42,119.36 -118.17,282.19 -239.14,464.41 -162.2,-67.82 -300.64,-282.91 -321.92,-454.97 -3.49,-28.31 32.45,-83.14 5.49,-133.86 -15.48,-29.12 -60.13,-35.11 -94.31,-20.21 -45.99,20.07 -40.81,82.83 -28.53,100.67 14.93,21.67 58.47,37.41 68.05,64.41 48.47,136.61 -33.52,440.14 -113.38,564.86 -24.8,17.23 -159.03,-126.13 -182.59,-153.51 -54.78,-63.63 -256.78,-355.75 -270.1,-422.85 -19.51,-32.71 29.22,-50.54 -5.24,-106.41 -79.08,-128.16 -234.2,77.27 -60.55,119.59l356.26 1197.07c55.01,95.93 533.47,147.48 653.18,154.56 80.53,4.77 259.72,8.01 462.45,3.26 118.59,0.07 215.67,-2.42 269.17,-5.58 119.68,-7.08 598.17,-58.63 653.16,-154.56l356.26 -1197.07c173.65,-42.32 18.53,-247.76 -60.53,-119.59z"/>
+  <path fill="#DFC068" fill-rule="nonzero" d="M958 3160.69l85.92 0c11.3,25.63 25.23,43.91 41.82,54.83 16.57,10.93 32.4,16.39 47.48,16.39l9.05 0 0 11.3 -231.74 0 0 -11.3 9.05 0c12.81,0 24.48,-6.22 35.04,-18.65 10.55,-12.44 11.67,-29.96 3.39,-52.57zm-191.05 -611.57l310.87 687.3 -89.3 0 -240.79 -586.69 19.21 -100.61zm133.4 464.61l-299.57 0 0 -33.91 299.57 0 0 33.91zm-133.4 -464.61l7.92 78 -258.87 612.7 -71.22 0 267.92 -574.26c8.28,-18.09 15.26,-33.72 20.91,-46.91 5.65,-13.18 10.74,-26.18 15.26,-39 4.53,-12.81 7.15,-22.98 7.92,-30.52l10.17 0zm-218.17 611.57c-8.31,22.61 -7.17,40.13 3.39,52.57 10.54,12.43 22.61,18.65 36.17,18.65l9.05 0 0 11.3 -215.91 0 0 -11.3 9.04 0c15.83,0 32.02,-5.46 48.61,-16.39 16.57,-10.92 30.9,-29.2 42.96,-54.83l66.69 0z"/>
+  <path fill="#DFC068" fill-rule="nonzero" d="M1712 2451.91c52.75,0 97.4,7.91 133.96,23.74 36.54,15.82 64.24,37.87 83.09,66.13 18.83,28.26 28.26,61.24 28.26,98.91 0,31.66 -6.04,59.36 -18.09,83.1 -12.06,23.73 -27.52,42.95 -46.35,57.65 -18.84,14.69 -38.82,25.06 -59.91,31.09 39.93,6.04 74.41,19.21 103.43,39.56 29,20.35 51.24,45.78 66.69,76.31 15.43,30.52 23.18,64.63 23.18,102.3 0,42.21 -10.18,79.33 -30.53,111.35 -20.35,32.04 -50.3,56.91 -89.87,74.6 -39.56,17.72 -87.23,26.56 -142.99,26.56l-125.48 0c0.74,-13.56 1.13,-27.13 1.13,-40.7l119.83 0c39.17,0 72.34,-6.95 99.48,-20.91 27.13,-13.93 47.85,-34.48 62.17,-61.61 14.31,-27.13 21.48,-59.53 21.48,-97.22 0,-42.2 -8.11,-76.49 -24.31,-102.87 -16.22,-26.37 -37.13,-46.35 -62.74,-59.92 -25.63,-13.56 -53.33,-22.78 -83.09,-27.69 -29.78,-4.89 -58.21,-7.35 -85.35,-7.35l0 -10.17c17.32,0 36.55,-1.87 57.65,-5.65 21.1,-3.76 41.44,-11.3 61.04,-22.6 19.59,-11.31 35.79,-28.07 48.62,-50.31 12.81,-22.22 19.21,-51.44 19.21,-87.6 0,-33.92 -6.21,-62.91 -18.65,-87.04 -12.44,-24.12 -30.91,-42.39 -55.39,-54.83 -24.5,-12.44 -54.83,-18.65 -91,-18.65l-104.01 0c0,-0.75 -0.95,-3.97 -2.82,-9.62 -1.89,-5.65 -4.72,-14.49 -8.48,-26.56l119.83 0zm-64.44 791.3l-73.48 0 0 -791.3 73.48 0 0 791.3zm-70.09 -82.52l0 82.52 -90.43 0 1.13 -11.3 7.34 0 6.22 0c19.58,0 36.55,-6.95 50.87,-20.91 14.3,-13.94 21.47,-30.7 21.47,-50.3l3.39 0zm0 -626.26l-3.39 0c0,-19.59 -7.17,-36.35 -21.47,-50.31 -14.33,-13.93 -31.29,-20.91 -50.87,-20.91l-6.22 0 -7.34 0 -1.13 -11.3 90.43 0 0 82.52z"/>
+  <path fill="#DFC068" fill-rule="nonzero" d="M2519.13 3225.12c55.76,0 106.26,-13.56 151.48,-40.69 45.22,-27.13 81,-64.8 107.4,-113.04 26.37,-48.23 39.56,-104 39.56,-167.3 0,-64.05 -13.19,-120 -39.56,-167.87 -26.39,-47.85 -62.18,-85.35 -107.4,-112.48 -45.21,-27.13 -95.72,-40.7 -151.48,-40.7 -55.02,0 -105.13,13.57 -150.35,40.7 -45.21,27.13 -81.02,64.63 -107.39,112.48 -26.38,47.87 -39.56,103.82 -39.56,167.87 0,63.3 13.18,119.08 39.56,167.3 26.37,48.24 62.18,85.91 107.39,113.04 45.22,27.13 95.33,40.69 150.35,40.69zm0 -676c52.75,0 102.31,8.48 148.66,25.44 46.35,16.95 87.04,41.26 122.09,72.91 35.04,31.66 62.35,69.15 81.95,112.48 19.59,43.34 29.39,91.38 29.39,144.13 0,52.75 -9.8,100.79 -29.39,144.13 -19.6,43.35 -46.91,80.83 -81.95,112.48 -35.04,31.65 -75.74,55.95 -122.09,72.92 -46.35,16.95 -95.91,25.43 -148.66,25.43 -52.76,0 -102.12,-8.47 -148.08,-25.43 -45.98,-16.97 -86.48,-41.27 -121.52,-72.92 -35.04,-31.65 -62.37,-69.13 -81.96,-112.48 -19.61,-43.33 -29.39,-91.38 -29.39,-144.13 0,-52.75 9.78,-100.79 29.39,-144.13 19.59,-43.33 46.92,-80.83 81.96,-112.48 35.04,-31.65 75.55,-55.95 121.52,-72.91 45.96,-16.96 95.32,-25.44 148.08,-25.44z"/>
+  <path fill="#DFC068" fill-rule="nonzero" d="M3707.21 2635.04l0 -70.09 84.78 0 0 11.3 -19.21 0c-16.58,0 -31.09,5.65 -43.52,16.96 -12.44,11.3 -18.65,25.26 -18.65,41.83l-3.39 0zm3.39 -70.09l0 549.39c0,24.13 0.74,47.3 2.26,69.52 1.5,22.24 4.13,47.3 7.91,75.18l-10.17 0 -49.74 -59.92 0 -634.17 49.74 0zm-49.74 70.09c-0.76,-16.57 -7.17,-30.53 -19.22,-41.83 -12.06,-11.3 -26.75,-16.96 -44.09,-16.96l-19.21 0 0 -11.3 84.78 0 0 70.09 -2.26 0zm-538.09 538.08c0,16.59 6.21,30.53 18.65,41.83 12.44,11.3 26.93,16.96 43.52,16.96l19.21 0 0 11.3 -84.78 0 0 -70.09 3.39 0zm-49.74 -625.13l626.26 590.08 11.3 120.96 -626.26 -593.48 -11.3 -117.57zm0 0l48.6 63.3 1.14 631.91 -50.87 0 0 -553.92c0,-38.43 -3.39,-85.52 -10.17,-141.3l11.3 0zm2.26 625.13l0 70.09 -84.78 0 0 -11.3 19.21 0c17.33,0 32.03,-5.65 44.09,-16.96 12.05,-11.3 18.09,-25.24 18.09,-41.83l3.39 0z"/>
+  <path fill="#DFC068" fill-rule="nonzero" d="M4054.24 3170.86l3.39 0c0.74,16.58 8.47,30.91 23.17,42.95 14.7,12.07 32.59,18.09 53.7,18.09l14.69 0 1.14 11.3 -96.09 0 0 -72.35zm0 -533.57l0 -72.35 96.09 0 -1.14 11.3 -14.69 0c-21.11,0 -39.01,5.85 -53.7,17.53 -14.69,11.69 -22.43,26.19 -23.17,43.52l-3.39 0zm3.39 605.91l-71.22 0 0 -678.26 71.22 0 0 678.26zm-67.83 -72.35l0 72.35 -96.09 0 0 -11.3 15.82 0c21.09,0 39.01,-6.02 53.7,-18.09 14.69,-12.04 22.41,-26.37 23.17,-42.95l3.39 0zm0 -533.57l-3.39 0c-0.76,-17.32 -8.47,-31.83 -23.17,-43.52 -14.7,-11.68 -32.61,-17.53 -53.7,-17.53l-15.82 0 0 -11.3 96.09 0 0 72.35z"/>
+  <path fill="#DFC068" fill-rule="nonzero" d="M4848.94 2595.47l0 78 -12.44 0 0 -18.08c0,-15.83 -5.09,-29.2 -15.26,-40.13 -10.18,-10.92 -23.93,-16.76 -41.26,-17.53l0 -2.26 68.95 0zm0 -49.74l0 29.39 -126.61 -11.3c15.07,0 31.09,-0.94 48.04,-2.83 16.96,-1.87 32.59,-4.32 46.92,-7.35 14.31,-3 24.87,-5.65 31.65,-7.91zm-276.95 625.13l3.39 0c0.74,16.58 7.52,30.91 20.35,42.96 12.8,12.06 28.26,18.08 46.35,18.08l12.43 0 0 11.31 -82.52 0 0 -72.35zm3.39 72.35l-73.48 0 0 -674.87 73.48 0 0 674.87zm-71.22 -72.35l0 72.35 -82.52 0 0 -11.31 13.56 0c18.09,0 33.53,-6.02 46.35,-18.08 12.81,-12.05 19.58,-26.38 20.35,-42.96l2.26 0zm-206.87 -575.39l0 2.26c-17.35,0.76 -31.09,6.61 -41.27,17.53 -10.17,10.93 -15.26,24.3 -15.26,40.13l0 18.08 -12.44 0 0 -78 68.96 0zm551.65 2.26l-620.61 0 0 -33.91 620.61 0 0 33.91zm-620.61 -52c6.78,2.26 17.13,4.91 31.09,7.91 13.94,3.02 29.57,5.47 46.91,7.35 17.33,1.89 33.53,2.83 48.61,2.83l-126.61 11.3 0 -29.39z"/>
+  <path fill="#DFC068" fill-rule="nonzero" d="M5356.5 3160.69l85.92 0c11.3,25.63 25.23,43.91 41.82,54.83 16.57,10.93 32.4,16.39 47.48,16.39l9.04 0 0 11.3 -231.74 0 0 -11.3 9.05 0c12.81,0 24.48,-6.22 35.04,-18.65 10.55,-12.44 11.68,-29.96 3.39,-52.57zm-191.04 -611.57l310.87 687.3 -89.3 0 -240.79 -586.69 19.21 -100.61zm133.39 464.61l-299.57 0 0 -33.91 299.57 0 0 33.91zm-133.39 -464.61l7.92 78 -258.87 612.7 -71.22 0 267.92 -574.26c8.28,-18.09 15.26,-33.72 20.91,-46.91 5.65,-13.18 10.74,-26.18 15.26,-39 4.53,-12.81 7.15,-22.98 7.92,-30.52l10.17 0zm-218.17 611.57c-8.31,22.61 -7.17,40.13 3.39,52.57 10.54,12.43 22.61,18.65 36.17,18.65l9.05 0 0 11.3 -215.91 0 0 -11.3 9.04 0c15.83,0 32.02,-5.46 48.61,-16.39 16.57,-10.92 30.9,-29.2 42.96,-54.83l66.69 0z"/>
+  <path fill="#DFC068" fill-rule="nonzero" d="M213.3 3263.57c29.17,9.32 103.72,34.53 251.73,82.46 45.2,14.03 147.44,43.53 231.59,37.65 102.09,-7.15 172.55,-28.89 218.72,-48.7 -83.68,71.44 -176.07,79.37 -221.61,84.56 -104.82,11.95 -186.71,-17.49 -251.5,-36.46 -47.77,-13.97 -113.87,-37.83 -127.57,-43 -58.02,-21.92 -82.94,-29.21 -117.08,-42.84 -44.71,-17.86 -110.51,-39.98 -197.58,-55.01l0 -11.23 14.6 0c19.45,0 36.1,-6.73 49.96,-20.2 13.84,-13.47 21.14,-30.32 21.89,-50.52l0 -621.94c-0.75,-19.46 -8.05,-36.1 -21.89,-49.96 -13.85,-13.84 -30.51,-20.78 -49.96,-20.78l-14.6 0 0 -11.22 245.86 0 0 11.22 -14.59 0c-19.47,0 -36.31,6.94 -50.52,20.78 -14.23,13.86 -21.33,30.5 -21.33,49.96l0 647.76c0,13.47 0.74,23.77 2.25,30.87 1.49,7.12 2.84,17.42 11.08,26.39 14,15.25 34.8,18.36 40.55,20.2z"/>
+ </svg></div>
+      <div class="pin-sub">Acceso Staff · Ruleta Aniversario</div>
+      <div class="pin-dots" id="pinDots">
+        <span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span>
+      </div>
+      <div class="pin-error" id="pinError"></div>
+      <div class="keypad">
+        <button class="key-btn" data-k="1">1</button>
+        <button class="key-btn" data-k="2">2</button>
+        <button class="key-btn" data-k="3">3</button>
+        <button class="key-btn" data-k="4">4</button>
+        <button class="key-btn" data-k="5">5</button>
+        <button class="key-btn" data-k="6">6</button>
+        <button class="key-btn" data-k="7">7</button>
+        <button class="key-btn" data-k="8">8</button>
+        <button class="key-btn" data-k="9">9</button>
+        <button class="key-btn alt" data-k="C">BORRAR</button>
+        <button class="key-btn" data-k="0">0</button>
+        <button class="key-btn alt" data-k="B">⌫</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN iPAD STAGE -->
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand-cluster">
+        <div class="brand-crown"><svg xmlns="http://www.w3.org/2000/svg" viewBox="950 0 3640 2080" preserveAspectRatio="xMidYMid meet"><path d="M3741.91 1854.56c-369.44,-129.69 -787.04,-182.47 -1193.18,-152.65 0.05,0.72 0.09,1.44 0.14,2.17 -259.28,18.69 -514.43,70.09 -750.02,152.81l-269.69 -855.68 211.23 250.36c187.86,203.78 345.79,207.76 390.23,206.34 234.11,-7.41 481.28,-264.14 587.02,-676.95 31.99,-112.17 47.12,-219.51 52.69,-315.15 6.15,108.28 24.49,231.69 65.75,360.18 111.97,385.01 349.06,622.48 574.1,629.6 44.44,1.42 202.36,-2.56 390.23,-206.36l211.2 -250.33 -269.68 855.67zm-574.57 158.82c-10.52,1.14 -21.11,2.25 -31.78,3.33 -23.93,2.39 -60.66,5.85 -108.35,8.94 -0.26,0.02 -0.51,0.04 -0.77,0.04 -193.46,13.81 -357.09,10.82 -472.22,4.7 -67.75,-3.61 -118.68,-8.31 -149.02,-11.36 -223.81,-22.44 -417.93,-63.7 -576.24,-107.02 92.61,-32.01 191.43,-60.67 296.36,-84.2 146.48,-32.85 289.31,-52.2 427.03,-61.02 42.21,-2.7 83.95,-4.43 125.17,-5.24l0.05 0c145.83,-6.47 299.53,-2.43 459.09,16.41 91.12,10.73 184.18,26.31 278.74,47.51 104.95,23.54 203.75,52.2 296.38,84.21 -150.76,41.25 -334.02,80.62 -544.46,103.69zm-1128.77 -810.82c42.9,-107.42 49.77,-203.92 48.96,-265.94 9.03,36.57 35.52,122.36 114.12,196.14 58.23,54.67 143.3,81.88 178.33,92.73 -12.48,25.65 -74.26,92.38 -156.93,133.75 -128.55,64.35 -254.88,5.05 -270.56,-2.63 28.1,-37.9 60.18,-89.19 86.09,-154.04zm1300.54 -72.13c78.59,-73.77 105.09,-159.57 114.12,-196.14 -0.79,62.02 6.05,158.51 48.96,265.93 25.93,64.86 57.99,116.15 86.09,154.05 -15.7,7.68 -142.01,66.97 -270.57,2.63 -82.64,-41.36 -144.46,-108.09 -156.91,-133.75 35.02,-10.85 120.1,-38.07 178.31,-92.72zm745.98 -516.52c-34.48,55.87 14.25,73.71 -5.26,106.41 -13.32,67.09 -215.32,359.22 -270.1,422.85 -23.56,27.38 -157.77,170.74 -182.59,153.51 -79.83,-124.71 -161.85,-428.24 -113.38,-564.86 9.59,-27.01 53.12,-42.75 68.07,-64.42 12.27,-17.83 17.43,-80.59 -28.54,-100.66 -34.18,-14.9 -78.83,-8.92 -94.31,20.2 -26.94,50.73 9,105.56 5.49,133.87 -21.28,172.07 -159.73,387.16 -321.92,454.97 -120.97,-182.25 -197.72,-345.04 -239.14,-464.41 -45.42,-130.93 -76.11,-219.34 -87.21,-293.94 -5.12,-38.27 -5.15,-73.09 0.58,-108.5 17.51,-108.23 73.1,-223.05 20.86,-277 -8.45,-8.72 -17.57,-14.9 -26.17,-19.21 -11.89,-7.05 -27.28,-13.03 -44.95,-12.73 0,0 -35.32,0.6 -63.42,29.61 -21.53,22.24 -24.75,54.83 -19.84,93.05 0.03,0.24 0.05,0.46 0.09,0.7 3.89,29.94 12.74,63.3 21.58,97.82 0.05,0.24 0.12,0.45 0.17,0.68 7.38,27.72 14.83,56.31 19.57,84.66 10.25,61.02 2.65,120.72 -19.3,199.77 -0.07,0.28 -0.16,0.56 -0.24,0.84 -15.74,56.46 -38.76,122.83 -67.81,206.56 -41.42,119.36 -118.17,282.19 -239.14,464.41 -162.2,-67.82 -300.64,-282.91 -321.92,-454.97 -3.49,-28.31 32.45,-83.14 5.49,-133.86 -15.48,-29.12 -60.13,-35.11 -94.31,-20.21 -45.99,20.07 -40.81,82.83 -28.53,100.67 14.93,21.67 58.47,37.41 68.05,64.41 48.47,136.61 -33.52,440.14 -113.38,564.86 -24.8,17.23 -159.03,-126.13 -182.59,-153.51 -54.78,-63.63 -256.78,-355.75 -270.1,-422.85 -19.51,-32.71 29.22,-50.54 -5.24,-106.41 -79.08,-128.16 -234.2,77.27 -60.55,119.59l356.26 1197.07c55.01,95.93 533.47,147.48 653.18,154.56 80.53,4.77 259.72,8.01 462.45,3.26 118.59,0.07 215.67,-2.42 269.17,-5.58 119.68,-7.08 598.17,-58.63 653.16,-154.56l356.26 -1197.07c173.65,-42.32 18.53,-247.76 -60.53,-119.59z" fill="#E6C872" fill-rule="nonzero"/></svg></div>
+        <div class="brand-titles">
+          <span class="brand-kicker">La Bonita Joyería · Aniversario</span>
+          <h1 class="brand-main">Ruleta VIP de Premios en Oro 10K</h1>
+        </div>
+      </div>
+      <div class="topbar-controls">
+        <div class="counter-pill">
+          <span class="counter-dot" id="counterDot"></span>
+          <span id="counterText">7 de 7 disponibles</span>
+        </div>
+        <button class="icon-btn" id="soundBtn" title="Sonido" aria-label="Sonido">🔊</button>
+        <button class="icon-btn" id="adminBtn" title="Panel Operador" aria-label="Panel Operador">⚙</button>
+      </div>
+    </header>
+
+    <main class="stage">
+      <section class="wheel-stage">
+        <div class="wheel-container">
+          <div class="pointer-wrap" id="wheelPointer">
+            <svg viewBox="0 0 46 56" width="46" height="56">
+              <defs>
+                <linearGradient id="ptrGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#FFF2C2"/>
+                  <stop offset="50%" stop-color="#D5B254"/>
+                  <stop offset="100%" stop-color="#8C6516"/>
+                </linearGradient>
+              </defs>
+              <path d="M23 54 L6 16 C4 9 10 2 23 2 C36 2 42 9 40 16 Z" fill="url(#ptrGrad)" stroke="#050E36" stroke-width="2.5"/>
+              <circle cx="23" cy="15" r="5" fill="#061142" stroke="#FFF2C2" stroke-width="1.5"/>
+            </svg>
+          </div>
+          <canvas id="wheelCanvas"></canvas>
+          <button class="hub-btn" id="hubSpinBtn" aria-label="Girar ruleta">
+            <span class="hub-crown"><svg xmlns="http://www.w3.org/2000/svg" viewBox="950 0 3640 2080" preserveAspectRatio="xMidYMid meet"><path d="M3741.91 1854.56c-369.44,-129.69 -787.04,-182.47 -1193.18,-152.65 0.05,0.72 0.09,1.44 0.14,2.17 -259.28,18.69 -514.43,70.09 -750.02,152.81l-269.69 -855.68 211.23 250.36c187.86,203.78 345.79,207.76 390.23,206.34 234.11,-7.41 481.28,-264.14 587.02,-676.95 31.99,-112.17 47.12,-219.51 52.69,-315.15 6.15,108.28 24.49,231.69 65.75,360.18 111.97,385.01 349.06,622.48 574.1,629.6 44.44,1.42 202.36,-2.56 390.23,-206.36l211.2 -250.33 -269.68 855.67zm-574.57 158.82c-10.52,1.14 -21.11,2.25 -31.78,3.33 -23.93,2.39 -60.66,5.85 -108.35,8.94 -0.26,0.02 -0.51,0.04 -0.77,0.04 -193.46,13.81 -357.09,10.82 -472.22,4.7 -67.75,-3.61 -118.68,-8.31 -149.02,-11.36 -223.81,-22.44 -417.93,-63.7 -576.24,-107.02 92.61,-32.01 191.43,-60.67 296.36,-84.2 146.48,-32.85 289.31,-52.2 427.03,-61.02 42.21,-2.7 83.95,-4.43 125.17,-5.24l0.05 0c145.83,-6.47 299.53,-2.43 459.09,16.41 91.12,10.73 184.18,26.31 278.74,47.51 104.95,23.54 203.75,52.2 296.38,84.21 -150.76,41.25 -334.02,80.62 -544.46,103.69zm-1128.77 -810.82c42.9,-107.42 49.77,-203.92 48.96,-265.94 9.03,36.57 35.52,122.36 114.12,196.14 58.23,54.67 143.3,81.88 178.33,92.73 -12.48,25.65 -74.26,92.38 -156.93,133.75 -128.55,64.35 -254.88,5.05 -270.56,-2.63 28.1,-37.9 60.18,-89.19 86.09,-154.04zm1300.54 -72.13c78.59,-73.77 105.09,-159.57 114.12,-196.14 -0.79,62.02 6.05,158.51 48.96,265.93 25.93,64.86 57.99,116.15 86.09,154.05 -15.7,7.68 -142.01,66.97 -270.57,2.63 -82.64,-41.36 -144.46,-108.09 -156.91,-133.75 35.02,-10.85 120.1,-38.07 178.31,-92.72zm745.98 -516.52c-34.48,55.87 14.25,73.71 -5.26,106.41 -13.32,67.09 -215.32,359.22 -270.1,422.85 -23.56,27.38 -157.77,170.74 -182.59,153.51 -79.83,-124.71 -161.85,-428.24 -113.38,-564.86 9.59,-27.01 53.12,-42.75 68.07,-64.42 12.27,-17.83 17.43,-80.59 -28.54,-100.66 -34.18,-14.9 -78.83,-8.92 -94.31,20.2 -26.94,50.73 9,105.56 5.49,133.87 -21.28,172.07 -159.73,387.16 -321.92,454.97 -120.97,-182.25 -197.72,-345.04 -239.14,-464.41 -45.42,-130.93 -76.11,-219.34 -87.21,-293.94 -5.12,-38.27 -5.15,-73.09 0.58,-108.5 17.51,-108.23 73.1,-223.05 20.86,-277 -8.45,-8.72 -17.57,-14.9 -26.17,-19.21 -11.89,-7.05 -27.28,-13.03 -44.95,-12.73 0,0 -35.32,0.6 -63.42,29.61 -21.53,22.24 -24.75,54.83 -19.84,93.05 0.03,0.24 0.05,0.46 0.09,0.7 3.89,29.94 12.74,63.3 21.58,97.82 0.05,0.24 0.12,0.45 0.17,0.68 7.38,27.72 14.83,56.31 19.57,84.66 10.25,61.02 2.65,120.72 -19.3,199.77 -0.07,0.28 -0.16,0.56 -0.24,0.84 -15.74,56.46 -38.76,122.83 -67.81,206.56 -41.42,119.36 -118.17,282.19 -239.14,464.41 -162.2,-67.82 -300.64,-282.91 -321.92,-454.97 -3.49,-28.31 32.45,-83.14 5.49,-133.86 -15.48,-29.12 -60.13,-35.11 -94.31,-20.21 -45.99,20.07 -40.81,82.83 -28.53,100.67 14.93,21.67 58.47,37.41 68.05,64.41 48.47,136.61 -33.52,440.14 -113.38,564.86 -24.8,17.23 -159.03,-126.13 -182.59,-153.51 -54.78,-63.63 -256.78,-355.75 -270.1,-422.85 -19.51,-32.71 29.22,-50.54 -5.24,-106.41 -79.08,-128.16 -234.2,77.27 -60.55,119.59l356.26 1197.07c55.01,95.93 533.47,147.48 653.18,154.56 80.53,4.77 259.72,8.01 462.45,3.26 118.59,0.07 215.67,-2.42 269.17,-5.58 119.68,-7.08 598.17,-58.63 653.16,-154.56l356.26 -1197.07c173.65,-42.32 18.53,-247.76 -60.53,-119.59z" fill="#E6C872" fill-rule="nonzero"/></svg></span>
+            <span class="hub-text">GIRAR</span>
+          </button>
+        </div>
+      </section>
+
+      <aside class="deck-panel">
+        <div class="deck-head">
+          <span class="deck-title">7 Paquetes Exclusivos</span>
+          <span class="deck-sub">Toca un premio para ver fotos</span>
+        </div>
+        <div class="prize-list" id="prizeList"></div>
+        <button class="spin-cta" id="mainSpinBtn">✦ GIRAR LA RULETA ✦</button>
+      </aside>
+    </main>
+  </div>
+
+  <!-- WINNER / PREVIEW MODAL -->
+  <div id="winnerModal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-eyebrow" id="modalEyebrow">¡FELICIDADES GANADOR!</div>
+      <h2 class="modal-title" id="modalTitle"></h2>
+      <div class="modal-value-pill">
+        <span class="modal-value-label">Valor real del paquete</span>
+        <span class="modal-value-num" id="modalValue"></span>
+      </div>
+      <div class="winner-items-grid" id="modalItems"></div>
+      <div id="winnerConfirmArea">
+        <div class="winner-form">
+          <input id="winnerNameInput" class="winner-input" type="text" placeholder="Nombre del ganador (opcional)" autocomplete="off">
+          <button id="confirmDeliverBtn" class="btn-gold">CONFIRMAR ENTREGA EN MANO</button>
+        </div>
+        <button id="cancelSpinBtn" class="btn-ghost">Anular este giro (volver a dejar disponible)</button>
+      </div>
+      <div id="previewCloseArea" style="display:none;">
+        <button id="closePreviewBtn" class="btn-gold">CERRAR VISTA PREVIA</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- OPERATOR MODAL -->
+  <div id="operatorModal" class="modal-backdrop">
+    <div class="modal-card" style="max-width:620px;">
+      <div class="modal-eyebrow">Control de Staff · La Bonita</div>
+      <h2 class="modal-title" style="font-size:28px;">Panel de Operador</h2>
+      <div class="op-list" id="opList"></div>
+      <div class="op-actions">
+        <button id="toggleP2Btn" class="btn-secondary">Cambiar Paquete #2 (Combo / Trío)</button>
+        <button id="copyLogBtn" class="btn-secondary">Copiar Ganadores</button>
+        <button id="resetAllBtn" class="btn-danger">Reiniciar Ruleta (7/7)</button>
+        <button id="lockScreenBtn" class="btn-secondary">Bloquear PIN</button>
+        <button id="closeOpBtn" class="btn-gold" style="height:44px;">Listo</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  (() => {
+    const STAFF_PIN = "2026";
+    const STORAGE_KEY = "lbj_aniversario_ruleta_v1";
+    const BASE_PRIZES = [{"id": 1, "code": "PAQUETE #1", "shortTitle": "Anillo Sello + Reloj", "fullTitle": "Dúo Ejecutivo: Anillo Sello 10K + Reloj Invicta Automático", "subtitle": "2 Piezas · Oro Sólido 10K + Reloj Automático", "totalValue": 795, "items": [{"name": "Anillo Sello Cuadrado con Greca y Centro Facetado Oro 10K (Talla 11 · 4.24g)", "sku": "4939", "price": 635, "img": "https://cdn.shopify.com/s/files/1/0621/5450/6336/files/lbj-4939-1.jpg?v=1796847619"}, {"name": "Reloj Invicta Pro Diver Automático Dorado — Bisel Azul Rey", "sku": "Regalo Especial", "price": 160, "img": "https://cdn.shopify.com/s/files/1/0621/5450/6336/files/ruleta-watch-prodiver-blue.jpg?v=1797040493"}]}, {"id": 2, "code": "PAQUETE #2", "shortTitle": "Combo Promoción 10K", "fullTitle": "Combo Exclusivo: Cadena + Inicial con Corona + Argollas Torcidas 10K", "subtitle": "3 Prendas en Oro Sólido 10K (Promoción Especial)", "totalValue": 565, "altTrioMode": {"shortTitle": "Trío Argollas 10K", "fullTitle": "Trío de Argollas Torcidas Lisas en Oro Sólido 10K (3 Pares)", "subtitle": "3 Pares de Argollas en Oro Sólido 10K", "totalValue": 395, "items": [{"name": "Combo Exclusivo: Trío de Argollas Torcidas Lisas en Oro Sólido 10K (3 Pares)", "sku": "TRIO-ARGOLLAS", "price": 395, "img": "https://cdn.shopify.com/s/files/1/0621/5450/6336/files/combo-trio-argollas-torcidas-lisas-10k-395.jpg?v=1796177666"}]}, "items": [{"name": "Combo Exclusivo: Cadena Fina 10K + Dije Inicial con Corona + Argollas Torcidas Talla 1", "sku": "PROMO-COMBO", "price": 565, "img": "https://cdn.shopify.com/s/files/1/0621/5450/6336/files/combo-cadena-inicial-corona-2136-argollas-565.jpg?v=1796176820"}]}, {"id": 3, "code": "PAQUETE #3", "shortTitle": "Claddagh + Amor + Reloj", "fullTitle": "Set Dama Glam: Claddagh 10K + Cadena \"Amor\" 10K + Reloj Invicta", "subtitle": "3 Piezas · Oro Sólido 10K + Reloj Oro Rosa", "totalValue": 494, "items": [{"name": "Anillo Claddagh Tradicional con Cruz y Milgrain Oro 10K (Talla 7.5 · 1.51g)", "sku": "3348", "price": 225, "img": "https://cdn.shopify.com/s/files/1/0621/5450/6336/files/3348-1.51_1.jpg?v=1797040505"}, {"name": "Cadena Tejido Espejito 20\" con Dije Medalla \"Amor\" Oro 10K (1.14g)", "sku": "4683", "price": 170, "img": "https://cdn.shopify.com/s/files/1/0621/5450/6336/files/4683-1.14_1.jpg?v=1797040546"}, {"name": "Reloj Invicta Mujer Oro Rosa — Esfera Rosa Sunburst y Malla Milanesa", "sku": "Regalo Especial", "price": 99, "img": "https://cdn.shopify.com/s/files/1/0621/5450/6336/files/ruleta-watch-rosegold-pink.jpg?v=1797040497"}]}, {"id": 4, "code": "PAQUETE #4", "shortTitle": "Set Bebé Oro 10K", "fullTitle": "Set Infantil & Bebé en Oro Sólido 10K (Esclava + 2 Broqueles)", "subtitle": "3 Prendas Infantiles en Oro Sólido 10K", "totalValue": 590, "items": [{"name": "Esclava Infantil Placa Lisa con Cadena Cubana Oro 10K (6\" x 3mm · 2.60g)", "sku": "4885", "price": 390, "img": "https://cdn.shopify.com/s/files/1/0621/5450/6336/files/lbj-4885-1.jpg?v=1796847646"}, {"name": "Aretes Broqueles Cruz Delgada con Zirconias en Oro 10K", "sku": "1066", "price": 110, "img": "https://cdn.shopify.com/s/files/1/0621/5450/6336/files/1066_1_c322d9c9-dcca-4d76-b471-a29e84789578.jpg?v=1793586706"}, {"name": "Aretes Broqueles Ojito de Protección con Piedra Azul en Oro 10K", "sku": "1109", "price": 90, "img": "https://cdn.shopify.com/s/files/1/0621/5450/6336/files/1109_1.jpg?v=1793586836"}]}, {"id": 5, "code": "PAQUETE #5", "shortTitle": "Franco 18\" + Ondas", "fullTitle": "Set Corazón & Ondas: Cadena Franco 18\" + Argollas Ondas + Corazón 10K", "subtitle": "3 Prendas en Oro Amarillo 10K", "totalValue": 710, "items": [{"name": "Cadena Tejido Franco Corte Diamante Oro 10K (18\" x 1.8mm · 2.86g)", "sku": "4891", "price": 430, "img": "https://cdn.shopify.com/s/files/1/0621/5450/6336/files/lbj-4891-1.jpg?v=1796847752"}, {"name": "Aretes Argollas de Perfil Plano con Relieve de Ondas Talla 2 Oro 10K (1.20g)", "sku": "3851", "price": 180, "img": "https://cdn.shopify.com/s/files/1/0621/5450/6336/files/3851_1_10k.jpg?v=1793131303"}, {"name": "Dije Corazón Bombé Liso Mini en Oro Amarillo 10K (0.54g)", "sku": "1841", "price": 100, "img": "https://cdn.shopify.com/s/files/1/0621/5450/6336/files/1841-0.54_1.jpg?v=1792688018"}]}, {"id": 6, "code": "PAQUETE #6", "shortTitle": "Franco 22\" + Delfines", "fullTitle": "Set Delfines & Media Luna: Cadena Franco 22\" + Argollas + Delfines 10K", "subtitle": "3 Prendas en Oro Amarillo 10K", "totalValue": 590, "items": [{"name": "Cadena Tejido Franco Corte Diamante Oro 10K (22\" x 1.3mm · 2.24g)", "sku": "4893", "price": 340, "img": "https://cdn.shopify.com/s/files/1/0621/5450/6336/files/lbj-4893-1.jpg?v=1796847755"}, {"name": "Aretes Argollas Media Luna Facetadas Milgrain Oro 10K (Talla 1 · 0.98g)", "sku": "3849", "price": 150, "img": "https://cdn.shopify.com/s/files/1/0621/5450/6336/files/3849-0.98_1.jpg?v=1797040513"}, {"name": "Dije Círculo de Tres Delfines en Oro Sólido 10K (0.64g)", "sku": "4943", "price": 100, "img": "https://cdn.shopify.com/s/files/1/0621/5450/6336/files/4943-0.64_1.jpg?v=1797040556"}]}, {"id": 7, "code": "PAQUETE #7", "shortTitle": "Franco 16\" + Esferas", "fullTitle": "Set Corazón & Esferas: Cadena Franco 16\" + Argollas Esferas + Corazón 10K", "subtitle": "3 Prendas en Oro Amarillo 10K", "totalValue": 510, "items": [{"name": "Cadena Tejido Franco Corte Diamante Oro 10K (16\" x 1.6mm · 2.00g)", "sku": "4892", "price": 300, "img": "https://cdn.shopify.com/s/files/1/0621/5450/6336/files/lbj-4892-1.jpg?v=1796847751"}, {"name": "Aretes Argollas de Esferas Lisas Oro 10K (Talla 1 · 0.71g)", "sku": "3850", "price": 110, "img": "https://cdn.shopify.com/s/files/1/0621/5450/6336/files/3850-0.71_1.jpg?v=1797040522"}, {"name": "Dije Corazón Bombé Liso Pequeño en Oro Amarillo 10K (0.48g)", "sku": "4009", "price": 100, "img": "https://cdn.shopify.com/s/files/1/0621/5450/6336/files/4009-0.48_1.jpg?v=1797040532"}]}];
+
+    let state = loadState();
+    let currentAngle = -Math.PI / 2;
+    let isSpinning = false;
+    let pendingPrizeId = null;
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            unlocked: !!parsed.unlocked,
+            won: parsed.won || {},
+            useAltTrioP2: !!parsed.useAltTrioP2
+          };
+        }
+      } catch (e) {}
+      return { unlocked: false, won: {}, useAltTrioP2: false };
+    }
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    function getPrizes() {
+      return BASE_PRIZES.map(p => {
+        if (p.id === 2 && state.useAltTrioP2 && p.altTrioMode) {
+          return { ...p, ...p.altTrioMode, id: 2, code: p.code };
+        }
+        return p;
+      });
+    }
+
+    /* ---------------- WEB AUDIO SYNTH (NO EXTERNAL FILES) ---------------- */
+    function ensureAudio() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+    }
+    function playTick() {
+      if (!soundEnabled) return;
+      try {
+        ensureAudio();
+        if (!audioCtx) return;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(920, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(340, audioCtx.currentTime + 0.032);
+        gain.gain.setValueAtTime(0.18, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.036);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(); osc.stop(audioCtx.currentTime + 0.04);
+      } catch (e) {}
+    }
+    function playWinFanfare() {
+      if (!soundEnabled) return;
+      try {
+        ensureAudio();
+        if (!audioCtx) return;
+        const notes = [523.25, 659.25, 783.99, 1046.5, 1318.5];
+        notes.forEach((freq, i) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          const t = audioCtx.currentTime + i * 0.085;
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq, t);
+          gain.gain.setValueAtTime(0.001, t);
+          gain.gain.linearRampToValueAtTime(0.16, t + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.55);
+          osc.connect(gain); gain.connect(audioCtx.destination);
+          osc.start(t); osc.stop(t + 0.58);
+        });
+      } catch (e) {}
+    }
+
+    /* ---------------- PIN LOCK ---------------- */
+    const pinOverlay = document.getElementById("pinOverlay");
+    const pinDots = document.querySelectorAll("#pinDots .pin-dot");
+    const pinError = document.getElementById("pinError");
+    let pinBuffer = "";
+
+    function renderPin() {
+      pinDots.forEach((d, i) => d.classList.toggle("filled", i < pinBuffer.length));
+    }
+    if (state.unlocked) pinOverlay.classList.add("hidden");
+
+    document.querySelectorAll(".key-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        ensureAudio();
+        const k = btn.dataset.k;
+        pinError.textContent = "";
+        if (k === "C") { pinBuffer = ""; renderPin(); return; }
+        if (k === "B") { pinBuffer = pinBuffer.slice(0, -1); renderPin(); return; }
+        if (pinBuffer.length >= 4) return;
+        pinBuffer += k;
+        renderPin();
+        playTick();
+        if (pinBuffer.length === 4) {
+          if (pinBuffer === STAFF_PIN) {
+            state.unlocked = true;
+            saveState();
+            pinBuffer = ""; renderPin();
+            pinOverlay.classList.add("hidden");
+            playWinFanfare();
+          } else {
+            pinError.textContent = "PIN incorrecto";
+            setTimeout(() => { pinBuffer = ""; renderPin(); }, 450);
+          }
+        }
+      });
+    });
+
+    /* ---------------- CANVAS WHEEL RENDERER ---------------- */
+    const canvas = document.getElementById("wheelCanvas");
+    const ctx = canvas.getContext("2d");
+    const pointerEl = document.getElementById("wheelPointer");
+    let bulbPhase = 0;
+
+    function resizeCanvas() {
+      const rect = canvas.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 2, 3);
+      canvas.width = Math.max(300, Math.round(rect.width * dpr));
+      canvas.height = Math.max(300, Math.round(rect.height * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      drawWheel();
+    }
+
+    function drawWheel() {
+      const rect = canvas.getBoundingClientRect();
+      const size = rect.width;
+      if (!size) return;
+      const cx = size / 2, cy = size / 2;
+      const outerR = size / 2 - 4;
+      const rimThickness = size * 0.056;
+      const wheelR = outerR - rimThickness;
+      const prizes = getPrizes();
+      const n = prizes.length;
+      const slice = (Math.PI * 2) / n;
+
+      ctx.clearRect(0, 0, size, size);
+
+      // Outer brushed gold rim
+      const rimGrad = ctx.createLinearGradient(0, 0, size, size);
+      rimGrad.addColorStop(0, "#F8E6A8");
+      rimGrad.addColorStop(0.35, "#D5B254");
+      rimGrad.addColorStop(0.68, "#9C741F");
+      rimGrad.addColorStop(1, "#F2DA91");
+      ctx.beginPath();
+      ctx.arc(cx, cy, outerR, 0, Math.PI * 2);
+      ctx.fillStyle = rimGrad;
+      ctx.fill();
+
+      // Inner dark ring behind slices
+      ctx.beginPath();
+      ctx.arc(cx, cy, wheelR + 2, 0, Math.PI * 2);
+      ctx.fillStyle = "#040B29";
+      ctx.fill();
+
+      // Draw 7 slices
+      const palette = ["#0A1E68", "#050F3B", "#0E2780", "#061347", "#0C2374", "#050F3B", "#102A8A"];
+      for (let i = 0; i < n; i++) {
+        const p = prizes[i];
+        const isWon = !!state.won[p.id];
+        const startA = currentAngle + i * slice;
+        const endA = startA + slice;
+        const midA = startA + slice / 2;
+
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, wheelR, startA, endA);
+        ctx.closePath();
+
+        if (isWon) {
+          ctx.fillStyle = "#04091E";
+        } else {
+          const sg = ctx.createRadialGradient(cx, cy, wheelR * 0.16, cx, cy, wheelR);
+          sg.addColorStop(0, "#1534A0");
+          sg.addColorStop(1, palette[i % palette.length]);
+          ctx.fillStyle = sg;
+        }
+        ctx.fill();
+
+        // Gold divider border
+        ctx.strokeStyle = isWon ? "rgba(213,178,84,0.28)" : "rgba(232,199,112,0.85)";
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+
+        // Text inside slice
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(midA);
+        ctx.textAlign = "right";
+        ctx.textBaseline = "middle";
+
+        const textR = wheelR * 0.89;
+        if (isWon) {
+          ctx.fillStyle = "rgba(213,178,84,0.42)";
+          ctx.font = `700 ${Math.round(size * 0.025)}px Montserrat, sans-serif`;
+          ctx.fillText(`#${p.id} · ENTREGADO ✓`, textR, 0);
+        } else {
+          ctx.fillStyle = "#F7E4A6";
+          ctx.font = `800 ${Math.round(size * 0.024)}px Montserrat, sans-serif`;
+          ctx.fillText(`PAQUETE #${p.id}`, textR, -size * 0.036);
+
+          ctx.fillStyle = "#FFFFFF";
+          ctx.font = `700 ${Math.round(size * 0.028)}px "Cormorant Garamond", Georgia, serif`;
+          ctx.fillText(p.shortTitle, textR, 0);
+
+          ctx.fillStyle = "#E5C66D";
+          ctx.font = `700 ${Math.round(size * 0.025)}px Montserrat, sans-serif`;
+          ctx.fillText(`$${p.totalValue} USD`, textR, size * 0.036);
+        }
+        ctx.restore();
+      }
+
+      // Inner gold ring accent
+      ctx.beginPath();
+      ctx.arc(cx, cy, wheelR, 0, Math.PI * 2);
+      ctx.strokeStyle = "#F6E2A1";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // 21 golden pearls / LEDs around bezel
+      const numBulbs = 21;
+      const bulbR = outerR - rimThickness * 0.5;
+      for (let b = 0; b < numBulbs; b++) {
+        const a = (b / numBulbs) * Math.PI * 2 - Math.PI / 2;
+        const bx = cx + Math.cos(a) * bulbR;
+        const by = cy + Math.sin(a) * bulbR;
+        const lit = (b + bulbPhase) % 2 === 0;
+        ctx.beginPath();
+        ctx.arc(bx, by, size * 0.011, 0, Math.PI * 2);
+        ctx.fillStyle = lit ? "#FFF9DF" : "#7A5915";
+        ctx.fill();
+        if (lit) {
+          ctx.beginPath();
+          ctx.arc(bx, by, size * 0.019, 0, Math.PI * 2);
+          ctx.fillStyle = "rgba(255, 244, 198, 0.28)";
+          ctx.fill();
+        }
+      }
+    }
+
+    setInterval(() => {
+      bulbPhase = (bulbPhase + 1) % 2;
+      if (!isSpinning) drawWheel();
+    }, 650);
+
+    /* ---------------- PRIZE DECK UI ---------------- */
+    const prizeListEl = document.getElementById("prizeList");
+    const counterTextEl = document.getElementById("counterText");
+    const counterDotEl = document.getElementById("counterDot");
+    const mainSpinBtn = document.getElementById("mainSpinBtn");
+    const hubSpinBtn = document.getElementById("hubSpinBtn");
+
+    function renderDeck() {
+      const prizes = getPrizes();
+      const remaining = prizes.filter(p => !state.won[p.id]);
+      counterTextEl.textContent = `${remaining.length} de ${prizes.length} disponibles`;
+      counterDotEl.classList.toggle("empty", remaining.length === 0);
+
+      if (remaining.length === 0) {
+        mainSpinBtn.disabled = true;
+        hubSpinBtn.disabled = true;
+        mainSpinBtn.textContent = "✦ TODOS LOS PREMIOS ENTREGADOS ✦";
+      } else {
+        mainSpinBtn.disabled = isSpinning;
+        hubSpinBtn.disabled = isSpinning;
+        mainSpinBtn.textContent = isSpinning ? "GIRANDO..." : "✦ GIRAR LA RULETA ✦";
+      }
+
+      prizeListEl.innerHTML = "";
+      prizes.forEach(p => {
+        const wonInfo = state.won[p.id];
+        const row = document.createElement("div");
+        row.className = "prize-row" + (wonInfo ? " won" : "");
+        row.innerHTML = `
+          <img class="prize-thumb" src="${p.items[0].img}" alt="${p.shortTitle}" loading="eager">
+          <div class="prize-info">
+            <div class="prize-name">#${p.id} · ${p.shortTitle}</div>
+            <div class="prize-meta">${wonInfo ? ("Ganador: " + (wonInfo.winner || "Entregado")) : p.subtitle}</div>
+          </div>
+          <div class="prize-right">
+            <div class="prize-val">$${p.totalValue}</div>
+            <span class="prize-status">${wonInfo ? "Entregado" : "Disponible"}</span>
+          </div>
+        `;
+        row.addEventListener("click", () => {
+          if (!isSpinning) openPrizeModal(p, false);
+        });
+        prizeListEl.appendChild(row);
+      });
+    }
+
+    /* ---------------- SPIN PHYSICS (ONLY AVAILABLE PRIZES) ---------------- */
+    function startSpin() {
+      if (isSpinning) return;
+      ensureAudio();
+      const prizes = getPrizes();
+      const available = prizes.filter(p => !state.won[p.id]);
+      if (available.length === 0) return;
+
+      isSpinning = true;
+      renderDeck();
+
+      // Uniform cryptographic random selection among ONLY remaining prizes
+      const randArr = new Uint32Array(1);
+      window.crypto.getRandomValues(randArr);
+      const chosen = available[randArr[0] % available.length];
+      const targetIndex = prizes.findIndex(p => p.id === chosen.id);
+
+      const n = prizes.length;
+      const slice = (Math.PI * 2) / n;
+      // Pointer is at -PI/2 (12 o'clock). We want (finalAngle + targetIndex*slice + offset) ≡ -PI/2 (mod 2PI)
+      // Random safe offset inside [0.22, 0.78] of the slice so it NEVER lands ambiguously on a divider!
+      const safeOffset = (0.24 + (Math.random() * 0.52)) * slice;
+      const desiredMod = ((-Math.PI / 2) - (targetIndex * slice + safeOffset)) % (Math.PI * 2);
+      const normDesired = (desiredMod + Math.PI * 2) % (Math.PI * 2);
+      const normCurrent = ((currentAngle % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+      let delta = normDesired - normCurrent;
+      if (delta <= 0) delta += Math.PI * 2;
+      const extraSpins = (6 + Math.floor(Math.random() * 3)) * Math.PI * 2;
+      const totalDelta = extraSpins + delta;
+
+      const startAngle = currentAngle;
+      const duration = 5800;
+      const startTime = performance.now();
+      let lastPegIdx = -1;
+
+      function easeOutQuint(t) { return 1 - Math.pow(1 - t, 5); }
+
+      function animate(now) {
+        const elapsed = now - startTime;
+        const progress = Math.min(1, elapsed / duration);
+        const eased = easeOutQuint(progress);
+        currentAngle = startAngle + totalDelta * eased;
+
+        // Tick sound & pointer kick on every segment boundary passing 12 o'clock
+        const pointerRel = ((-Math.PI / 2 - currentAngle) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
+        const pegIdx = Math.floor(pointerRel / slice);
+        if (pegIdx !== lastPegIdx) {
+          lastPegIdx = pegIdx;
+          if (progress < 0.995) {
+            playTick();
+            pointerEl.classList.add("tick");
+            setTimeout(() => pointerEl.classList.remove("tick"), 65);
+          }
+        }
+        if (Math.floor(elapsed / 120) % 2 !== bulbPhase) {
+          bulbPhase = Math.floor(elapsed / 120) % 2;
+        }
+
+        drawWheel();
+        if (progress < 1) {
+          requestAnimationFrame(animate);
+        } else {
+          isSpinning = false;
+          pendingPrizeId = chosen.id;
+          playWinFanfare();
+          launchConfetti();
+          openPrizeModal(chosen, true);
+          renderDeck();
+        }
+      }
+      requestAnimationFrame(animate);
+    }
+
+    mainSpinBtn.addEventListener("click", startSpin);
+    hubSpinBtn.addEventListener("click", startSpin);
+
+    /* ---------------- WINNER / PREVIEW MODAL ---------------- */
+    const winnerModal = document.getElementById("winnerModal");
+    const modalEyebrow = document.getElementById("modalEyebrow");
+    const modalTitle = document.getElementById("modalTitle");
+    const modalValue = document.getElementById("modalValue");
+    const modalItems = document.getElementById("modalItems");
+    const winnerConfirmArea = document.getElementById("winnerConfirmArea");
+    const previewCloseArea = document.getElementById("previewCloseArea");
+    const winnerNameInput = document.getElementById("winnerNameInput");
+
+    function openPrizeModal(prize, isWinMode) {
+      modalEyebrow.textContent = isWinMode
+        ? `✦ ¡FELICIDADES! GANASTE EL ${prize.code} ✦`
+        : `${prize.code} · ${state.won[prize.id] ? "YA ENTREGADO" : "DISPONIBLE EN RULETA"}`;
+      modalTitle.textContent = prize.fullTitle;
+      modalValue.textContent = `$${prize.totalValue} USD`;
+      modalItems.innerHTML = prize.items.map(it => `
+        <div class="winner-item">
+          <img src="${it.img}" alt="${it.name}">
+          <div class="winner-item-body">
+            <div class="winner-item-name">${it.name}</div>
+            <div class="winner-item-price">$${it.price} USD · SKU ${it.sku}</div>
+          </div>
+        </div>
+      `).join("");
+
+      winnerNameInput.value = "";
+      winnerConfirmArea.style.display = isWinMode ? "block" : "none";
+      previewCloseArea.style.display = isWinMode ? "none" : "block";
+      winnerModal.classList.add("open");
+    }
+
+    document.getElementById("confirmDeliverBtn").addEventListener("click", () => {
+      if (pendingPrizeId != null) {
+        const who = winnerNameInput.value.trim() || "Ganador Aniversario";
+        state.won[pendingPrizeId] = {
+          winner: who,
+          time: new Date().toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" })
+        };
+        saveState();
+        pendingPrizeId = null;
+      }
+      winnerModal.classList.remove("open");
+      renderDeck();
+      drawWheel();
+    });
+
+    document.getElementById("cancelSpinBtn").addEventListener("click", () => {
+      pendingPrizeId = null;
+      winnerModal.classList.remove("open");
+      renderDeck();
+      drawWheel();
+    });
+
+    document.getElementById("closePreviewBtn").addEventListener("click", () => {
+      winnerModal.classList.remove("open");
+    });
+
+    /* ---------------- SOUND & OPERATOR PANEL ---------------- */
+    const soundBtn = document.getElementById("soundBtn");
+    soundBtn.addEventListener("click", () => {
+      soundEnabled = !soundEnabled;
+      soundBtn.textContent = soundEnabled ? "🔊" : "🔇";
+    });
+
+    const opModal = document.getElementById("operatorModal");
+    const opList = document.getElementById("opList");
+
+    function renderOperator() {
+      const prizes = getPrizes();
+      opList.innerHTML = prizes.map(p => {
+        const w = state.won[p.id];
+        return `
+          <div class="op-row">
+            <div>
+              <strong>#${p.id} · ${p.shortTitle}</strong> ($${p.totalValue})<br>
+              <span style="color:var(--muted);font-size:11px;">${w ? `Entregado a: ${w.winner} (${w.time})` : "Disponible en ruleta"}</span>
+            </div>
+            <button class="op-small-btn" data-toggle="${p.id}">${w ? "Restaurar" : "Marcar entregado"}</button>
+          </div>
+        `;
+      }).join("");
+      opList.querySelectorAll("[data-toggle]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const id = Number(btn.dataset.toggle);
+          if (state.won[id]) {
+            delete state.won[id];
+          } else {
+            state.won[id] = { winner: "Entregado (Staff)", time: new Date().toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" }) };
+          }
+          saveState();
+          renderOperator(); renderDeck(); drawWheel();
+        });
+      });
+      document.getElementById("toggleP2Btn").textContent = state.useAltTrioP2
+        ? "Paquete #2: Trío Argollas ($395) → Cambiar a Combo ($565)"
+        : "Paquete #2: Combo Inicial ($565) → Cambiar a Trío Argollas ($395)";
+    }
+
+    document.getElementById("adminBtn").addEventListener("click", () => {
+      if (isSpinning) return;
+      renderOperator();
+      opModal.classList.add("open");
+    });
+    document.getElementById("closeOpBtn").addEventListener("click", () => opModal.classList.remove("open"));
+    document.getElementById("toggleP2Btn").addEventListener("click", () => {
+      state.useAltTrioP2 = !state.useAltTrioP2;
+      saveState();
+      renderOperator(); renderDeck(); drawWheel();
+    });
+    document.getElementById("resetAllBtn").addEventListener("click", () => {
+      if (confirm("¿Reiniciar los 7 premios a disponibles?")) {
+        state.won = {};
+        saveState();
+        renderOperator(); renderDeck(); drawWheel();
+      }
+    });
+    document.getElementById("lockScreenBtn").addEventListener("click", () => {
+      state.unlocked = false;
+      saveState();
+      opModal.classList.remove("open");
+      pinOverlay.classList.remove("hidden");
+    });
+    document.getElementById("copyLogBtn").addEventListener("click", () => {
+      const prizes = getPrizes();
+      const lines = prizes.map(p => {
+        const w = state.won[p.id];
+        return `Paquete #${p.id} (${p.shortTitle} - $${p.totalValue}): ${w ? `${w.winner} [${w.time}]` : "Disponible"}`;
+      });
+      navigator.clipboard?.writeText(lines.join("\n")).then(() => alert("Resumen copiado al portapapeles."));
+    });
+
+    /* ---------------- GOLDEN CONFETTI ---------------- */
+    const confCanvas = document.getElementById("confettiCanvas");
+    const cctx = confCanvas.getContext("2d");
+    let particles = [];
+    let confRunning = false;
+
+    function launchConfetti() {
+      confCanvas.width = window.innerWidth;
+      confCanvas.height = window.innerHeight;
+      const colors = ["#F8E6A8", "#D5B254", "#FFF9E5", "#3B82F6", "#E5B94C"];
+      particles = [];
+      for (let i = 0; i < 150; i++) {
+        particles.push({
+          x: Math.random() * confCanvas.width,
+          y: -20 - Math.random() * 240,
+          w: 6 + Math.random() * 8,
+          h: 4 + Math.random() * 6,
+          vx: (Math.random() - 0.5) * 4,
+          vy: 3.5 + Math.random() * 5.5,
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 0.2,
+          color: colors[i % colors.length],
+          alpha: 1
+        });
+      }
+      if (!confRunning) { confRunning = true; tickConfetti(); }
+    }
+    function tickConfetti() {
+      cctx.clearRect(0, 0, confCanvas.width, confCanvas.height);
+      let alive = 0;
+      for (const p of particles) {
+        p.x += p.vx; p.y += p.vy; p.rot += p.vrot; p.vy += 0.05;
+        if (p.y > confCanvas.height * 0.78) p.alpha -= 0.02;
+        if (p.alpha > 0 && p.y < confCanvas.height + 40) {
+          alive++;
+          cctx.save();
+          cctx.globalAlpha = Math.max(0, p.alpha);
+          cctx.translate(p.x, p.y);
+          cctx.rotate(p.rot);
+          cctx.fillStyle = p.color;
+          cctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          cctx.restore();
+        }
+      }
+      if (alive > 0) requestAnimationFrame(tickConfetti);
+      else { confRunning = false; cctx.clearRect(0, 0, confCanvas.width, confCanvas.height); }
+    }
+
+    window.addEventListener("resize", resizeCanvas);
+    renderDeck();
+    resizeCanvas();
+  })();
+  </script>
+</body>
+</html>
