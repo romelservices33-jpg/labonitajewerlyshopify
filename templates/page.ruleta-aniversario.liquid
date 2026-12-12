@@ -520,7 +520,7 @@
       <div id="winnerConfirmArea">
         <div class="winner-form">
           <input id="winnerNameInput" class="winner-input" type="text" placeholder="Nombre del ganador (opcional)" autocomplete="off">
-          <button id="confirmDeliverBtn" class="btn-gold">CONFIRMAR ENTREGA EN MANO</button>
+          <button id="confirmDeliverBtn" class="btn-gold">CONFIRMAR Y QUITAR DE LA RULETA</button>
         </div>
         <button id="cancelSpinBtn" class="btn-ghost">Anular este giro (volver a dejar disponible)</button>
       </div>
@@ -556,6 +556,7 @@
     let currentAngle = -Math.PI / 2;
     let isSpinning = false;
     let pendingPrizeId = null;
+    let justWonId = null;
     let soundEnabled = true;
     let audioCtx = null;
 
@@ -740,6 +741,10 @@
       ctx.restore();
     }
 
+    function getWheelPrizes() {
+      return getPrizes().filter(p => !state.won[p.id] || p.id === justWonId);
+    }
+
     function drawWheel() {
       const rect = canvas.getBoundingClientRect();
       const size = rect.width;
@@ -748,9 +753,8 @@
       const outerR = size / 2 - 4;
       const rimThickness = size * 0.052;
       const wheelR = outerR - rimThickness;
-      const prizes = getPrizes();
+      const prizes = getWheelPrizes();
       const n = prizes.length;
-      const slice = (Math.PI * 2) / n;
 
       ctx.clearRect(0, 0, size, size);
 
@@ -773,76 +777,122 @@
 
       const palette = ["#0A1E68", "#050F3B", "#0E2780", "#061347", "#0C2374", "#050F3B", "#102A8A"];
 
-      for (let i = 0; i < n; i++) {
-        const p = prizes[i];
-        const isWon = !!state.won[p.id];
-        const startA = currentAngle + i * slice;
-        const endA = startA + slice;
-        const midA = startA + slice / 2;
-
-        // Slice wedge
+      if (n === 0) {
+        // Celebratory completed state when all 7 prizes have been awarded
+        const eg = ctx.createRadialGradient(cx, cy, wheelR * 0.1, cx, cy, wheelR);
+        eg.addColorStop(0, "#143096");
+        eg.addColorStop(1, "#040B29");
         ctx.beginPath();
-        ctx.moveTo(cx, cy);
-        ctx.arc(cx, cy, wheelR, startA, endA);
-        ctx.closePath();
+        ctx.arc(cx, cy, wheelR, 0, Math.PI * 2);
+        ctx.fillStyle = eg;
+        ctx.fill();
 
-        if (isWon) {
-          ctx.fillStyle = "#04091E";
+        ctx.save();
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillStyle = "#F8E6A8";
+        ctx.font = `700 ${Math.round(size * 0.036)}px "Cormorant Garamond", Georgia, serif`;
+        ctx.fillText("¡TODOS LOS PREMIOS", cx, cy - wheelR * 0.36);
+        ctx.fillText("ENTREGADOS!", cx, cy - wheelR * 0.25);
+        ctx.fillStyle = "rgba(246, 226, 161, 0.78)";
+        ctx.font = `700 ${Math.round(size * 0.020)}px Montserrat, sans-serif`;
+        ctx.fillText("7 DE 7 · ANIVERSARIO LA BONITA", cx, cy + wheelR * 0.34);
+        ctx.restore();
+      } else if (n === 1) {
+        // Last remaining prize fills the entire 360° luxury medallion cleanly (no seam line)
+        const p = prizes[0];
+        const sg = ctx.createRadialGradient(cx, cy, wheelR * 0.14, cx, cy, wheelR);
+        sg.addColorStop(0, "#1534A0");
+        sg.addColorStop(1, "#081856");
+        ctx.beginPath();
+        ctx.arc(cx, cy, wheelR, 0, Math.PI * 2);
+        ctx.fillStyle = sg;
+        ctx.fill();
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(currentAngle + Math.PI / 2);
+
+        const count = p.items.length;
+        if (count === 1) {
+          drawPhotoMedallion(0, -wheelR * 0.58, wheelR * 0.27, p.items[0].img, false);
+        } else if (count === 2) {
+          drawPhotoMedallion(-wheelR * 0.34, -wheelR * 0.46, wheelR * 0.21, p.items[0].img, false);
+          drawPhotoMedallion(wheelR * 0.34, -wheelR * 0.46, wheelR * 0.21, p.items[1].img, false);
         } else {
+          drawPhotoMedallion(0, -wheelR * 0.62, wheelR * 0.195, p.items[0].img, false);
+          drawPhotoMedallion(-wheelR * 0.48, wheelR * 0.30, wheelR * 0.195, p.items[1].img, false);
+          drawPhotoMedallion(wheelR * 0.48, wheelR * 0.30, wheelR * 0.195, p.items[2].img, false);
+        }
+
+        // Badge at bottom half
+        const badgeY = wheelR * 0.62;
+        const bw = size * 0.32, bh = size * 0.044, br = bh / 2;
+        ctx.beginPath();
+        ctx.roundRect(-bw / 2, badgeY - bh / 2, bw, bh, br);
+        ctx.fillStyle = "rgba(5, 13, 46, 0.90)";
+        ctx.fill();
+        ctx.strokeStyle = "#F6E2A1";
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillStyle = "#F8E6A8";
+        ctx.font = `800 ${Math.round(size * 0.019)}px Montserrat, sans-serif`;
+        ctx.fillText(`#${p.id} · ÚLTIMO PREMIO`, 0, badgeY + 0.5);
+        ctx.restore();
+      } else {
+        const slice = (Math.PI * 2) / n;
+        const boost = n === 2 ? 1.22 : (n === 3 ? 1.15 : (n === 4 ? 1.08 : 1.0));
+
+        for (let i = 0; i < n; i++) {
+          const p = prizes[i];
+          const startA = currentAngle + i * slice;
+          const endA = startA + slice;
+          const midA = startA + slice / 2;
+
+          // Slice wedge
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.arc(cx, cy, wheelR, startA, endA);
+          ctx.closePath();
+
           const sg = ctx.createRadialGradient(cx, cy, wheelR * 0.14, cx, cy, wheelR);
           sg.addColorStop(0, "#1534A0");
           sg.addColorStop(1, palette[i % palette.length]);
           ctx.fillStyle = sg;
-        }
-        ctx.fill();
+          ctx.fill();
 
-        ctx.strokeStyle = isWon ? "rgba(213,178,84,0.28)" : "rgba(232,199,112,0.88)";
-        ctx.lineWidth = 1.6;
-        ctx.stroke();
+          ctx.strokeStyle = "rgba(232,199,112,0.88)";
+          ctx.lineWidth = 1.6;
+          ctx.stroke();
 
-        // Draw wedge content oriented neatly outward (0° = straight up at 12 o'clock)
-        ctx.save();
-        ctx.translate(cx, cy);
-        ctx.rotate(midA + Math.PI / 2);
+          // Draw wedge content oriented neatly outward (0° = straight up at 12 o'clock)
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(midA + Math.PI / 2);
 
-        const count = p.items.length;
-        // Negative Y goes radially OUTWARD toward the rim!
-        if (count === 1) {
-          // 1 hero medallion (huge & centered cleanly in wide outer zone)
-          drawPhotoMedallion(0, -wheelR * 0.66, wheelR * 0.215, p.items[0].img, isWon);
-        } else if (count === 2) {
-          // 2 balanced circular medallions side-by-side along the wide outer arc
-          const medR = wheelR * 0.148;
-          const xOff = wheelR * 0.158;
-          const yOut = -wheelR * 0.71;
-          drawPhotoMedallion(-xOff, yOut, medR, p.items[0].img, isWon);
-          drawPhotoMedallion(xOff, yOut, medR, p.items[1].img, isWon);
-        } else {
-          // 3 medallions in a luxury crown triangle: 2 along the wide outer arc + 1 centered below
-          const medR = wheelR * 0.132;
-          const xOff = wheelR * 0.150;
-          drawPhotoMedallion(-xOff, -wheelR * 0.785, medR, p.items[0].img, isWon);
-          drawPhotoMedallion(xOff, -wheelR * 0.785, medR, p.items[1].img, isWon);
-          drawPhotoMedallion(0, -wheelR * 0.565, medR, p.items[2].img, isWon);
-        }
+          const count = p.items.length;
+          if (count === 1) {
+            drawPhotoMedallion(0, -wheelR * 0.63, wheelR * 0.215 * boost, p.items[0].img, false);
+          } else if (count === 2) {
+            const medR = wheelR * 0.148 * boost;
+            const xOff = wheelR * 0.158 * boost;
+            const yOut = -wheelR * 0.68;
+            drawPhotoMedallion(-xOff, yOut, medR, p.items[0].img, false);
+            drawPhotoMedallion(xOff, yOut, medR, p.items[1].img, false);
+          } else {
+            const medR = wheelR * 0.132 * boost;
+            const xOff = wheelR * 0.150 * boost;
+            drawPhotoMedallion(-xOff, -wheelR * 0.76, medR, p.items[0].img, false);
+            drawPhotoMedallion(xOff, -wheelR * 0.76, medR, p.items[1].img, false);
+            drawPhotoMedallion(0, -wheelR * 0.54, medR, p.items[2].img, false);
+          }
 
-        // Sleek compact gold pill badge (#1..#7) in the narrow inner apex — zero overlap with dividers!
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-
-        if (isWon) {
-          ctx.fillStyle = "rgba(4, 10, 34, 0.88)";
-          const rw = wheelR * 0.54, rh = size * 0.048;
-          ctx.fillRect(-rw / 2, -wheelR * 0.64 - rh / 2, rw, rh);
-          ctx.strokeStyle = "rgba(213,178,84,0.8)";
-          ctx.lineWidth = 1.2;
-          ctx.strokeRect(-rw / 2, -wheelR * 0.64 - rh / 2, rw, rh);
-          ctx.fillStyle = "#F6E2A1";
-          ctx.font = `800 ${Math.round(size * 0.019)}px Montserrat, sans-serif`;
-          ctx.fillText("ENTREGADO ✓", 0, -wheelR * 0.64);
-        } else {
-          const badgeY = count === 3 ? -wheelR * 0.345 : -wheelR * 0.375;
-          const bw = size * 0.064, bh = size * 0.036, br = bh / 2;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          const badgeY = count === 3 ? -wheelR * 0.335 : -wheelR * 0.365;
+          const bw = size * 0.068, bh = size * 0.036, br = bh / 2;
           ctx.beginPath();
           ctx.roundRect(-bw / 2, badgeY - bh / 2, bw, bh, br);
           ctx.fillStyle = "rgba(5, 13, 46, 0.85)";
@@ -854,9 +904,9 @@
           ctx.fillStyle = "#F8E6A8";
           ctx.font = `800 ${Math.round(size * 0.020)}px Montserrat, sans-serif`;
           ctx.fillText(`#${p.id}`, 0, badgeY + 0.5);
-        }
 
-        ctx.restore();
+          ctx.restore();
+        }
       }
 
       // Inner gold ring border
@@ -916,7 +966,8 @@
       }
 
       prizeListEl.innerHTML = "";
-      prizes.forEach(p => {
+      const ordered = [...prizes.filter(p => !state.won[p.id]), ...prizes.filter(p => !!state.won[p.id])];
+      ordered.forEach(p => {
         const wonInfo = state.won[p.id];
         const row = document.createElement("div");
         row.className = "prize-row" + (wonInfo ? " won" : "");
@@ -927,10 +978,10 @@
           <div class="thumb-stack">${thumbsHtml}</div>
           <div class="prize-info">
             <div class="prize-name">#${p.id} · ${p.shortTitle}</div>
-            <div class="prize-meta">${wonInfo ? ("Ganador: " + (wonInfo.winner || "Entregado")) : p.subtitle}</div>
+            <div class="prize-meta">${wonInfo ? ("Entregado · " + (wonInfo.winner || "Ganador")) : p.subtitle}</div>
           </div>
           <div class="prize-right">
-            <span class="prize-status">${wonInfo ? "Entregado" : "Disponible"}</span>
+            <span class="prize-status">${wonInfo ? "Fuera ✓" : "En ruleta"}</span>
           </div>
         `;
         row.addEventListener("click", () => {
@@ -940,12 +991,12 @@
       });
     }
 
-    /* ---------------- SPIN PHYSICS (ONLY AVAILABLE PRIZES) ---------------- */
+    /* ---------------- SPIN PHYSICS (ONLY ACTIVE WHEEL PRIZES) ---------------- */
     function startSpin() {
       if (isSpinning) return;
       ensureAudio();
-      const prizes = getPrizes();
-      const available = prizes.filter(p => !state.won[p.id]);
+      justWonId = null;
+      const available = getWheelPrizes();
       if (available.length === 0) return;
 
       isSpinning = true;
@@ -953,12 +1004,13 @@
 
       const randArr = new Uint32Array(1);
       window.crypto.getRandomValues(randArr);
-      const chosen = available[randArr[0] % available.length];
-      const targetIndex = prizes.findIndex(p => p.id === chosen.id);
+      const targetIndex = randArr[0] % available.length;
+      const chosen = available[targetIndex];
 
-      const n = prizes.length;
+      const n = available.length;
       const slice = (Math.PI * 2) / n;
-      const safeOffset = (0.24 + (Math.random() * 0.52)) * slice;
+      const tickSlice = n >= 3 ? slice : (Math.PI * 2) / 8;
+      const safeOffset = n === 1 ? 0 : (0.24 + (Math.random() * 0.52)) * slice;
       const desiredMod = ((-Math.PI / 2) - (targetIndex * slice + safeOffset)) % (Math.PI * 2);
       const normDesired = (desiredMod + Math.PI * 2) % (Math.PI * 2);
       const normCurrent = ((currentAngle % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
@@ -981,7 +1033,7 @@
         currentAngle = startAngle + totalDelta * eased;
 
         const pointerRel = ((-Math.PI / 2 - currentAngle) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
-        const pegIdx = Math.floor(pointerRel / slice);
+        const pegIdx = Math.floor(pointerRel / tickSlice);
         if (pegIdx !== lastPegIdx) {
           lastPegIdx = pegIdx;
           if (progress < 0.995) {
@@ -1000,6 +1052,13 @@
         } else {
           isSpinning = false;
           pendingPrizeId = chosen.id;
+          justWonId = chosen.id;
+          // Auto-deduct immediately upon winning so it is discounted right away even if page reloads
+          state.won[chosen.id] = {
+            winner: "Ganador Aniversario",
+            time: new Date().toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" })
+          };
+          saveState();
           playWinFanfare();
           launchConfetti();
           openPrizeModal(chosen, true);
@@ -1054,13 +1113,20 @@
         saveState();
         pendingPrizeId = null;
       }
+      justWonId = null;
+      currentAngle = -Math.PI / 2;
       winnerModal.classList.remove("open");
       renderDeck();
       drawWheel();
     });
 
     document.getElementById("cancelSpinBtn").addEventListener("click", () => {
-      pendingPrizeId = null;
+      if (pendingPrizeId != null) {
+        delete state.won[pendingPrizeId];
+        saveState();
+        pendingPrizeId = null;
+      }
+      justWonId = null;
       winnerModal.classList.remove("open");
       renderDeck();
       drawWheel();
