@@ -12,7 +12,7 @@
   <title>Ruleta de Aniversario VIP — La Bonita Joyería</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Montserrat:wght@400;500;600;700;800&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
       --navy-deep: #030922;
@@ -22,7 +22,7 @@
       --gold: #D5B254;
       --gold-dark: #A67E26;
       --ivory: #FAF5E8;
-      --muted: rgba(226, 232, 248, 0.72);
+      --muted: rgba(226, 232, 248, 0.76);
       --glass: rgba(8, 22, 74, 0.62);
       --glass-border: rgba(213, 178, 84, 0.34);
     }
@@ -52,14 +52,14 @@
       position: relative; z-index: 2;
       display: flex; flex-direction: column;
       width: 100%; height: 100dvh;
-      padding: max(12px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
-      gap: 12px;
+      padding: max(10px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
+      gap: 10px;
     }
 
     /* TOP BAR */
     .topbar {
       display: flex; align-items: center; justify-content: space-between;
-      padding: 10px 18px;
+      padding: 9px 18px;
       border-radius: 16px;
       background: rgba(5, 13, 46, 0.72);
       border: 1px solid var(--glass-border);
@@ -106,12 +106,12 @@
     }
     .icon-btn:active { transform: scale(0.94); background: rgba(213,178,84,0.18); }
 
-    /* MAIN STAGE (iPad Landscape: 2 columns) */
+    /* MAIN STAGE (iPad Landscape: bigger wheel for crisp photos!) */
     .stage {
       flex: 1; min-height: 0;
       display: grid;
-      grid-template-columns: minmax(0, 1.18fr) minmax(330px, 0.82fr);
-      gap: 20px;
+      grid-template-columns: minmax(0, 1.32fr) minmax(320px, 0.78fr);
+      gap: 18px;
       align-items: center;
     }
 
@@ -122,7 +122,7 @@
     }
     .wheel-container {
       position: relative;
-      width: min(100%, 560px, calc(100dvh - 135px));
+      width: min(100%, 640px, calc(100dvh - 104px));
       aspect-ratio: 1 / 1;
       display: flex; align-items: center; justify-content: center;
       filter: drop-shadow(0 24px 48px rgba(0, 0, 0, 0.58));
@@ -141,10 +141,10 @@
     }
     .pointer-wrap.tick { transform: translateX(-50%) rotate(-16deg); }
 
-    /* Center Spin Hub */
+    /* Center Spin Hub (compact so slices have maximum photo space!) */
     .hub-btn {
       position: absolute; z-index: 12;
-      width: 23%; height: 23%; min-width: 84px; min-height: 84px;
+      width: 19%; height: 19%; min-width: 74px; min-height: 74px;
       border-radius: 50%;
       border: 3px solid #FFF2C2;
       background: radial-gradient(circle at 32% 28%, #F8E6A8 0%, #D4AF49 52%, #98711D 100%);
@@ -155,11 +155,11 @@
     }
     .hub-btn:active { transform: scale(0.94); }
     .hub-btn:disabled { opacity: 0.72; cursor: default; }
-    .hub-crown { width: 48%; height: 30%; }
+    .hub-crown { width: 46%; height: 29%; }
     .hub-crown svg { width: 100%; height: 100%; display: block; }
     .hub-crown svg path { fill: #061142 !important; }
     .hub-text {
-      font-size: 11px; font-weight: 800; letter-spacing: 0.16em;
+      font-size: 10px; font-weight: 800; letter-spacing: 0.15em;
       color: #061142; text-transform: uppercase;
     }
 
@@ -170,7 +170,7 @@
       background: var(--glass);
       border: 1px solid var(--glass-border);
       border-radius: 20px;
-      padding: 14px 16px;
+      padding: 14px 15px;
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
       gap: 10px;
@@ -184,7 +184,7 @@
       font-family: 'Cormorant Garamond', Georgia, serif;
       font-size: 21px; font-weight: 700; color: var(--gold-light);
     }
-    .deck-sub { font-size: 10.5px; color: var(--muted); letter-spacing: 0.06em; text-transform: uppercase; }
+    .deck-sub { font-size: 10px; color: var(--muted); letter-spacing: 0.06em; text-transform: uppercase; }
 
     .prize-list {
       flex: 1; min-height: 0;
@@ -192,7 +192,7 @@
       overflow-y: auto; padding-right: 2px;
     }
     .prize-row {
-      display: flex; align-items: center; gap: 11px;
+      display: flex; align-items: center; gap: 10px;
       padding: 7px 10px; border-radius: 12px;
       background: rgba(255, 255, 255, 0.045);
       border: 1px solid rgba(213, 178, 84, 0.22);
@@ -201,14 +201,19 @@
     }
     .prize-row:active { transform: scale(0.985); background: rgba(213,178,84,0.12); }
     .prize-row.won {
-      opacity: 0.48;
+      opacity: 0.45;
       background: rgba(3, 9, 34, 0.45);
       border-color: rgba(255,255,255,0.1);
     }
-    .prize-thumb {
-      width: 44px; height: 44px; border-radius: 9px; object-fit: cover;
-      background: #FFFFFF; border: 1px solid rgba(213,178,84,0.6); flex-shrink: 0;
+    .thumb-stack {
+      display: flex; align-items: center; flex-shrink: 0;
     }
+    .prize-thumb {
+      width: 38px; height: 38px; border-radius: 50%; object-fit: cover;
+      background: #FFFFFF; border: 1.5px solid #E5C66D;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.45);
+    }
+    .prize-thumb + .prize-thumb { margin-left: -13px; }
     .prize-info { flex: 1; min-width: 0; }
     .prize-name {
       font-size: 12.5px; font-weight: 700; color: var(--ivory);
@@ -219,16 +224,11 @@
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
     .prize-right { text-align: right; flex-shrink: 0; }
-    .prize-val {
-      font-family: 'Playfair Display', Georgia, serif;
-      font-variant-numeric: lining-nums;
-      font-size: 15px; font-weight: 700; color: var(--gold-light);
-    }
     .prize-status {
-      display: inline-block; margin-top: 2px;
-      font-size: 9px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
-      padding: 2px 7px; border-radius: 999px;
-      background: rgba(74, 222, 128, 0.16); color: #86EFAC; border: 1px solid rgba(74,222,128,0.35);
+      display: inline-block;
+      font-size: 9.5px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+      padding: 4px 9px; border-radius: 999px;
+      background: rgba(74, 222, 128, 0.16); color: #86EFAC; border: 1px solid rgba(74,222,128,0.38);
     }
     .prize-row.won .prize-status {
       background: rgba(213, 178, 84, 0.18); color: var(--gold-light); border-color: rgba(213,178,84,0.45);
@@ -247,9 +247,7 @@
       transition: transform 0.12s ease, filter 0.15s ease;
     }
     .spin-cta:active { transform: scale(0.98); filter: brightness(0.96); }
-    .spin-cta:disabled {
-      opacity: 0.55; cursor: not-allowed; filter: grayscale(0.3);
-    }
+    .spin-cta:disabled { opacity: 0.55; cursor: not-allowed; filter: grayscale(0.3); }
 
     /* ---------------- MODALS ---------------- */
     .modal-backdrop {
@@ -276,20 +274,18 @@
     }
     .modal-title {
       font-family: 'Cormorant Garamond', Georgia, serif;
-      font-size: 34px; font-weight: 700; color: var(--ivory); line-height: 1.08;
+      font-variant-numeric: lining-nums;
+      font-size: 33px; font-weight: 700; color: var(--ivory); line-height: 1.1;
       margin-top: 6px;
     }
-    .modal-value-pill {
-      display: inline-flex; align-items: baseline; gap: 8px;
+    .modal-badge-pill {
+      display: inline-flex; align-items: center; gap: 8px;
       margin: 12px 0 18px;
-      padding: 8px 22px; border-radius: 999px;
+      padding: 7px 20px; border-radius: 999px;
       background: rgba(213, 178, 84, 0.14);
-      border: 1px solid rgba(213, 178, 84, 0.65);
-    }
-    .modal-value-label { font-size: 11px; font-weight: 700; letter-spacing: 0.16em; color: var(--ivory); text-transform: uppercase; }
-    .modal-value-num {
-      font-family: 'Playfair Display', Georgia, serif; font-variant-numeric: lining-nums;
-      font-size: 28px; font-weight: 700; color: var(--gold-light);
+      border: 1px solid rgba(213, 178, 84, 0.6);
+      font-size: 11px; font-weight: 700; letter-spacing: 0.18em;
+      color: var(--gold-light); text-transform: uppercase;
     }
 
     .winner-items-grid {
@@ -299,16 +295,16 @@
     }
     .winner-item {
       background: rgba(255,255,255,0.06);
-      border: 1px solid rgba(213, 178, 84, 0.32);
+      border: 1px solid rgba(213, 178, 84, 0.36);
       border-radius: 14px; overflow: hidden;
       display: flex; flex-direction: column;
     }
     .winner-item img {
       width: 100%; aspect-ratio: 1 / 1; object-fit: cover; background: #FFFFFF; display: block;
     }
-    .winner-item-body { padding: 10px 11px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 4px; }
-    .winner-item-name { font-size: 11.5px; font-weight: 600; color: var(--ivory); line-height: 1.3; }
-    .winner-item-price { font-size: 12px; font-weight: 700; color: var(--gold-light); }
+    .winner-item-body { padding: 10px 12px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 4px; }
+    .winner-item-name { font-size: 12px; font-weight: 600; color: var(--ivory); line-height: 1.32; }
+    .winner-item-sku { font-size: 10.5px; font-weight: 700; letter-spacing: 0.08em; color: var(--gold-light); text-transform: uppercase; }
 
     .winner-form {
       display: flex; gap: 10px; align-items: center; justify-content: center; flex-wrap: wrap;
@@ -360,9 +356,7 @@
     }
     .pin-dot.filled { background: var(--gold-light); transform: scale(1.12); box-shadow: 0 0 10px rgba(246,226,161,0.7); }
     .pin-error { height: 18px; font-size: 12px; color: #FCA5A5; font-weight: 600; margin-bottom: 8px; }
-    .keypad {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
-    }
+    .keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
     .key-btn {
       height: 58px; border-radius: 14px;
       border: 1px solid rgba(213, 178, 84, 0.35);
@@ -405,12 +399,10 @@
         grid-template-rows: auto minmax(0, 1fr);
         gap: 12px;
       }
-      .wheel-container {
-        width: min(86vw, 430px, 44dvh);
-      }
+      .wheel-container { width: min(88vw, 480px, 47dvh); }
       .brand-main { font-size: 20px; }
       .deck-panel { padding: 12px; }
-      .prize-thumb { width: 38px; height: 38px; }
+      .prize-thumb { width: 34px; height: 34px; }
     }
   </style>
 </head>
@@ -510,7 +502,7 @@
       <aside class="deck-panel">
         <div class="deck-head">
           <span class="deck-title">7 Paquetes Exclusivos</span>
-          <span class="deck-sub">Toca un premio para ver fotos</span>
+          <span class="deck-sub">Toca para ver prendas</span>
         </div>
         <div class="prize-list" id="prizeList"></div>
         <button class="spin-cta" id="mainSpinBtn">✦ GIRAR LA RULETA ✦</button>
@@ -523,10 +515,7 @@
     <div class="modal-card">
       <div class="modal-eyebrow" id="modalEyebrow">¡FELICIDADES GANADOR!</div>
       <h2 class="modal-title" id="modalTitle"></h2>
-      <div class="modal-value-pill">
-        <span class="modal-value-label">Valor real del paquete</span>
-        <span class="modal-value-num" id="modalValue"></span>
-      </div>
+      <div class="modal-badge-pill" id="modalBadge"></div>
       <div class="winner-items-grid" id="modalItems"></div>
       <div id="winnerConfirmArea">
         <div class="winner-form">
@@ -548,7 +537,7 @@
       <h2 class="modal-title" style="font-size:28px;">Panel de Operador</h2>
       <div class="op-list" id="opList"></div>
       <div class="op-actions">
-        <button id="toggleP2Btn" class="btn-secondary">Cambiar Paquete #2 (Combo / Trío)</button>
+        <button id="toggleP2Btn" class="btn-secondary">Cambiar Paquete #2</button>
         <button id="copyLogBtn" class="btn-secondary">Copiar Ganadores</button>
         <button id="resetAllBtn" class="btn-danger">Reiniciar Ruleta (7/7)</button>
         <button id="lockScreenBtn" class="btn-secondary">Bloquear PIN</button>
@@ -561,7 +550,7 @@
   (() => {
     const STAFF_PIN = "2026";
     const STORAGE_KEY = "lbj_aniversario_ruleta_v1";
-    const BASE_PRIZES = [{"id": 1, "code": "PAQUETE #1", "shortTitle": "Anillo Sello + Reloj", "fullTitle": "Dúo Ejecutivo: Anillo Sello 10K + Reloj Invicta Automático", "subtitle": "2 Piezas · Oro Sólido 10K + Reloj Automático", "totalValue": 795, "items": [{"name": "Anillo Sello Cuadrado con Greca y Centro Facetado Oro 10K (Talla 11 · 4.24g)", "sku": "4939", "price": 635, "img": "https://cdn.shopify.com/s/files/1/0621/5450/6336/files/lbj-4939-1.jpg?v=1796847619"}, {"name": "Reloj Invicta Pro Diver Automático Dorado — Bisel Azul Rey", "sku": "Regalo Especial", "price": 160, "img": "https://cdn.shopify.com/s/files/1/0621/5450/6336/files/ruleta-watch-prodiver-blue.jpg?v=1797040493"}]}, {"id": 2, "code": "PAQUETE #2", "shortTitle": "Combo Promoción 10K", "fullTitle": "Combo Exclusivo: Cadena + Inicial con Corona + Argollas Torcidas 10K", "subtitle": "3 Prendas en Oro Sólido 10K (Promoción Especial)", "totalValue": 565, "altTrioMode": {"shortTitle": "Trío Argollas 10K", "fullTitle": "Trío de Argollas Torcidas Lisas en Oro Sólido 10K (3 Pares)", "subtitle": "3 Pares de Argollas en Oro Sólido 10K", "totalValue": 395, "items": [{"name": "Combo Exclusivo: Trío de Argollas Torcidas Lisas en Oro Sólido 10K (3 Pares)", "sku": "TRIO-ARGOLLAS", "price": 395, "img": "https://cdn.shopify.com/s/files/1/0621/5450/6336/files/combo-trio-argollas-torcidas-lisas-10k-395.jpg?v=1796177666"}]}, "items": [{"name": "Combo Exclusivo: Cadena Fina 10K + Dije Inicial con Corona + Argollas Torcidas Talla 1", "sku": "PROMO-COMBO", "price": 565, "img": "https://cdn.shopify.com/s/files/1/0621/5450/6336/files/combo-cadena-inicial-corona-2136-argollas-565.jpg?v=1796176820"}]}, {"id": 3, "code": "PAQUETE #3", "shortTitle": "Set Dama Glam", "fullTitle": "Set Dama Glam: Claddagh 10K + Cadena \"Amor\" 10K + Reloj Invicta", "subtitle": "Claddagh + Cadena \"Amor\" + Reloj Rosa", "thumb": "https://cdn.shopify.com/s/files/1/0621/5450/6336/files/3348-1.51_1.jpg?v=1797040505", "totalValue": 494, "items": [{"name": "Anillo Claddagh Tradicional con Cruz y Milgrain Oro 10K (Talla 7.5 · 1.51g)", "sku": "3348", "price": 225, "img": "https://cdn.shopify.com/s/files/1/0621/5450/6336/files/3348-1.51_1.jpg?v=1797040505"}, {"name": "Cadena Tejido Espejito 20\" con Dije Medalla \"Amor\" Oro 10K (1.14g)", "sku": "4683", "price": 170, "img": "https://cdn.shopify.com/s/files/1/0621/5450/6336/files/4683-1.14_1.jpg?v=1797040546"}, {"name": "Reloj Invicta Mujer Oro Rosa — Esfera Rosa Sunburst y Malla Milanesa", "sku": "Regalo Especial", "price": 99, "img": "https://cdn.shopify.com/s/files/1/0621/5450/6336/files/ruleta-watch-rosegold-pink.jpg?v=1797040497"}]}, {"id": 4, "code": "PAQUETE #4", "shortTitle": "Set Bebé Oro 10K", "fullTitle": "Set Infantil & Bebé en Oro Sólido 10K (Esclava + 2 Broqueles)", "subtitle": "3 Prendas Infantiles en Oro Sólido 10K", "totalValue": 590, "items": [{"name": "Esclava Infantil Placa Lisa con Cadena Cubana Oro 10K (6\" x 3mm · 2.60g)", "sku": "4885", "price": 390, "img": "https://cdn.shopify.com/s/files/1/0621/5450/6336/files/lbj-4885-1.jpg?v=1796847646"}, {"name": "Aretes Broqueles Cruz Delgada con Zirconias en Oro 10K", "sku": "1066", "price": 110, "img": "https://cdn.shopify.com/s/files/1/0621/5450/6336/files/1066_1_c322d9c9-dcca-4d76-b471-a29e84789578.jpg?v=1793586706"}, {"name": "Aretes Broqueles Ojito de Protección con Piedra Azul en Oro 10K", "sku": "1109", "price": 90, "img": "https://cdn.shopify.com/s/files/1/0621/5450/6336/files/1109_1.jpg?v=1793586836"}]}, {"id": 5, "code": "PAQUETE #5", "shortTitle": "Franco 18\" + Ondas", "fullTitle": "Set Corazón & Ondas: Cadena Franco 18\" + Argollas Ondas + Corazón 10K", "subtitle": "Cadena Franco 18\" + Argollas Ondas + Corazón", "thumb": "https://cdn.shopify.com/s/files/1/0621/5450/6336/files/3851_1_10k.jpg?v=1793131303", "totalValue": 710, "items": [{"name": "Cadena Tejido Franco Corte Diamante Oro 10K (18\" x 1.8mm · 2.86g)", "sku": "4891", "price": 430, "img": "https://cdn.shopify.com/s/files/1/0621/5450/6336/files/lbj-4891-1.jpg?v=1796847752"}, {"name": "Aretes Argollas de Perfil Plano con Relieve de Ondas Talla 2 Oro 10K (1.20g)", "sku": "3851", "price": 180, "img": "https://cdn.shopify.com/s/files/1/0621/5450/6336/files/3851_1_10k.jpg?v=1793131303"}, {"name": "Dije Corazón Bombé Liso Mini en Oro Amarillo 10K (0.54g)", "sku": "1841", "price": 100, "img": "https://cdn.shopify.com/s/files/1/0621/5450/6336/files/1841-0.54_1.jpg?v=1792688018"}]}, {"id": 6, "code": "PAQUETE #6", "shortTitle": "Franco 22\" + Delfines", "fullTitle": "Set Delfines & Media Luna: Cadena Franco 22\" + Argollas + Delfines 10K", "subtitle": "Cadena Franco 22\" + Media Luna + 3 Delfines", "thumb": "https://cdn.shopify.com/s/files/1/0621/5450/6336/files/4943-0.64_1.jpg?v=1797040556", "totalValue": 590, "items": [{"name": "Cadena Tejido Franco Corte Diamante Oro 10K (22\" x 1.3mm · 2.24g)", "sku": "4893", "price": 340, "img": "https://cdn.shopify.com/s/files/1/0621/5450/6336/files/lbj-4893-1.jpg?v=1796847755"}, {"name": "Aretes Argollas Media Luna Facetadas Milgrain Oro 10K (Talla 1 · 0.98g)", "sku": "3849", "price": 150, "img": "https://cdn.shopify.com/s/files/1/0621/5450/6336/files/3849-0.98_1.jpg?v=1797040513"}, {"name": "Dije Círculo de Tres Delfines en Oro Sólido 10K (0.64g)", "sku": "4943", "price": 100, "img": "https://cdn.shopify.com/s/files/1/0621/5450/6336/files/4943-0.64_1.jpg?v=1797040556"}]}, {"id": 7, "code": "PAQUETE #7", "shortTitle": "Franco 16\" + Esferas", "fullTitle": "Set Corazón & Esferas: Cadena Franco 16\" + Argollas Esferas + Corazón 10K", "subtitle": "Cadena Franco 16\" + Argollas Esferas + Corazón", "thumb": "https://cdn.shopify.com/s/files/1/0621/5450/6336/files/3850-0.71_1.jpg?v=1797040522", "totalValue": 510, "items": [{"name": "Cadena Tejido Franco Corte Diamante Oro 10K (16\" x 1.6mm · 2.00g)", "sku": "4892", "price": 300, "img": "https://cdn.shopify.com/s/files/1/0621/5450/6336/files/lbj-4892-1.jpg?v=1796847751"}, {"name": "Aretes Argollas de Esferas Lisas Oro 10K (Talla 1 · 0.71g)", "sku": "3850", "price": 110, "img": "https://cdn.shopify.com/s/files/1/0621/5450/6336/files/3850-0.71_1.jpg?v=1797040522"}, {"name": "Dije Corazón Bombé Liso Pequeño en Oro Amarillo 10K (0.48g)", "sku": "4009", "price": 100, "img": "https://cdn.shopify.com/s/files/1/0621/5450/6336/files/4009-0.48_1.jpg?v=1797040532"}]}];
+    const BASE_PRIZES = [{"id": 1, "code": "PAQUETE #1", "shortTitle": "Anillo + Reloj", "fullTitle": "Dúo Ejecutivo: Anillo Sello 10K + Reloj Invicta Automático", "subtitle": "2 Piezas · Oro 10K + Reloj Automático", "badge": "2 PIEZAS · ORO SÓLIDO 10K + RELOJ", "items": [{"name": "Anillo Sello Cuadrado con Greca y Centro Facetado Oro 10K (Talla 11 · 4.24g)", "sku": "4939", "img": "https://cdn.shopify.com/s/files/1/0621/5450/6336/files/lbj-4939-1.jpg?v=1796847619"}, {"name": "Reloj Invicta Pro Diver Automático Dorado — Bisel Azul Rey", "sku": "Edición Especial", "img": "https://cdn.shopify.com/s/files/1/0621/5450/6336/files/ruleta-watch-prodiver-blue.jpg?v=1797040493"}]}, {"id": 2, "code": "PAQUETE #2", "shortTitle": "Combo Promo", "fullTitle": "Combo Exclusivo: Cadena + Inicial con Corona + Argollas Torcidas 10K", "subtitle": "3 Prendas · Oro Sólido 10K", "badge": "COMBO EXCLUSIVO · ORO SÓLIDO 10K", "altTrioMode": {"shortTitle": "Trío Argollas", "fullTitle": "Trío de Argollas Torcidas Lisas en Oro Sólido 10K (3 Pares)", "subtitle": "3 Pares de Argollas · Oro 10K", "badge": "TRÍO DE ARGOLLAS · ORO SÓLIDO 10K", "items": [{"name": "Combo Exclusivo: Trío de Argollas Torcidas Lisas en Oro Sólido 10K (3 Pares)", "sku": "TRIO-ARGOLLAS", "img": "https://cdn.shopify.com/s/files/1/0621/5450/6336/files/combo-trio-argollas-torcidas-lisas-10k-395.jpg?v=1796177666"}]}, "items": [{"name": "Combo Exclusivo: Cadena Fina 10K + Dije Inicial con Corona + Argollas Torcidas Talla 1", "sku": "PROMO-COMBO", "img": "https://cdn.shopify.com/s/files/1/0621/5450/6336/files/combo-cadena-inicial-corona-2136-argollas-565.jpg?v=1796176820"}]}, {"id": 3, "code": "PAQUETE #3", "shortTitle": "Set Dama Glam", "fullTitle": "Set Dama Glam: Claddagh 10K + Cadena \"Amor\" 10K + Reloj Invicta", "subtitle": "Claddagh + Cadena \"Amor\" + Reloj Rosa", "badge": "3 PIEZAS · ORO SÓLIDO 10K + RELOJ", "items": [{"name": "Anillo Claddagh Tradicional con Cruz y Milgrain Oro 10K (Talla 7.5 · 1.51g)", "sku": "3348", "img": "https://cdn.shopify.com/s/files/1/0621/5450/6336/files/3348-1.51_1.jpg?v=1797040505"}, {"name": "Cadena Tejido Espejito 20\" con Dije Medalla \"Amor\" Oro 10K (1.14g)", "sku": "4683", "img": "https://cdn.shopify.com/s/files/1/0621/5450/6336/files/4683-1.14_1.jpg?v=1797040546"}, {"name": "Reloj Invicta Mujer Oro Rosa — Esfera Rosa Sunburst y Malla Milanesa", "sku": "Edición Especial", "img": "https://cdn.shopify.com/s/files/1/0621/5450/6336/files/ruleta-watch-rosegold-pink.jpg?v=1797040497"}]}, {"id": 4, "code": "PAQUETE #4", "shortTitle": "Set Bebé 10K", "fullTitle": "Set Infantil & Bebé en Oro Sólido 10K (Esclava + 2 Broqueles)", "subtitle": "Esclava + Broqueles Cruz y Ojito", "badge": "3 PRENDAS INFANTILES · ORO SÓLIDO 10K", "items": [{"name": "Esclava Infantil Placa Lisa con Cadena Cubana Oro 10K (6\" x 3mm · 2.60g)", "sku": "4885", "img": "https://cdn.shopify.com/s/files/1/0621/5450/6336/files/lbj-4885-1.jpg?v=1796847646"}, {"name": "Aretes Broqueles Cruz Delgada con Zirconias en Oro 10K", "sku": "1066", "img": "https://cdn.shopify.com/s/files/1/0621/5450/6336/files/1066_1_c322d9c9-dcca-4d76-b471-a29e84789578.jpg?v=1793586706"}, {"name": "Aretes Broqueles Ojito de Protección con Piedra Azul en Oro 10K", "sku": "1109", "img": "https://cdn.shopify.com/s/files/1/0621/5450/6336/files/1109_1.jpg?v=1793586836"}]}, {"id": 5, "code": "PAQUETE #5", "shortTitle": "Franco + Ondas", "fullTitle": "Set Corazón & Ondas: Cadena Franco 18\" + Argollas Ondas + Corazón 10K", "subtitle": "Cadena Franco 18\" + Argollas Ondas + Corazón", "badge": "3 PRENDAS · ORO AMARILLO 10K", "items": [{"name": "Cadena Tejido Franco Corte Diamante Oro 10K (18\" x 1.8mm · 2.86g)", "sku": "4891", "img": "https://cdn.shopify.com/s/files/1/0621/5450/6336/files/lbj-4891-1.jpg?v=1796847752"}, {"name": "Aretes Argollas de Perfil Plano con Relieve de Ondas Talla 2 Oro 10K (1.20g)", "sku": "3851", "img": "https://cdn.shopify.com/s/files/1/0621/5450/6336/files/3851_1_10k.jpg?v=1793131303"}, {"name": "Dije Corazón Bombé Liso Mini en Oro Amarillo 10K (0.54g)", "sku": "1841", "img": "https://cdn.shopify.com/s/files/1/0621/5450/6336/files/1841-0.54_1.jpg?v=1792688018"}]}, {"id": 6, "code": "PAQUETE #6", "shortTitle": "Franco + Delfines", "fullTitle": "Set Delfines & Media Luna: Cadena Franco 22\" + Argollas + Delfines 10K", "subtitle": "Cadena Franco 22\" + Media Luna + 3 Delfines", "badge": "3 PRENDAS · ORO AMARILLO 10K", "items": [{"name": "Cadena Tejido Franco Corte Diamante Oro 10K (22\" x 1.3mm · 2.24g)", "sku": "4893", "img": "https://cdn.shopify.com/s/files/1/0621/5450/6336/files/lbj-4893-1.jpg?v=1796847755"}, {"name": "Aretes Argollas Media Luna Facetadas Milgrain Oro 10K (Talla 1 · 0.98g)", "sku": "3849", "img": "https://cdn.shopify.com/s/files/1/0621/5450/6336/files/3849-0.98_1.jpg?v=1797040513"}, {"name": "Dije Círculo de Tres Delfines en Oro Sólido 10K (0.64g)", "sku": "4943", "img": "https://cdn.shopify.com/s/files/1/0621/5450/6336/files/4943-0.64_1.jpg?v=1797040556"}]}, {"id": 7, "code": "PAQUETE #7", "shortTitle": "Franco + Esferas", "fullTitle": "Set Corazón & Esferas: Cadena Franco 16\" + Argollas Esferas + Corazón 10K", "subtitle": "Cadena Franco 16\" + Argollas Esferas + Corazón", "badge": "3 PRENDAS · ORO AMARILLO 10K", "items": [{"name": "Cadena Tejido Franco Corte Diamante Oro 10K (16\" x 1.6mm · 2.00g)", "sku": "4892", "img": "https://cdn.shopify.com/s/files/1/0621/5450/6336/files/lbj-4892-1.jpg?v=1796847751"}, {"name": "Aretes Argollas de Esferas Lisas Oro 10K (Talla 1 · 0.71g)", "sku": "3850", "img": "https://cdn.shopify.com/s/files/1/0621/5450/6336/files/3850-0.71_1.jpg?v=1797040522"}, {"name": "Dije Corazón Bombé Liso Pequeño en Oro Amarillo 10K (0.48g)", "sku": "4009", "img": "https://cdn.shopify.com/s/files/1/0621/5450/6336/files/4009-0.48_1.jpg?v=1797040532"}]}];
 
     let state = loadState();
     let currentAngle = -Math.PI / 2;
@@ -569,6 +558,24 @@
     let pendingPrizeId = null;
     let soundEnabled = true;
     let audioCtx = null;
+
+    // Preload ALL jewelry images for instant crisp rendering inside the wheel canvas
+    const imgCache = new Map();
+    function preloadImages() {
+      const urls = new Set();
+      BASE_PRIZES.forEach(p => {
+        p.items.forEach(it => urls.add(it.img));
+        if (p.altTrioMode) p.altTrioMode.items.forEach(it => urls.add(it.img));
+      });
+      urls.forEach(url => {
+        const img = new Image();
+        img.onload = () => {
+          imgCache.set(url, img);
+          if (!isSpinning) drawWheel();
+        };
+        img.src = url;
+      });
+    }
 
     function loadState() {
       try {
@@ -597,7 +604,7 @@
       });
     }
 
-    /* ---------------- WEB AUDIO SYNTH (NO EXTERNAL FILES) ---------------- */
+    /* ---------------- WEB AUDIO SYNTH ---------------- */
     function ensureAudio() {
       if (!audioCtx) {
         const Ctx = window.AudioContext || window.webkitAudioContext;
@@ -679,7 +686,7 @@
       });
     });
 
-    /* ---------------- CANVAS WHEEL RENDERER ---------------- */
+    /* ---------------- CANVAS WHEEL RENDERER WITH LIVE JEWELRY PHOTOS ---------------- */
     const canvas = document.getElementById("wheelCanvas");
     const ctx = canvas.getContext("2d");
     const pointerEl = document.getElementById("wheelPointer");
@@ -694,13 +701,52 @@
       drawWheel();
     }
 
+    function drawPhotoMedallion(x, y, radius, imgUrl, isWon) {
+      ctx.save();
+      ctx.globalAlpha = isWon ? 0.28 : 1.0;
+
+      // Soft luxury shadow
+      ctx.shadowColor = "rgba(0, 0, 0, 0.55)";
+      ctx.shadowBlur = 8;
+      ctx.shadowOffsetY = 2;
+
+      // White ceramic backdrop circle
+      ctx.beginPath();
+      ctx.arc(x, y, radius, 0, Math.PI * 2);
+      ctx.fillStyle = "#FFFFFF";
+      ctx.fill();
+
+      ctx.shadowColor = "transparent";
+      ctx.shadowBlur = 0;
+
+      // Clipped jewelry photo inside circle
+      const img = imgCache.get(imgUrl);
+      if (img && img.complete && img.naturalWidth > 0) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(x, y, radius - 1.5, 0, Math.PI * 2);
+        ctx.clip();
+        ctx.drawImage(img, x - radius, y - radius, radius * 2, radius * 2);
+        ctx.restore();
+      }
+
+      // Gleaming metallic gold medallion rim
+      ctx.beginPath();
+      ctx.arc(x, y, radius, 0, Math.PI * 2);
+      ctx.strokeStyle = isWon ? "rgba(213,178,84,0.45)" : "#F6E2A1";
+      ctx.lineWidth = Math.max(2, radius * 0.08);
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
     function drawWheel() {
       const rect = canvas.getBoundingClientRect();
       const size = rect.width;
       if (!size) return;
       const cx = size / 2, cy = size / 2;
       const outerR = size / 2 - 4;
-      const rimThickness = size * 0.056;
+      const rimThickness = size * 0.052;
       const wheelR = outerR - rimThickness;
       const prizes = getPrizes();
       const n = prizes.length;
@@ -708,7 +754,7 @@
 
       ctx.clearRect(0, 0, size, size);
 
-      // Outer brushed gold rim
+      // Outer brushed gold bezel
       const rimGrad = ctx.createLinearGradient(0, 0, size, size);
       rimGrad.addColorStop(0, "#F8E6A8");
       rimGrad.addColorStop(0.35, "#D5B254");
@@ -719,14 +765,14 @@
       ctx.fillStyle = rimGrad;
       ctx.fill();
 
-      // Inner dark ring behind slices
+      // Inner navy well
       ctx.beginPath();
       ctx.arc(cx, cy, wheelR + 2, 0, Math.PI * 2);
       ctx.fillStyle = "#040B29";
       ctx.fill();
 
-      // Draw 7 slices
       const palette = ["#0A1E68", "#050F3B", "#0E2780", "#061347", "#0C2374", "#050F3B", "#102A8A"];
+
       for (let i = 0; i < n; i++) {
         const p = prizes[i];
         const isWon = !!state.won[p.id];
@@ -734,6 +780,7 @@
         const endA = startA + slice;
         const midA = startA + slice / 2;
 
+        // Slice wedge
         ctx.beginPath();
         ctx.moveTo(cx, cy);
         ctx.arc(cx, cy, wheelR, startA, endA);
@@ -742,55 +789,80 @@
         if (isWon) {
           ctx.fillStyle = "#04091E";
         } else {
-          const sg = ctx.createRadialGradient(cx, cy, wheelR * 0.16, cx, cy, wheelR);
+          const sg = ctx.createRadialGradient(cx, cy, wheelR * 0.14, cx, cy, wheelR);
           sg.addColorStop(0, "#1534A0");
           sg.addColorStop(1, palette[i % palette.length]);
           ctx.fillStyle = sg;
         }
         ctx.fill();
 
-        // Gold divider border
-        ctx.strokeStyle = isWon ? "rgba(213,178,84,0.28)" : "rgba(232,199,112,0.85)";
+        ctx.strokeStyle = isWon ? "rgba(213,178,84,0.28)" : "rgba(232,199,112,0.88)";
         ctx.lineWidth = 1.6;
         ctx.stroke();
 
-        // Text inside slice
+        // Draw wedge content oriented neatly outward (0° = straight up at 12 o'clock)
         ctx.save();
         ctx.translate(cx, cy);
-        ctx.rotate(midA);
-        ctx.textAlign = "right";
-        ctx.textBaseline = "middle";
+        ctx.rotate(midA + Math.PI / 2);
 
-        const textR = wheelR * 0.90;
-        const maxW = wheelR * 0.56;
-        if (isWon) {
-          ctx.fillStyle = "rgba(213,178,84,0.42)";
-          ctx.font = `700 ${Math.round(size * 0.023)}px Montserrat, sans-serif`;
-          ctx.fillText(`#${p.id} · ENTREGADO ✓`, textR, 0, maxW);
+        const count = p.items.length;
+        // Negative Y goes radially OUTWARD toward the rim!
+        if (count === 1) {
+          // 1 hero medallion (huge & gorgeous!)
+          drawPhotoMedallion(0, -wheelR * 0.67, wheelR * 0.195, p.items[0].img, isWon);
+        } else if (count === 2) {
+          // 2 balanced circular medallions side-by-side along the wide outer arc
+          const medR = wheelR * 0.142;
+          const xOff = wheelR * 0.155;
+          const yOut = -wheelR * 0.72;
+          drawPhotoMedallion(-xOff, yOut, medR, p.items[0].img, isWon);
+          drawPhotoMedallion(xOff, yOut, medR, p.items[1].img, isWon);
         } else {
-          ctx.fillStyle = "#F7E4A6";
-          ctx.font = `800 ${Math.round(size * 0.022)}px Montserrat, sans-serif`;
-          ctx.fillText(`PAQUETE #${p.id}`, textR, -size * 0.036, maxW);
+          // 3 medallions in a luxury crown triangle: 2 along the wide outer arc + 1 centered below
+          const medR = wheelR * 0.128;
+          const xOff = wheelR * 0.148;
+          drawPhotoMedallion(-xOff, -wheelR * 0.77, medR, p.items[0].img, isWon);
+          drawPhotoMedallion(xOff, -wheelR * 0.77, medR, p.items[1].img, isWon);
+          drawPhotoMedallion(0, -wheelR * 0.565, medR, p.items[2].img, isWon);
+        }
+
+        // Crisp package badge & short title cleanly between photos and center hub
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        const labelY = count === 3 ? -wheelR * 0.36 : -wheelR * 0.41;
+
+        if (isWon) {
+          // Translucent ribbon across the slice
+          ctx.fillStyle = "rgba(4, 10, 34, 0.84)";
+          const rw = wheelR * 0.56, rh = size * 0.048;
+          ctx.fillRect(-rw / 2, -wheelR * 0.64 - rh / 2, rw, rh);
+          ctx.strokeStyle = "rgba(213,178,84,0.75)";
+          ctx.lineWidth = 1;
+          ctx.strokeRect(-rw / 2, -wheelR * 0.64 - rh / 2, rw, rh);
+          ctx.fillStyle = "#F6E2A1";
+          ctx.font = `800 ${Math.round(size * 0.020)}px Montserrat, sans-serif`;
+          ctx.fillText("ENTREGADO ✓", 0, -wheelR * 0.64);
+        } else {
+          ctx.fillStyle = "#F8E6A8";
+          ctx.font = `800 ${Math.round(size * 0.0205)}px Montserrat, sans-serif`;
+          ctx.fillText(`#${p.id}`, 0, labelY - size * 0.017);
 
           ctx.fillStyle = "#FFFFFF";
-          ctx.font = `700 ${Math.round(size * 0.0245)}px Montserrat, sans-serif`;
-          ctx.fillText(p.shortTitle, textR, 0, maxW);
-
-          ctx.fillStyle = "#E5C66D";
-          ctx.font = `700 ${Math.round(size * 0.0235)}px Montserrat, sans-serif`;
-          ctx.fillText(`$${p.totalValue} USD`, textR, size * 0.036, maxW);
+          ctx.font = `700 ${Math.round(size * 0.0185)}px Montserrat, sans-serif`;
+          ctx.fillText(p.shortTitle, 0, labelY + size * 0.008, wheelR * 0.44);
         }
+
         ctx.restore();
       }
 
-      // Inner gold ring accent
+      // Inner gold ring border
       ctx.beginPath();
       ctx.arc(cx, cy, wheelR, 0, Math.PI * 2);
       ctx.strokeStyle = "#F6E2A1";
       ctx.lineWidth = 2;
       ctx.stroke();
 
-      // 21 golden pearls / LEDs around bezel
+      // 21 glowing marquee pearls around bezel
       const numBulbs = 21;
       const bulbR = outerR - rimThickness * 0.5;
       for (let b = 0; b < numBulbs; b++) {
@@ -799,12 +871,12 @@
         const by = cy + Math.sin(a) * bulbR;
         const lit = (b + bulbPhase) % 2 === 0;
         ctx.beginPath();
-        ctx.arc(bx, by, size * 0.011, 0, Math.PI * 2);
+        ctx.arc(bx, by, size * 0.010, 0, Math.PI * 2);
         ctx.fillStyle = lit ? "#FFF9DF" : "#7A5915";
         ctx.fill();
         if (lit) {
           ctx.beginPath();
-          ctx.arc(bx, by, size * 0.019, 0, Math.PI * 2);
+          ctx.arc(bx, by, size * 0.018, 0, Math.PI * 2);
           ctx.fillStyle = "rgba(255, 244, 198, 0.28)";
           ctx.fill();
         }
@@ -816,7 +888,7 @@
       if (!isSpinning) drawWheel();
     }, 650);
 
-    /* ---------------- PRIZE DECK UI ---------------- */
+    /* ---------------- PRIZE DECK UI (NO PRICES) ---------------- */
     const prizeListEl = document.getElementById("prizeList");
     const counterTextEl = document.getElementById("counterText");
     const counterDotEl = document.getElementById("counterDot");
@@ -844,14 +916,16 @@
         const wonInfo = state.won[p.id];
         const row = document.createElement("div");
         row.className = "prize-row" + (wonInfo ? " won" : "");
+        const thumbsHtml = p.items
+          .map(it => `<img class="prize-thumb" src="${it.img}" alt="${it.name}" loading="eager">`)
+          .join("");
         row.innerHTML = `
-          <img class="prize-thumb" src="${p.thumb || p.items[0].img}" alt="${p.shortTitle}" loading="eager">
+          <div class="thumb-stack">${thumbsHtml}</div>
           <div class="prize-info">
             <div class="prize-name">#${p.id} · ${p.shortTitle}</div>
             <div class="prize-meta">${wonInfo ? ("Ganador: " + (wonInfo.winner || "Entregado")) : p.subtitle}</div>
           </div>
           <div class="prize-right">
-            <div class="prize-val">$${p.totalValue}</div>
             <span class="prize-status">${wonInfo ? "Entregado" : "Disponible"}</span>
           </div>
         `;
@@ -873,7 +947,6 @@
       isSpinning = true;
       renderDeck();
 
-      // Uniform cryptographic random selection among ONLY remaining prizes
       const randArr = new Uint32Array(1);
       window.crypto.getRandomValues(randArr);
       const chosen = available[randArr[0] % available.length];
@@ -881,8 +954,6 @@
 
       const n = prizes.length;
       const slice = (Math.PI * 2) / n;
-      // Pointer is at -PI/2 (12 o'clock). We want (finalAngle + targetIndex*slice + offset) ≡ -PI/2 (mod 2PI)
-      // Random safe offset inside [0.22, 0.78] of the slice so it NEVER lands ambiguously on a divider!
       const safeOffset = (0.24 + (Math.random() * 0.52)) * slice;
       const desiredMod = ((-Math.PI / 2) - (targetIndex * slice + safeOffset)) % (Math.PI * 2);
       const normDesired = (desiredMod + Math.PI * 2) % (Math.PI * 2);
@@ -905,7 +976,6 @@
         const eased = easeOutQuint(progress);
         currentAngle = startAngle + totalDelta * eased;
 
-        // Tick sound & pointer kick on every segment boundary passing 12 o'clock
         const pointerRel = ((-Math.PI / 2 - currentAngle) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
         const pegIdx = Math.floor(pointerRel / slice);
         if (pegIdx !== lastPegIdx) {
@@ -938,11 +1008,11 @@
     mainSpinBtn.addEventListener("click", startSpin);
     hubSpinBtn.addEventListener("click", startSpin);
 
-    /* ---------------- WINNER / PREVIEW MODAL ---------------- */
+    /* ---------------- WINNER / PREVIEW MODAL (NO PRICES) ---------------- */
     const winnerModal = document.getElementById("winnerModal");
     const modalEyebrow = document.getElementById("modalEyebrow");
     const modalTitle = document.getElementById("modalTitle");
-    const modalValue = document.getElementById("modalValue");
+    const modalBadge = document.getElementById("modalBadge");
     const modalItems = document.getElementById("modalItems");
     const winnerConfirmArea = document.getElementById("winnerConfirmArea");
     const previewCloseArea = document.getElementById("previewCloseArea");
@@ -953,13 +1023,13 @@
         ? `✦ ¡FELICIDADES! GANASTE EL ${prize.code} ✦`
         : `${prize.code} · ${state.won[prize.id] ? "YA ENTREGADO" : "DISPONIBLE EN RULETA"}`;
       modalTitle.textContent = prize.fullTitle;
-      modalValue.textContent = `$${prize.totalValue} USD`;
+      modalBadge.textContent = `✦ ${prize.badge} ✦`;
       modalItems.innerHTML = prize.items.map(it => `
         <div class="winner-item">
           <img src="${it.img}" alt="${it.name}">
           <div class="winner-item-body">
             <div class="winner-item-name">${it.name}</div>
-            <div class="winner-item-price">$${it.price} USD · SKU ${it.sku}</div>
+            <div class="winner-item-sku">SKU ${it.sku}</div>
           </div>
         </div>
       `).join("");
@@ -1013,7 +1083,7 @@
         return `
           <div class="op-row">
             <div>
-              <strong>#${p.id} · ${p.shortTitle}</strong> ($${p.totalValue})<br>
+              <strong>#${p.id} · ${p.shortTitle}</strong><br>
               <span style="color:var(--muted);font-size:11px;">${w ? `Entregado a: ${w.winner} (${w.time})` : "Disponible en ruleta"}</span>
             </div>
             <button class="op-small-btn" data-toggle="${p.id}">${w ? "Restaurar" : "Marcar entregado"}</button>
@@ -1033,8 +1103,8 @@
         });
       });
       document.getElementById("toggleP2Btn").textContent = state.useAltTrioP2
-        ? "Paquete #2: Trío Argollas ($395) → Cambiar a Combo ($565)"
-        : "Paquete #2: Combo Inicial ($565) → Cambiar a Trío Argollas ($395)";
+        ? "Paquete #2: Trío Argollas → Cambiar a Combo Inicial"
+        : "Paquete #2: Combo Inicial → Cambiar a Trío Argollas";
     }
 
     document.getElementById("adminBtn").addEventListener("click", () => {
@@ -1065,7 +1135,7 @@
       const prizes = getPrizes();
       const lines = prizes.map(p => {
         const w = state.won[p.id];
-        return `Paquete #${p.id} (${p.shortTitle} - $${p.totalValue}): ${w ? `${w.winner} [${w.time}]` : "Disponible"}`;
+        return `Paquete #${p.id} (${p.shortTitle}): ${w ? `${w.winner} [${w.time}]` : "Disponible"}`;
       });
       navigator.clipboard?.writeText(lines.join("\n")).then(() => alert("Resumen copiado al portapapeles."));
     });
@@ -1119,6 +1189,7 @@
     }
 
     window.addEventListener("resize", resizeCanvas);
+    preloadImages();
     renderDeck();
     resizeCanvas();
   })();
