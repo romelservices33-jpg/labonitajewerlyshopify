@@ -213,6 +213,9 @@
     color: #ff9494;
     text-align: left;
   }
+  @media (max-width: 768px) {
+    .lb-nav10-pill { bottom: 88px; left: 12px; }
+  }
   @media (max-width: 480px) {
     .lb-nav10-card { padding: 24px 18px 20px; border-radius: 18px; }
     .lb-nav10-title { font-size: 24px; }
@@ -460,7 +463,7 @@
     var alreadySeen = false;
     try { alreadySeen = sessionStorage.getItem(SEEN_KEY) === '1'; } catch (e) {}
     if (!alreadySeen) {
-      setTimeout(openModal, 4500);
+      setTimeout(openModal, 2200);
     } else if (pill) {
       pill.classList.add('is-visible');
     }
