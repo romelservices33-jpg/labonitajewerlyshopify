@@ -1,0 +1,468 @@
+{%- comment -%}
+  NAVIDAD10 — Exclusivo Tráfico de Anuncios Meta (Captura de Correo + Teléfono Opcional)
+  - Solo visible para visitantes que llegan desde anuncios pagados (fbclid / utm_medium=paid / utm_campaign=navidad / ?lb_promo=navidad10).
+  - Tráfico orgánico normal sigue viendo combo-popup-banner sin interferencias.
+  - Guarda lead nativamente en Shopify Customers (newsletter + tags navidad10-ad-lead,meta-ads) y desbloquea NAVIDAD10 (10% OFF sin mínimo, excluye combos, hasta 24 dic 2026).
+{%- endcomment -%}
+
+<style>
+  .lb-nav10-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 99998;
+    background: rgba(8, 10, 16, 0.72);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    opacity: 0;
+    transition: opacity 0.28s ease;
+  }
+  .lb-nav10-overlay.is-open {
+    display: flex;
+    opacity: 1;
+  }
+  .lb-nav10-card {
+    position: relative;
+    width: 100%;
+    max-width: 420px;
+    background: linear-gradient(165deg, #111624 0%, #090c14 100%);
+    border: 1px solid rgba(212, 175, 55, 0.42);
+    border-radius: 20px;
+    padding: 28px 24px 24px;
+    color: #f8f5ec;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.05) inset;
+    text-align: center;
+    font-family: inherit;
+    transform: translateY(10px) scale(0.98);
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .lb-nav10-overlay.is-open .lb-nav10-card {
+    transform: translateY(0) scale(1);
+  }
+  .lb-nav10-close {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    width: 34px;
+    height: 34px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.06);
+    color: #e8e2d2;
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.18s ease, color 0.18s ease;
+  }
+  .lb-nav10-close:hover {
+    background: rgba(212, 175, 55, 0.22);
+    color: #fff;
+  }
+  .lb-nav10-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: rgba(212, 175, 55, 0.14);
+    border: 1px solid rgba(212, 175, 55, 0.38);
+    color: #f0d377;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+  .lb-nav10-title {
+    margin: 0 0 8px;
+    font-size: 28px;
+    line-height: 1.15;
+    font-weight: 700;
+    color: #ffffff;
+    letter-spacing: -0.02em;
+  }
+  .lb-nav10-title span {
+    background: linear-gradient(90deg, #f3d778, #d4af37, #f9e498);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .lb-nav10-sub {
+    margin: 0 0 18px;
+    font-size: 14px;
+    line-height: 1.48;
+    color: rgba(248, 245, 236, 0.82);
+  }
+  .lb-nav10-field {
+    margin-bottom: 10px;
+    text-align: left;
+  }
+  .lb-nav10-input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 13px 14px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: rgba(255, 255, 255, 0.06);
+    color: #ffffff;
+    font-size: 15px;
+    outline: none;
+    transition: border-color 0.2s ease, background 0.2s ease;
+  }
+  .lb-nav10-input::placeholder {
+    color: rgba(248, 245, 236, 0.48);
+  }
+  .lb-nav10-input:focus {
+    border-color: #d4af37;
+    background: rgba(255, 255, 255, 0.1);
+  }
+  .lb-nav10-btn {
+    width: 100%;
+    margin-top: 6px;
+    padding: 14px 18px;
+    border-radius: 12px;
+    border: none;
+    background: linear-gradient(135deg, #e7c65f 0%, #c89f2c 100%);
+    color: #0b0e17;
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+    box-shadow: 0 10px 26px rgba(212, 175, 55, 0.28);
+    transition: transform 0.15s ease, filter 0.15s ease;
+  }
+  .lb-nav10-btn:hover {
+    filter: brightness(1.06);
+    transform: translateY(-1px);
+  }
+  .lb-nav10-fine {
+    margin: 12px 0 0;
+    font-size: 11.5px;
+    line-height: 1.4;
+    color: rgba(248, 245, 236, 0.56);
+  }
+  .lb-nav10-dismiss {
+    margin-top: 12px;
+    background: none;
+    border: none;
+    color: rgba(248, 245, 236, 0.52);
+    font-size: 12.5px;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+  .lb-nav10-codebox {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 14px;
+    margin: 14px 0 12px;
+    border-radius: 12px;
+    background: rgba(212, 175, 55, 0.12);
+    border: 1.5px dashed rgba(212, 175, 55, 0.65);
+  }
+  .lb-nav10-code {
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    color: #f6dc84;
+  }
+  .lb-nav10-copy {
+    padding: 7px 12px;
+    border-radius: 8px;
+    border: 1px solid rgba(212, 175, 55, 0.55);
+    background: rgba(212, 175, 55, 0.18);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .lb-nav10-pill {
+    position: fixed;
+    left: 14px;
+    bottom: 18px;
+    z-index: 99990;
+    display: none;
+    align-items: center;
+    gap: 7px;
+    padding: 10px 15px;
+    border-radius: 999px;
+    border: 1px solid rgba(212, 175, 55, 0.58);
+    background: linear-gradient(135deg, #121826, #090c14);
+    color: #f6dc84;
+    font-size: 13px;
+    font-weight: 700;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+    cursor: pointer;
+    transition: transform 0.18s ease;
+  }
+  .lb-nav10-pill:hover {
+    transform: translateY(-2px);
+  }
+  .lb-nav10-pill.is-visible {
+    display: inline-flex;
+  }
+  .lb-nav10-error {
+    margin: 6px 0 8px;
+    font-size: 12.5px;
+    color: #ff9494;
+    text-align: left;
+  }
+  @media (max-width: 480px) {
+    .lb-nav10-card { padding: 24px 18px 20px; border-radius: 18px; }
+    .lb-nav10-title { font-size: 24px; }
+  }
+</style>
+
+<button type="button" class="lb-nav10-pill" id="lbNav10Pill" aria-label="Abrir regalo 10% OFF Navidad">
+  <span>🎁</span>
+  <span>10% OFF Navidad</span>
+</button>
+
+<div class="lb-nav10-overlay" id="lbNav10Overlay" role="dialog" aria-modal="true" aria-labelledby="lbNav10Heading">
+  <div class="lb-nav10-card">
+    <button type="button" class="lb-nav10-close" id="lbNav10Close" aria-label="Cerrar">&times;</button>
+
+    <div class="lb-nav10-badge">✨ Regalo Exclusivo Navidad</div>
+
+    <div id="lbNav10FormView">
+      <h2 class="lb-nav10-title" id="lbNav10Heading">Desbloquea <span>10% OFF</span> hoy</h2>
+      <p class="lb-nav10-sub">
+        Déjanos tu correo para recibir tu código exclusivo de <strong>10% de descuento sin compra mínima</strong> en oro sólido 10K y acceso a futuras ofertas VIP.
+      </p>
+
+      {%- form 'customer', id: 'LbNavidad10Form', class: 'lb-nav10-form' -%}
+        <input type="hidden" name="contact[tags]" id="lbNav10Tags" value="newsletter,navidad10-ad-lead,meta-ads">
+
+        <div class="lb-nav10-field">
+          <input
+            type="email"
+            name="contact[email]"
+            id="lbNav10Email"
+            class="lb-nav10-input"
+            placeholder="Tu correo electrónico *"
+            autocomplete="email"
+            autocorrect="off"
+            autocapitalize="off"
+            value="{{ form.email }}"
+            required
+          >
+        </div>
+
+        <div class="lb-nav10-field">
+          <input
+            type="tel"
+            id="lbNav10Phone"
+            class="lb-nav10-input"
+            placeholder="WhatsApp / Teléfono (opcional)"
+            autocomplete="tel"
+          >
+        </div>
+
+        {%- if form.errors -%}
+          <div class="lb-nav10-error">
+            {{ form.errors.translated_fields.email | capitalize }} {{ form.errors.messages.email }}
+          </div>
+        {%- endif -%}
+
+        <button type="submit" class="lb-nav10-btn" id="lbNav10SubmitBtn">
+          Obtener mi 10% OFF ahora →
+        </button>
+
+        {%- if form.posted_successfully? -%}
+          <div id="lbNav10PostedFlag" data-posted="1" style="display:none;"></div>
+        {%- endif -%}
+      {%- endform -%}
+
+      <p class="lb-nav10-fine">
+        Sin compra mínima · 1 uso por cliente · Válido hasta el 24 dic 2026 (no aplica en combos ni acumulable con otras promociones).
+      </p>
+      <button type="button" class="lb-nav10-dismiss" id="lbNav10Dismiss">Ahora no, seguir viendo joyas</button>
+    </div>
+
+    <div id="lbNav10SuccessView" style="display:none;">
+      <h2 class="lb-nav10-title">¡Listo! Aquí tienes tu <span>10% OFF</span></h2>
+      <p class="lb-nav10-sub">
+        Usa este código en el checkout o toca el botón de abajo para aplicarlo automáticamente a tu carrito:
+      </p>
+
+      <div class="lb-nav10-codebox">
+        <span class="lb-nav10-code" id="lbNav10CodeText">NAVIDAD10</span>
+        <button type="button" class="lb-nav10-copy" id="lbNav10CopyBtn">Copiar</button>
+      </div>
+
+      <a href="/discount/NAVIDAD10?redirect=/" class="lb-nav10-btn" id="lbNav10ApplyBtn" style="display:block;text-decoration:none;box-sizing:border-box;">
+        Aplicar 10% OFF y comprar →
+      </a>
+
+      <p class="lb-nav10-fine">
+        Válido hasta el 24 de diciembre · Sin compra mínima · 1 uso por cliente (excluye combos).
+      </p>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function () {
+    var path = window.location.pathname || '';
+    if (path.indexOf('/cart') !== -1 || path.indexOf('/checkouts') !== -1 || path.indexOf('/pages/ruleta-aniversario') !== -1) {
+      return;
+    }
+
+    function isPaidAdTraffic() {
+      try {
+        var q = new URLSearchParams(window.location.search || '');
+        var utmMedium = (q.get('utm_medium') || '').toLowerCase();
+        var utmSource = (q.get('utm_source') || '').toLowerCase();
+        var utmCampaign = (q.get('utm_campaign') || '').toLowerCase();
+        if (
+          q.has('fbclid') ||
+          utmMedium === 'paid' ||
+          utmMedium === 'cpc' ||
+          utmMedium === 'paidsocial' ||
+          utmCampaign.indexOf('navidad') !== -1 ||
+          q.get('lb_promo') === 'navidad10' ||
+          (utmSource === 'meta' && utmMedium !== '')
+        ) {
+          try { sessionStorage.setItem('lb_paid_ad_session', '1'); } catch (e) {}
+          try { localStorage.setItem('lb_paid_ad_ts', String(Date.now())); } catch (e) {}
+          return true;
+        }
+        if (sessionStorage.getItem('lb_paid_ad_session') === '1') return true;
+        var ts = parseInt(localStorage.getItem('lb_paid_ad_ts') || '0', 10);
+        if (ts && (Date.now() - ts) < 7 * 24 * 60 * 60 * 1000) return true;
+      } catch (e) {}
+      return false;
+    }
+
+    // Check if returning right after form submission
+    var params = new URLSearchParams(window.location.search || '');
+    var postedFlag = document.getElementById('lbNav10PostedFlag');
+    var justPosted =
+      (postedFlag && postedFlag.getAttribute('data-posted') === '1') ||
+      (params.get('customer_posted') === 'true' && window.location.hash === '#LbNavidad10Form') ||
+      (params.get('form_type') === 'customer' && window.location.hash === '#LbNavidad10Form');
+
+    var isAdUser = isPaidAdTraffic();
+    if (!isAdUser && !justPosted) {
+      return; // Organic traffic NEVER sees this modal or pill
+    }
+
+    var overlay = document.getElementById('lbNav10Overlay');
+    var pill = document.getElementById('lbNav10Pill');
+    var closeBtn = document.getElementById('lbNav10Close');
+    var dismissBtn = document.getElementById('lbNav10Dismiss');
+    var formView = document.getElementById('lbNav10FormView');
+    var successView = document.getElementById('lbNav10SuccessView');
+    var formEl = document.getElementById('LbNavidad10Form');
+    var tagsInput = document.getElementById('lbNav10Tags');
+    var phoneInput = document.getElementById('lbNav10Phone');
+    var copyBtn = document.getElementById('lbNav10CopyBtn');
+    var applyBtn = document.getElementById('lbNav10ApplyBtn');
+
+    if (!overlay) return;
+
+    var SEEN_KEY = 'lb_navidad10_popup_seen_v1';
+    var UNLOCKED_KEY = 'lb_navidad10_unlocked_v1';
+
+    if (applyBtn) {
+      var cleanRedirect = path && path !== '' ? path : '/';
+      applyBtn.setAttribute('href', '/discount/NAVIDAD10?redirect=' + encodeURIComponent(cleanRedirect));
+    }
+
+    function showUnlockedState() {
+      try { localStorage.setItem(UNLOCKED_KEY, '1'); } catch (e) {}
+      if (formView) formView.style.display = 'none';
+      if (successView) successView.style.display = 'block';
+      if (pill) pill.innerHTML = '<span>🎟️</span><span>NAVIDAD10 (-10%)</span>';
+    }
+
+    function openModal() {
+      try { sessionStorage.setItem(SEEN_KEY, '1'); } catch (e) {}
+      overlay.classList.add('is-open');
+    }
+
+    function closeModal() {
+      try { sessionStorage.setItem(SEEN_KEY, '1'); } catch (e) {}
+      overlay.classList.remove('is-open');
+      if (pill) pill.classList.add('is-visible');
+    }
+
+    if (closeBtn) closeBtn.addEventListener('click', closeModal);
+    if (dismissBtn) dismissBtn.addEventListener('click', closeModal);
+    overlay.addEventListener('click', function (e) {
+      if (e.target === overlay) closeModal();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && overlay.classList.contains('is-open')) closeModal();
+    });
+    if (pill) {
+      pill.addEventListener('click', function () {
+        if (localStorage.getItem(UNLOCKED_KEY) === '1') showUnlockedState();
+        openModal();
+      });
+    }
+
+    if (copyBtn) {
+      copyBtn.addEventListener('click', function () {
+        try { navigator.clipboard.writeText('NAVIDAD10'); } catch (e) {}
+        copyBtn.textContent = '¡Copiado!';
+        setTimeout(function () { copyBtn.textContent = 'Copiar'; }, 2000);
+      });
+    }
+
+    if (formEl) {
+      formEl.addEventListener('submit', function () {
+        var baseTags = 'newsletter,navidad10-ad-lead,meta-ads';
+        var utmC = params.get('utm_content') || '';
+        if (utmC) baseTags += ',ad-' + utmC.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 30);
+        if (phoneInput && phoneInput.value) {
+          var digits = phoneInput.value.replace(/[^0-9]/g, '');
+          if (digits.length >= 7) baseTags += ',wa-' + digits;
+        }
+        if (tagsInput) tagsInput.value = baseTags;
+        try {
+          sessionStorage.setItem('lb_navidad10_submitting', '1');
+          localStorage.setItem(UNLOCKED_KEY, '1');
+        } catch (e) {}
+        try {
+          if (typeof fbq === 'function') {
+            fbq('track', 'Lead', { content_name: 'NAVIDAD10_Ad_Popup' });
+          }
+        } catch (e) {}
+      });
+    }
+
+    var alreadyUnlocked = false;
+    try { alreadyUnlocked = localStorage.getItem(UNLOCKED_KEY) === '1'; } catch (e) {}
+    var wasSubmitting = false;
+    try { wasSubmitting = sessionStorage.getItem('lb_navidad10_submitting') === '1'; } catch (e) {}
+
+    if (justPosted || wasSubmitting) {
+      try { sessionStorage.removeItem('lb_navidad10_submitting'); } catch (e) {}
+      showUnlockedState();
+      openModal();
+      if (pill) pill.classList.add('is-visible');
+      return;
+    }
+
+    if (alreadyUnlocked) {
+      showUnlockedState();
+      if (pill) pill.classList.add('is-visible');
+      return;
+    }
+
+    var alreadySeen = false;
+    try { alreadySeen = sessionStorage.getItem(SEEN_KEY) === '1'; } catch (e) {}
+    if (!alreadySeen) {
+      setTimeout(openModal, 4500);
+    } else if (pill) {
+      pill.classList.add('is-visible');
+    }
+  })();
+</script>

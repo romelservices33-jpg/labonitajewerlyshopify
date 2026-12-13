@@ -904,6 +904,37 @@
         if (e.key === 'ArrowLeft') goToSlide(currentIndex - 1, true);
       });
 
+      // LB_AD_TRAFFIC_ROUTER_GUARD_V1: paid ad traffic gets NAVIDAD10 email modal instead of combos popup
+      function lbIsPaidAdTraffic() {
+        try {
+          var q = new URLSearchParams(window.location.search || '');
+          var utmMedium = (q.get('utm_medium') || '').toLowerCase();
+          var utmSource = (q.get('utm_source') || '').toLowerCase();
+          var utmCampaign = (q.get('utm_campaign') || '').toLowerCase();
+          if (
+            q.has('fbclid') ||
+            utmMedium === 'paid' ||
+            utmMedium === 'cpc' ||
+            utmMedium === 'paidsocial' ||
+            utmCampaign.indexOf('navidad') !== -1 ||
+            q.get('lb_promo') === 'navidad10' ||
+            (utmSource === 'meta' && utmMedium !== '')
+          ) {
+            try { sessionStorage.setItem('lb_paid_ad_session', '1'); } catch (e) {}
+            try { localStorage.setItem('lb_paid_ad_ts', String(Date.now())); } catch (e) {}
+            return true;
+          }
+          if (sessionStorage.getItem('lb_paid_ad_session') === '1') return true;
+          var ts = parseInt(localStorage.getItem('lb_paid_ad_ts') || '0', 10);
+          if (ts && (Date.now() - ts) < 7 * 24 * 60 * 60 * 1000) return true;
+        } catch (e) {}
+        return false;
+      }
+      var isRuletaPage = path.indexOf('/pages/ruleta-aniversario') !== -1;
+      if (lbIsPaidAdTraffic() || isRuletaPage) {
+        return;
+      }
+
       if (!isOnAnyComboPage && !isCartOrCheckoutPage) {
         if (!hasSeenPopup()) {
           setTimeout(openPopup, 1500);
