@@ -775,8 +775,11 @@
           {%- assign pdp_affirm_mo = selected_variant.price | divided_by: 1200.0 | round | at_least: 35 -%}
           <div class="pdp-affirm-banner">
             <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M20 4H4c-1.11 0-1.99.89-1.99 2L2 18c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V6c0-1.11-.89-2-2-2zm0 14H4v-6h16v6zm0-10H4V6h16v2z"/></svg>
-            <span>O paga desde <strong id="pdpAffirmMonthly">${{ pdp_affirm_mo }}/mes</strong> en cuotas con <strong>Affirm</strong></span>
+            <span>O paga desde <strong id="pdpAffirmMonthly">${{ pdp_affirm_mo }}/mes</strong> en cuotas con <strong>Affirm</strong> · <a href="https://www.affirm.com/disclosures" target="_blank" rel="noopener noreferrer" style="color:#08195B;text-decoration:underline;font-weight:700;">Ver divulgaciones</a></span>
           </div>
+          <p class="pdp-affirm-disclosure" style="margin:-8px 0 14px; font-size:0.68rem; line-height:1.45; color:#64748B;">
+            Rates from 0-36% APR. For example, a $400 purchase might cost $36.10/mo over 12 months at 15% APR. Payment options through Affirm are subject to an eligibility check and are provided by these lending partners: <a href="https://www.affirm.com/lenders" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;">affirm.com/lenders</a>. Options depend on your purchase amount, and a down payment may be required. Affirm availability and eligibility may vary. Restrictions apply. See <a href="https://www.affirm.com/terms#use" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;">affirm.com/terms#use</a> CA residents: Loans by Affirm Loan Services, LLC are made or arranged pursuant to a California Financing Law license. For licenses and disclosures, see <a href="https://www.affirm.com/licenses" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;">affirm.com/licenses</a>. Affirm, Inc., NMLS 1883087. Affirm Loan Services, LLC, NMLS 1479506. <a href="https://www.affirm.com/disclosures" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;font-weight:700;">View Affirm Disclosures (affirm.com/disclosures)</a>.
+          </p>
           {%- assign pdp_tags_str = product.tags | join: ' ' | downcase -%}
           {%- assign pdp_title_low = product.title | downcase -%}
           {%- assign pdp_is_engravable = false -%}
