@@ -192,8 +192,31 @@
             </p>
 
             <!-- Checkout Form & Primary Button -->
-            <form action="{{ routes.cart_url }}" method="post" id="cart-checkout-form">
-              <button type="submit" name="checkout" style="width: 100%; background: #08195B; color: #FFFFFF; border: none; padding: 16px 20px; border-radius: 12px; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 0.95rem; font-weight: 800; letter-spacing: 0.04em; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 8px 24px rgba(8, 25, 91, 0.25); transition: all 0.25s ease;" onmouseover="this.style.background='#05103B'; this.style.transform='translateY(-2px)'" onmouseout="this.style.background='#08195B'; this.style.transform='translateY(0)'">
+            <form action="{{ routes.cart_url }}" method="post" id="cart-checkout-form" novalidate>
+              <!-- Mandatory Birthday Capture (Mes + Día, sin año) -->
+              <div id="lbCartBdayBox" style="background: #FAF8F3; border: 1.5px solid rgba(209, 176, 84, 0.5); border-radius: 14px; padding: 13px 14px; margin-bottom: 16px;">
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 4px;">
+                  <label for="lbCartBdayMonth" style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 0.80rem; font-weight: 800; color: #08195B; margin: 0;">
+                    🎂 Fecha de Cumpleaños <span style="color: #B45309;">*</span>
+                  </label>
+                  <span style="font-size: 0.68rem; font-weight: 700; color: #8D6E2E; background: rgba(209, 176, 84, 0.2); padding: 2px 7px; border-radius: 999px;">Regalo VIP</span>
+                </div>
+                <p style="margin: 0 0 9px; font-size: 0.72rem; color: #64748B; line-height: 1.35;">
+                  Solo mes y día (sin año) para enviarte un detalle especial de cumpleaños.
+                </p>
+                <div style="display: grid; grid-template-columns: 1.35fr 1fr; gap: 8px;">
+                  <select id="lbCartBdayMonth" aria-label="Mes de cumpleaños" style="width: 100%; padding: 9px 10px; border-radius: 9px; border: 1px solid rgba(8, 25, 91, 0.2); background: #FFFFFF; color: #08195B; font-size: 0.82rem; font-weight: 600; cursor: pointer;">
+                    <option value="">Mes *</option><option value="01">Enero</option><option value="02">Febrero</option><option value="03">Marzo</option><option value="04">Abril</option><option value="05">Mayo</option><option value="06">Junio</option><option value="07">Julio</option><option value="08">Agosto</option><option value="09">Septiembre</option><option value="10">Octubre</option><option value="11">Noviembre</option><option value="12">Diciembre</option>
+                  </select>
+                  <select id="lbCartBdayDay" aria-label="Día de cumpleaños" style="width: 100%; padding: 9px 10px; border-radius: 9px; border: 1px solid rgba(8, 25, 91, 0.2); background: #FFFFFF; color: #08195B; font-size: 0.82rem; font-weight: 600; cursor: pointer;">
+                    <option value="">Día *</option><option value="01">1</option><option value="02">2</option><option value="03">3</option><option value="04">4</option><option value="05">5</option><option value="06">6</option><option value="07">7</option><option value="08">8</option><option value="09">9</option><option value="10">10</option><option value="11">11</option><option value="12">12</option><option value="13">13</option><option value="14">14</option><option value="15">15</option><option value="16">16</option><option value="17">17</option><option value="18">18</option><option value="19">19</option><option value="20">20</option><option value="21">21</option><option value="22">22</option><option value="23">23</option><option value="24">24</option><option value="25">25</option><option value="26">26</option><option value="27">27</option><option value="28">28</option><option value="29">29</option><option value="30">30</option><option value="31">31</option>
+                  </select>
+                </div>
+                <input type="hidden" name="attributes[Cumpleaños]" id="lbCartBdayAttr" value="{{ cart.attributes['Cumpleaños'] | escape }}">
+                <p id="lbCartBdayErr" style="display: none; margin: 7px 0 0; font-size: 0.74rem; font-weight: 700; color: #B91C1C;"></p>
+              </div>
+
+              <button type="submit" name="checkout" id="lbCartCheckoutBtn" style="width: 100%; background: #08195B; color: #FFFFFF; border: none; padding: 16px 20px; border-radius: 12px; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 0.95rem; font-weight: 800; letter-spacing: 0.04em; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 8px 24px rgba(8, 25, 91, 0.25); transition: all 0.25s ease;" onmouseover="this.style.background='#05103B'; this.style.transform='translateY(-2px)'" onmouseout="this.style.background='#08195B'; this.style.transform='translateY(0)'">
                 <span>Proceder al Pago Seguro</span>
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
               </button>
@@ -274,6 +297,76 @@
       window.location.reload();
     });
   }
+
+  (function initCartBirthdayGuard() {
+    var form = document.getElementById('cart-checkout-form');
+    var monthEl = document.getElementById('lbCartBdayMonth');
+    var dayEl = document.getElementById('lbCartBdayDay');
+    var attrEl = document.getElementById('lbCartBdayAttr');
+    var errEl = document.getElementById('lbCartBdayErr');
+    var boxEl = document.getElementById('lbCartBdayBox');
+    if (!form || !monthEl || !dayEl || !attrEl) return;
+
+    var maxByMonth = { '01': 31, '02': 29, '03': 31, '04': 30, '05': 31, '06': 30, '07': 31, '08': 31, '09': 30, '10': 31, '11': 30, '12': 31 };
+
+    function persistCartAttr(val) {
+      attrEl.value = val;
+      try { localStorage.setItem('lb_customer_bday', val); } catch (e) {}
+      fetch('/cart/update.js', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify({ attributes: { 'Cumpleaños': val } })
+      }).catch(function() {});
+    }
+
+    function hydrate() {
+      var initial = (attrEl.value || '').trim();
+      if (!/^\d{2}-\d{2}$/.test(initial)) {
+        try { initial = (localStorage.getItem('lb_customer_bday') || '').trim(); } catch (e) { initial = ''; }
+      }
+      if (/^\d{2}-\d{2}$/.test(initial)) {
+        var parts = initial.split('-');
+        monthEl.value = parts[0];
+        dayEl.value = parts[1];
+        if (attrEl.value !== initial) persistCartAttr(initial);
+      }
+    }
+
+    function syncSelection() {
+      var mm = monthEl.value;
+      var dd = dayEl.value;
+      if (mm && dd && Number(dd) <= (maxByMonth[mm] || 31)) {
+        if (errEl) errEl.style.display = 'none';
+        if (boxEl) boxEl.style.borderColor = 'rgba(5, 150, 105, 0.55)';
+        persistCartAttr(mm + '-' + dd);
+      }
+    }
+
+    monthEl.addEventListener('change', syncSelection);
+    dayEl.addEventListener('change', syncSelection);
+    hydrate();
+
+    form.addEventListener('submit', function(ev) {
+      var mm = monthEl.value;
+      var dd = dayEl.value;
+      if (!mm || !dd || Number(dd) > (maxByMonth[mm] || 31)) {
+        ev.preventDefault();
+        if (errEl) {
+          errEl.textContent = 'Por favor selecciona tu mes y día de cumpleaños para continuar.';
+          errEl.style.display = 'block';
+        }
+        if (boxEl) {
+          boxEl.style.borderColor = '#DC2626';
+          boxEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+        if (!mm) monthEl.focus();
+        else dayEl.focus();
+        return;
+      }
+      attrEl.value = mm + '-' + dd;
+      try { localStorage.setItem('lb_customer_bday', attrEl.value); } catch (e) {}
+    });
+  })();
 </script>
 
 <style>

@@ -81,9 +81,9 @@
 
               <div class="blc-field-row">
                 <div class="blc-field">
-                  <label for="blcBirthMonth">Mes de cumpleaños</label>
-                  <select id="blcBirthMonth">
-                    <option value="">Mes (opcional)</option>
+                  <label for="blcBirthMonth">Mes de cumpleaños *</label>
+                  <select id="blcBirthMonth" required>
+                    <option value="">Selecciona mes *</option>
                     <option value="1">Enero</option>
                     <option value="2">Febrero</option>
                     <option value="3">Marzo</option>
@@ -99,8 +99,41 @@
                   </select>
                 </div>
                 <div class="blc-field">
-                  <label for="blcBirthDay">Día</label>
-                  <input id="blcBirthDay" type="number" min="1" max="31" placeholder="Día (1-31)">
+                  <label for="blcBirthDay">Día de cumpleaños *</label>
+                  <select id="blcBirthDay" required>
+                    <option value="">Día *</option>
+                    <option value="1">1</option>
+                    <option value="2">2</option>
+                    <option value="3">3</option>
+                    <option value="4">4</option>
+                    <option value="5">5</option>
+                    <option value="6">6</option>
+                    <option value="7">7</option>
+                    <option value="8">8</option>
+                    <option value="9">9</option>
+                    <option value="10">10</option>
+                    <option value="11">11</option>
+                    <option value="12">12</option>
+                    <option value="13">13</option>
+                    <option value="14">14</option>
+                    <option value="15">15</option>
+                    <option value="16">16</option>
+                    <option value="17">17</option>
+                    <option value="18">18</option>
+                    <option value="19">19</option>
+                    <option value="20">20</option>
+                    <option value="21">21</option>
+                    <option value="22">22</option>
+                    <option value="23">23</option>
+                    <option value="24">24</option>
+                    <option value="25">25</option>
+                    <option value="26">26</option>
+                    <option value="27">27</option>
+                    <option value="28">28</option>
+                    <option value="29">29</option>
+                    <option value="30">30</option>
+                    <option value="31">31</option>
+                  </select>
                 </div>
               </div>
 
@@ -752,12 +785,26 @@
       btn.disabled = true;
       btn.textContent = '✦ GIRANDO RULETA...';
 
+      var bMonth = Number($('blcBirthMonth').value || 0);
+      var bDay = Number($('blcBirthDay').value || 0);
+      var maxDays = [0, 31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+      if (!bMonth || !bDay || bMonth < 1 || bMonth > 12 || bDay < 1 || bDay > (maxDays[bMonth] || 31)) {
+        errEl.textContent = 'Por favor selecciona tu mes y día de cumpleaños para recibir tu regalo VIP.';
+        errEl.style.display = 'block';
+        btn.disabled = false;
+        btn.textContent = '✦ GIRAR RULETA DORADA';
+        return;
+      }
+      try {
+        localStorage.setItem('lb_customer_bday', String(bMonth).padStart(2, '0') + '-' + String(bDay).padStart(2, '0'));
+      } catch (e) {}
+
       var payload = {
         fullName: $('blcName').value.trim(),
         email: $('blcEmail').value.trim(),
         phone: $('blcPhone').value.trim(),
-        birthMonth: $('blcBirthMonth').value ? Number($('blcBirthMonth').value) : null,
-        birthDay: $('blcBirthDay').value ? Number($('blcBirthDay').value) : null,
+        birthMonth: bMonth,
+        birthDay: bDay,
         interestCategory: $('blcInterest').value || null
       };
 

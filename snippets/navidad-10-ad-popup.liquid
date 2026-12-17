@@ -121,6 +121,38 @@
     border-color: #d4af37;
     background: rgba(255, 255, 255, 0.1);
   }
+  .lb-nav10-bday-label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: #f0d377;
+    margin: 2px 0 6px;
+    letter-spacing: 0.01em;
+  }
+  .lb-nav10-bday-row {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    gap: 8px;
+  }
+  .lb-nav10-select {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px 12px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: #141927;
+    color: #ffffff;
+    font-size: 14px;
+    outline: none;
+    cursor: pointer;
+  }
+  .lb-nav10-select:focus {
+    border-color: #d4af37;
+  }
+  .lb-nav10-select option {
+    background: #141927;
+    color: #ffffff;
+  }
   .lb-nav10-btn {
     width: 100%;
     margin-top: 6px;
@@ -265,6 +297,19 @@
             placeholder="WhatsApp / Teléfono (opcional)"
             autocomplete="tel"
           >
+        </div>
+
+        <div class="lb-nav10-field">
+          <label class="lb-nav10-bday-label" for="lbNav10BdayMonth">🎂 Tu cumpleaños (para tu regalo VIP) *</label>
+          <div class="lb-nav10-bday-row">
+            <select id="lbNav10BdayMonth" class="lb-nav10-select" required aria-label="Mes de cumpleaños">
+              <option value="">Mes *</option><option value="01">Enero</option><option value="02">Febrero</option><option value="03">Marzo</option><option value="04">Abril</option><option value="05">Mayo</option><option value="06">Junio</option><option value="07">Julio</option><option value="08">Agosto</option><option value="09">Septiembre</option><option value="10">Octubre</option><option value="11">Noviembre</option><option value="12">Diciembre</option>
+            </select>
+            <select id="lbNav10BdayDay" class="lb-nav10-select" required aria-label="Día de cumpleaños">
+              <option value="">Día *</option><option value="01">1</option><option value="02">2</option><option value="03">3</option><option value="04">4</option><option value="05">5</option><option value="06">6</option><option value="07">7</option><option value="08">8</option><option value="09">9</option><option value="10">10</option><option value="11">11</option><option value="12">12</option><option value="13">13</option><option value="14">14</option><option value="15">15</option><option value="16">16</option><option value="17">17</option><option value="18">18</option><option value="19">19</option><option value="20">20</option><option value="21">21</option><option value="22">22</option><option value="23">23</option><option value="24">24</option><option value="25">25</option><option value="26">26</option><option value="27">27</option><option value="28">28</option><option value="29">29</option><option value="30">30</option><option value="31">31</option>
+            </select>
+          </div>
+          <div id="lbNav10BdayErr" class="lb-nav10-error" style="display:none;"></div>
         </div>
 
         {%- if form.errors -%}
@@ -419,9 +464,39 @@
       });
     }
 
+    var bdayMonthEl = document.getElementById('lbNav10BdayMonth');
+    var bdayDayEl = document.getElementById('lbNav10BdayDay');
+    var bdayErrEl = document.getElementById('lbNav10BdayErr');
+
+    try {
+      var savedBday = localStorage.getItem('lb_customer_bday') || '';
+      if (/^\d{2}-\d{2}$/.test(savedBday) && bdayMonthEl && bdayDayEl) {
+        var sp = savedBday.split('-');
+        bdayMonthEl.value = sp[0];
+        bdayDayEl.value = sp[1];
+      }
+    } catch (e) {}
+
     if (formEl) {
-      formEl.addEventListener('submit', function () {
-        var baseTags = 'newsletter,navidad10-ad-lead,meta-ads';
+      formEl.addEventListener('submit', function (ev) {
+        var mm = bdayMonthEl ? bdayMonthEl.value : '';
+        var dd = bdayDayEl ? bdayDayEl.value : '';
+        var maxByM = { '01': 31, '02': 29, '03': 31, '04': 30, '05': 31, '06': 30, '07': 31, '08': 31, '09': 30, '10': 31, '11': 30, '12': 31 };
+        if (!mm || !dd || Number(dd) > (maxByM[mm] || 31)) {
+          ev.preventDefault();
+          if (bdayErrEl) {
+            bdayErrEl.textContent = 'Selecciona tu mes y día de cumpleaños para desbloquear tu código.';
+            bdayErrEl.style.display = 'block';
+          }
+          if (!mm && bdayMonthEl) bdayMonthEl.focus();
+          else if (bdayDayEl) bdayDayEl.focus();
+          return;
+        }
+        if (bdayErrEl) bdayErrEl.style.display = 'none';
+        var bdayStr = mm + '-' + dd;
+        try { localStorage.setItem('lb_customer_bday', bdayStr); } catch (e) {}
+
+        var baseTags = 'newsletter,navidad10-ad-lead,meta-ads,bday-' + bdayStr;
         var utmC = params.get('utm_content') || '';
         if (utmC) baseTags += ',ad-' + utmC.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 30);
         if (phoneInput && phoneInput.value) {

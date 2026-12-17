@@ -485,6 +485,7 @@
               {{ 'accessibility.loading' | t }}
             </p>
           </div>
+          <input type="hidden" name="attributes[Cumpleaños]" id="CartDrawer-BdayAttr" value="{{ cart.attributes['Cumpleaños'] | escape }}">
           <div id="CartDrawer-CartErrors" role="alert"></div>
         </form>
       </cart-drawer-items>
@@ -573,6 +574,26 @@
           </small>
         </div>
 
+        <!-- Mandatory Birthday Capture (Mes + Día, sin año) -->
+        <div id="CartDrawer-BdayBox" class="lb-drawer-bday-box" style="{% if cart == empty %}display:none;{% endif %}margin: 0 0 12px; padding: 11px 12px; border-radius: 12px; background: #FAF8F3; border: 1.5px solid rgba(209, 176, 84, 0.55);">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:4px;">
+            <label for="CartDrawer-BdayMonth" style="font-size:12px;font-weight:800;color:#08195B;margin:0;letter-spacing:0;">
+              🎂 Tu Cumpleaños <span style="color:#B45309;">*</span>
+            </label>
+            <span style="font-size:10px;font-weight:700;color:#8D6E2E;background:rgba(209,176,84,0.22);padding:2px 7px;border-radius:999px;">Regalo VIP</span>
+          </div>
+          <p style="margin:0 0 7px;font-size:11px;line-height:1.3;color:#64748B;">Solo mes y día (sin año) para enviarte un regalo especial.</p>
+          <div style="display:grid;grid-template-columns:1.35fr 1fr;gap:7px;">
+            <select id="CartDrawer-BdayMonth" data-lb-drawer-bday="month" aria-label="Mes de cumpleaños" style="width:100%;padding:8px 9px;border-radius:8px;border:1px solid rgba(8,25,91,0.22);background:#FFFFFF;color:#08195B;font-size:12.5px;font-weight:600;">
+              <option value="">Mes *</option><option value="01">Enero</option><option value="02">Febrero</option><option value="03">Marzo</option><option value="04">Abril</option><option value="05">Mayo</option><option value="06">Junio</option><option value="07">Julio</option><option value="08">Agosto</option><option value="09">Septiembre</option><option value="10">Octubre</option><option value="11">Noviembre</option><option value="12">Diciembre</option>
+            </select>
+            <select id="CartDrawer-BdayDay" data-lb-drawer-bday="day" aria-label="Día de cumpleaños" style="width:100%;padding:8px 9px;border-radius:8px;border:1px solid rgba(8,25,91,0.22);background:#FFFFFF;color:#08195B;font-size:12.5px;font-weight:600;">
+              <option value="">Día *</option><option value="01">1</option><option value="02">2</option><option value="03">3</option><option value="04">4</option><option value="05">5</option><option value="06">6</option><option value="07">7</option><option value="08">8</option><option value="09">9</option><option value="10">10</option><option value="11">11</option><option value="12">12</option><option value="13">13</option><option value="14">14</option><option value="15">15</option><option value="16">16</option><option value="17">17</option><option value="18">18</option><option value="19">19</option><option value="20">20</option><option value="21">21</option><option value="22">22</option><option value="23">23</option><option value="24">24</option><option value="25">25</option><option value="26">26</option><option value="27">27</option><option value="28">28</option><option value="29">29</option><option value="30">30</option><option value="31">31</option>
+            </select>
+          </div>
+          <p id="CartDrawer-BdayErr" style="display:none;margin:6px 0 0;font-size:11.5px;font-weight:700;color:#B91C1C;"></p>
+        </div>
+
         <!-- CTAs -->
 
         <div class="cart__ctas" {{ block.shopify_attributes }}>
@@ -593,3 +614,109 @@
     </div>
   </div>
 </cart-drawer>
+
+<script>
+  (function initCartDrawerBirthdayDelegated() {
+    if (window.__lbDrawerBdayInit) return;
+    window.__lbDrawerBdayInit = true;
+
+    var maxByMonth = { '01': 31, '02': 29, '03': 31, '04': 30, '05': 31, '06': 30, '07': 31, '08': 31, '09': 30, '10': 31, '11': 30, '12': 31 };
+
+    function persistDrawerAttr(val) {
+      var attrEl = document.getElementById('CartDrawer-BdayAttr');
+      if (attrEl) attrEl.value = val;
+      try { localStorage.setItem('lb_customer_bday', val); } catch (e) {}
+      fetch('/cart/update.js', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify({ attributes: { 'Cumpleaños': val } })
+      }).catch(function() {});
+    }
+
+    function hydrateDrawerBday() {
+      var mEl = document.getElementById('CartDrawer-BdayMonth');
+      var dEl = document.getElementById('CartDrawer-BdayDay');
+      var aEl = document.getElementById('CartDrawer-BdayAttr');
+      if (!mEl || !dEl) return;
+      var val = (aEl && aEl.value ? aEl.value.trim() : '');
+      if (!/^\d{2}-\d{2}$/.test(val)) {
+        try { val = (localStorage.getItem('lb_customer_bday') || '').trim(); } catch (e) { val = ''; }
+      }
+      if (/^\d{2}-\d{2}$/.test(val)) {
+        var sp = val.split('-');
+        if (mEl.value !== sp[0]) mEl.value = sp[0];
+        if (dEl.value !== sp[1]) dEl.value = sp[1];
+        if (aEl && aEl.value !== val) persistDrawerAttr(val);
+      }
+    }
+
+    document.addEventListener('change', function(ev) {
+      var t = ev.target;
+      if (!t || !t.getAttribute || !t.getAttribute('data-lb-drawer-bday')) return;
+      var mEl = document.getElementById('CartDrawer-BdayMonth');
+      var dEl = document.getElementById('CartDrawer-BdayDay');
+      var errEl = document.getElementById('CartDrawer-BdayErr');
+      var boxEl = document.getElementById('CartDrawer-BdayBox');
+      if (!mEl || !dEl) return;
+      var mm = mEl.value;
+      var dd = dEl.value;
+      if (mm && dd && Number(dd) <= (maxByMonth[mm] || 31)) {
+        if (errEl) errEl.style.display = 'none';
+        if (boxEl) boxEl.style.borderColor = 'rgba(5, 150, 105, 0.55)';
+        persistDrawerAttr(mm + '-' + dd);
+      }
+    });
+
+    function validateDrawerCheckout(ev) {
+      var mEl = document.getElementById('CartDrawer-BdayMonth');
+      var dEl = document.getElementById('CartDrawer-BdayDay');
+      var errEl = document.getElementById('CartDrawer-BdayErr');
+      var boxEl = document.getElementById('CartDrawer-BdayBox');
+      var aEl = document.getElementById('CartDrawer-BdayAttr');
+      if (!mEl || !dEl) return true;
+      var mm = mEl.value;
+      var dd = dEl.value;
+      if (!mm || !dd || Number(dd) > (maxByMonth[mm] || 31)) {
+        if (ev) { ev.preventDefault(); ev.stopPropagation(); }
+        if (errEl) {
+          errEl.textContent = 'Selecciona tu mes y día de cumpleaños para continuar.';
+          errEl.style.display = 'block';
+        }
+        if (boxEl) {
+          boxEl.style.borderColor = '#DC2626';
+          boxEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+        if (!mm) mEl.focus();
+        else dEl.focus();
+        return false;
+      }
+      var val = mm + '-' + dd;
+      if (aEl) aEl.value = val;
+      try { localStorage.setItem('lb_customer_bday', val); } catch (e) {}
+      return true;
+    }
+
+    document.addEventListener('click', function(ev) {
+      var btn = ev.target && ev.target.closest ? ev.target.closest('#CartDrawer-Checkout') : null;
+      if (btn) validateDrawerCheckout(ev);
+    }, true);
+
+    document.addEventListener('submit', function(ev) {
+      if (ev.target && ev.target.id === 'CartDrawer-Form') {
+        validateDrawerCheckout(ev);
+      }
+    }, true);
+
+    // Re-hydrate whenever Shopify section rendering replaces cart drawer content
+    function attachDrawerObserver() {
+      hydrateDrawerBday();
+      var drawerEl = document.querySelector('cart-drawer');
+      if (drawerEl && typeof MutationObserver !== 'undefined') {
+        var obs = new MutationObserver(function() { hydrateDrawerBday(); });
+        obs.observe(drawerEl, { childList: true, subtree: true });
+      }
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', attachDrawerObserver);
+    else attachDrawerObserver();
+  })();
+</script>
