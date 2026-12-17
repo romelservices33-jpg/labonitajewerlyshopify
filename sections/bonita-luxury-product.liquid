@@ -71,8 +71,7 @@
 
   /* LEFT COLUMN WRAPPER (1:1 MEDIA + UNDER-PHOTO CUSTOMIZER) */
   .pdp-card-left-col {
-    display: flex;
-    flex-direction: column;
+    display: block;
     background: #FFFFFF;
     border-right: 1px solid rgba(8, 25, 91, 0.08);
     width: 100%;
@@ -84,23 +83,24 @@
   }
 
   .pdp-under-photo-customizer {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
     padding: 12px 14px 14px;
     background: linear-gradient(180deg, #FFFDF7 0%, #FFFFFF 100%);
     border-top: 1px solid rgba(209, 176, 84, 0.35);
     border-bottom: 1px solid rgba(8, 25, 91, 0.06);
   }
 
-  /* LEFT SIDE: 1:1 SQUARE MEDIA CONTAINER */
+  /* LEFT SIDE: BULLETPROOF 1:1 SQUARE MEDIA CONTAINER (ALL iOS/ANDROID BROWSERS) */
   .pdp-card-media-col {
     background: #FFFFFF;
-    padding: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    display: block;
     position: relative;
     border-right: 1px solid rgba(8, 25, 91, 0.08);
     width: 100%;
-    aspect-ratio: 1 / 1;
+    height: 0;
+    padding: 100% 0 0 0;
     overflow: hidden;
   }
 
@@ -612,26 +612,29 @@
     }
 
     .pdp-card-left-col {
+      display: block !important;
       width: 100% !important;
+      flex-shrink: 0 !important;
       border-right: none !important;
       border-bottom: 1px solid rgba(8, 25, 91, 0.08) !important;
     }
 
     .pdp-under-photo-customizer {
+      display: block !important;
+      width: 100% !important;
       padding: 11px 12px 12px !important;
     }
 
-    /* Top Half: 1:1 Square Media */
+    /* Top Half: Bulletproof 1:1 Square Media (all iPhone/Android WebViews) */
     .pdp-card-media-col {
+      display: block !important;
       width: 100% !important;
-      height: auto !important;
-      aspect-ratio: 1 / 1 !important;
+      height: 0 !important;
+      padding: 100% 0 0 0 !important;
+      aspect-ratio: auto !important;
       flex-shrink: 0 !important;
       background: #FFFFFF !important;
       position: relative !important;
-      display: flex !important;
-      align-items: center !important;
-      justify-content: center !important;
       border-right: none !important;
       border-bottom: 1px solid rgba(8, 25, 91, 0.08) !important;
       border-radius: 22px 22px 0 0 !important;
@@ -701,7 +704,7 @@
       max-width: 330px !important;
     }
     .pdp-card-main-img {
-      padding: 12px !important;
+      padding: 0 !important;
     }
     .pdp-card-details-col {
       padding: 10px 12px 12px !important;
@@ -711,8 +714,9 @@
 
 {%- assign pdp_tags_str = product.tags | join: ' ' | downcase -%}
 {%- assign pdp_title_low = product.title | downcase -%}
+{%- assign pdp_sku_top = selected_variant.sku | default: product.variants.first.sku | strip -%}
 {%- assign pdp_is_nameplate_pave = false -%}
-{%- if pdp_tags_str contains 'personalizable-nombre-pave' or pdp_tags_str contains 'sku-5157' -%}
+{%- if pdp_tags_str contains 'personalizable-nombre-pave' or pdp_tags_str contains 'sku-5157' or product.handle contains '5157' or pdp_sku_top == '5157' -%}
   {%- assign pdp_is_nameplate_pave = true -%}
 {%- endif -%}
 {%- assign pdp_is_engravable = false -%}
