@@ -4,6 +4,36 @@
 {% endcomment %}
 
 <style>
+  #productModal.product-modal-backdrop {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    inset: 0 !important;
+    z-index: 2147483645 !important;
+    isolation: isolate !important;
+  }
+  #productModal .product-modal-panel {
+    position: relative !important;
+    z-index: 2 !important;
+  }
+  body.bonita-modal-open .affirm-as-low-as,
+  body.bonita-modal-open .affirm-product-modal,
+  body.bonita-modal-open [id*="affirm-"],
+  body.bonita-modal-open .blc-fab-wrap,
+  body.bonita-modal-open #blcFabWrap,
+  body.bonita-modal-open .blc-floating-btn {
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
+  body.bonita-modal-open #productModal .modal-affirm-calc,
+  body.bonita-modal-open #productModal .modal-affirm-calc *,
+  body.bonita-modal-open #productModal .modal-affirm-disclosure,
+  body.bonita-modal-open #productModal .modal-affirm-disclosure * {
+    visibility: visible !important;
+    pointer-events: auto !important;
+  }
   #productModal .modal-media-col {
     position: relative !important;
     overflow: hidden !important;
@@ -350,7 +380,7 @@
           <span style="font-size:0.66rem; font-weight:800; color:#8A6516; background:rgba(255,255,255,0.92); border:1px solid rgba(209,176,84,0.55); padding:2px 8px; border-radius:999px;">⏳ 20 a 30 días</span>
         </div>
         <div style="display:flex; gap:6px; align-items:stretch;">
-          <input type="text" id="modalNameplateInput" maxlength="10" autocomplete="off" spellcheck="false" placeholder="Escribe tu nombre (1 palabra)" oninput="sanitizeModalNameplateInput(this)" onkeydown="if(event.key===' '){event.preventDefault();showModalNameplateSpaceHint();}else if(event.key==='Enter'){event.preventDefault();generateModalNameplatePreview();}" style="flex:1; min-width:0; padding:8px 10px; border-radius:8px; border:1px solid rgba(8,25,91,0.24); background:#FFFFFF; color:#08195B; font-size:0.84rem; font-weight:700; letter-spacing:0.02em; outline:none;">
+          <input type="text" id="modalNameplateInput" maxlength="10" autocomplete="off" spellcheck="false" placeholder="Tu nombre (ej: Camila)" oninput="sanitizeModalNameplateInput(this)" onkeydown="if(event.key===' '){event.preventDefault();showModalNameplateSpaceHint();}else if(event.key==='Enter'){event.preventDefault();generateModalNameplatePreview();}" style="flex:1; min-width:0; padding:8px 10px; border-radius:8px; border:1px solid rgba(8,25,91,0.24); background:#FFFFFF; color:#08195B; font-size:16px; font-weight:700; letter-spacing:0.01em; outline:none;">
           <button type="button" id="modalNameplateGenBtn" onclick="generateModalNameplatePreview()" style="padding:8px 13px; border-radius:8px; border:none; background:linear-gradient(135deg,#08195B,#122B86); color:#F8E3A3; font-size:0.78rem; font-weight:800; cursor:pointer; white-space:nowrap;">Ver mi nombre</button>
         </div>
         <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; font-size:0.70rem; color:#475569; flex-wrap:wrap;">
@@ -741,6 +771,7 @@
     var modal = document.getElementById('productModal');
     if (modal) {
       modal.classList.add('open');
+      document.body.classList.add('bonita-modal-open');
       document.body.style.overflow = 'hidden';
     }
   }
@@ -754,7 +785,7 @@
     modalShowingEngraving = false;
     var toggleBtn = document.getElementById('modalEngravingToggleBtn');
     var badgeText = document.getElementById('modalEngravingBadgeText');
-    if (toggleBtn) toggleBtn.textContent = 'Ver con grabado';
+    if (toggleBtn) toggleBtn.textContent = modalCurrentIsNameplate ? 'Ver con mi nombre' : 'Ver con grabado';
     if (badgeText) badgeText.textContent = 'Foto original';
     var imgEl = document.getElementById('modalMainImg');
     if (imgEl) {
@@ -782,6 +813,7 @@
     var modal = document.getElementById('productModal');
     if (modal) {
       modal.classList.remove('open');
+      document.body.classList.remove('bonita-modal-open');
       document.body.style.overflow = '';
     }
   }
