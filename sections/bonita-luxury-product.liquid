@@ -69,6 +69,27 @@
     width: 100%;
   }
 
+  /* LEFT COLUMN WRAPPER (1:1 MEDIA + UNDER-PHOTO CUSTOMIZER) */
+  .pdp-card-left-col {
+    display: flex;
+    flex-direction: column;
+    background: #FFFFFF;
+    border-right: 1px solid rgba(8, 25, 91, 0.08);
+    width: 100%;
+    min-width: 0;
+  }
+
+  .pdp-card-left-col .pdp-card-media-col {
+    border-right: none;
+  }
+
+  .pdp-under-photo-customizer {
+    padding: 12px 14px 14px;
+    background: linear-gradient(180deg, #FFFDF7 0%, #FFFFFF 100%);
+    border-top: 1px solid rgba(209, 176, 84, 0.35);
+    border-bottom: 1px solid rgba(8, 25, 91, 0.06);
+  }
+
   /* LEFT SIDE: 1:1 SQUARE MEDIA CONTAINER */
   .pdp-card-media-col {
     background: #FFFFFF;
@@ -590,6 +611,16 @@
       border: 1px solid rgba(209, 176, 84, 0.35) !important;
     }
 
+    .pdp-card-left-col {
+      width: 100% !important;
+      border-right: none !important;
+      border-bottom: 1px solid rgba(8, 25, 91, 0.08) !important;
+    }
+
+    .pdp-under-photo-customizer {
+      padding: 11px 12px 12px !important;
+    }
+
     /* Top Half: 1:1 Square Media */
     .pdp-card-media-col {
       width: 100% !important;
@@ -678,11 +709,24 @@
   }
 </style>
 
+{%- assign pdp_tags_str = product.tags | join: ' ' | downcase -%}
+{%- assign pdp_title_low = product.title | downcase -%}
+{%- assign pdp_is_nameplate_pave = false -%}
+{%- if pdp_tags_str contains 'personalizable-nombre-pave' or pdp_tags_str contains 'sku-5157' -%}
+  {%- assign pdp_is_nameplate_pave = true -%}
+{%- endif -%}
+{%- assign pdp_is_engravable = false -%}
+{%- unless pdp_is_nameplate_pave -%}
+  {%- if pdp_tags_str contains 'grabado gratis' or pdp_tags_str contains 'grabable' or pdp_title_low contains 'manilla id' or pdp_title_low contains 'placa lisa' or pdp_title_low contains 'dije ovalado liso' or pdp_title_low contains 'dije placa' or pdp_title_low contains 'esclava' or pdp_title_low contains 'medalla lisa' -%}
+    {%- assign pdp_is_engravable = true -%}
+  {%- endif -%}
+{%- endunless -%}
 <section class="pdp-floating-page-backdrop" id="ProductSection-{{ section.id }}">
   <div class="pdp-unified-card-wrap">
     <div class="pdp-unified-card">
       
-      <!-- LEFT COLUMN: UNIFIED MEDIA -->
+      <!-- LEFT COLUMN: UNIFIED MEDIA + UNDER-PHOTO CUSTOMIZER -->
+      <div class="pdp-card-left-col">
       <div class="pdp-card-media-col">
         {%- if product.featured_image != blank -%}
           <img
@@ -736,6 +780,45 @@
         {%- endif -%}
       </div>
 
+      {%- if pdp_is_nameplate_pave -%}
+        <div class="pdp-under-photo-customizer" id="pdpNameplateBox">
+          <div style="padding:12px 13px; border-radius:13px; background:linear-gradient(135deg, rgba(209,176,84,0.18), rgba(209,176,84,0.06)); border:1.5px solid rgba(209,176,84,0.68); color:#08195B;">
+            <div style="font-size:0.83rem; font-weight:800; display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:7px; flex-wrap:wrap;">
+              <span style="display:inline-flex; align-items:center; gap:5px;"><span style="color:#B8902E; font-size:1rem;">✦</span> Ponle <strong>TU NOMBRE</strong> en Piedritas</span>
+              <span style="font-size:0.68rem; font-weight:800; color:#8A6516; background:rgba(255,255,255,0.92); border:1px solid rgba(209,176,84,0.55); padding:2px 8px; border-radius:999px;">⏳ 20 a 30 días</span>
+            </div>
+            <div style="display:flex; gap:7px; align-items:stretch;">
+              <input type="text" id="pdpNameplateInput" maxlength="10" autocomplete="off" spellcheck="false" placeholder="Escribe tu nombre (1 palabra)" oninput="sanitizePdpNameplateInput(this)" onkeydown="if(event.key===' '){event.preventDefault();showPdpNameplateSpaceHint();}else if(event.key==='Enter'){event.preventDefault();generatePdpNameplatePreview();}" style="flex:1; min-width:0; padding:9px 11px; border-radius:9px; border:1px solid rgba(8,25,91,0.24); background:#FFFFFF; color:#08195B; font-size:0.86rem; font-weight:700; letter-spacing:0.02em; outline:none;">
+              <button type="button" id="pdpNameplateGenBtn" onclick="generatePdpNameplatePreview()" style="padding:9px 14px; border-radius:9px; border:none; background:linear-gradient(135deg,#08195B,#122B86); color:#F8E3A3; font-size:0.80rem; font-weight:800; letter-spacing:0.02em; cursor:pointer; box-shadow:0 4px 12px rgba(8,25,91,0.18); white-space:nowrap;">Ver mi nombre</button>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-top:6px; font-size:0.71rem; color:#475569; flex-wrap:wrap;">
+              <span id="pdpNameplateStatus">Solo <strong>1 palabra</strong>, máx. <strong>10 letras</strong> · Producción 20 a 30 días.</span>
+              <span id="pdpNameplateCount" style="font-weight:800; color:#8A6516; white-space:nowrap;">0 / 10</span>
+            </div>
+            <div style="margin-top:8px; padding-top:8px; border-top:1px dashed rgba(8,25,91,0.16); display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap; font-size:0.71rem; color:#334155;">
+              <span>¿Más de <strong>10 letras</strong> o <strong>2 palabras</strong>?</span>
+              <a href="https://wa.me/15026980759?text=Hola%20La%20Bonita%20Jewelry%2C%20quiero%20cotizar%20una%20cadena%20personalizada%20con%20pav%C3%A9%20de%20circonias%20de%20m%C3%A1s%20de%2010%20letras%20o%20dos%20palabras%20(estilo%20La%20Bonita%20SKU%205157)." target="_blank" rel="noopener noreferrer" style="display:inline-flex; align-items:center; gap:4px; padding:4px 10px; border-radius:999px; background:#15803D; color:#FFFFFF; font-weight:700; font-size:0.70rem; text-decoration:none; white-space:nowrap;">WhatsApp →</a>
+            </div>
+          </div>
+        </div>
+      {%- endif -%}
+      {%- if pdp_is_engravable -%}
+        <div class="pdp-under-photo-customizer" id="pdpEngravingBox">
+          <div style="padding:12px 13px; border-radius:13px; background:linear-gradient(135deg, rgba(209,176,84,0.16), rgba(209,176,84,0.05)); border:1.5px solid rgba(209,176,84,0.58); color:#08195B;">
+            <div style="font-size:0.82rem; font-weight:800; display:flex; align-items:center; gap:6px; margin-bottom:7px;">
+              <span style="color:#B8902E; font-size:1rem;">✦</span>
+              <span>Grabado del Nombre <strong>TOTALMENTE GRATIS</strong></span>
+            </div>
+            <div style="display:flex; gap:7px; align-items:stretch;">
+              <input type="text" id="pdpEngravingInput" maxlength="16" placeholder="Escribe el nombre (ej. THIAGO)..." onkeydown="if(event.key==='Enter'){event.preventDefault();generatePdpEngravingPreview();}" style="flex:1; min-width:0; padding:9px 11px; border-radius:9px; border:1px solid rgba(8,25,91,0.22); background:#FFFFFF; color:#08195B; font-size:0.84rem; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; outline:none;">
+              <button type="button" id="pdpEngravingGenBtn" onclick="generatePdpEngravingPreview()" style="padding:9px 16px; border-radius:9px; border:none; background:linear-gradient(135deg,#08195B,#122B86); color:#F8E3A3; font-size:0.80rem; font-weight:800; letter-spacing:0.03em; cursor:pointer; box-shadow:0 4px 12px rgba(8,25,91,0.18); white-space:nowrap;">Generar</button>
+            </div>
+            <div id="pdpEngravingStatus" style="margin-top:6px; font-size:0.71rem; color:#475569;">Grabado en mayúsculas con punta de diamante. Escribe el nombre y pulsa <strong>Generar</strong>.</div>
+          </div>
+        </div>
+      {%- endif -%}
+      </div>
+
       <!-- RIGHT COLUMN: UNIFIED DETAILS -->
       <div class="pdp-card-details-col">
         <div>
@@ -780,52 +863,6 @@
           <p class="pdp-affirm-disclosure" style="margin:-8px 0 14px; font-size:0.68rem; line-height:1.45; color:#64748B;">
             Rates from 0-36% APR. For example, a $400 purchase might cost $36.10/mo over 12 months at 15% APR. Payment options through Affirm are subject to an eligibility check and are provided by these lending partners: <a href="https://www.affirm.com/lenders" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;">affirm.com/lenders</a>. Options depend on your purchase amount, and a down payment may be required. Affirm availability and eligibility may vary. Restrictions apply. See <a href="https://www.affirm.com/terms#use" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;">affirm.com/terms#use</a> CA residents: Loans by Affirm Loan Services, LLC are made or arranged pursuant to a California Financing Law license. For licenses and disclosures, see <a href="https://www.affirm.com/licenses" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;">affirm.com/licenses</a>. Affirm, Inc., NMLS 1883087. Affirm Loan Services, LLC, NMLS 1479506. <a href="https://www.affirm.com/disclosures" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;font-weight:700;">View Affirm Disclosures (affirm.com/disclosures)</a>.
           </p>
-          {%- assign pdp_tags_str = product.tags | join: ' ' | downcase -%}
-          {%- assign pdp_title_low = product.title | downcase -%}
-          {%- assign pdp_is_nameplate_pave = false -%}
-          {%- if pdp_tags_str contains 'personalizable-nombre-pave' or pdp_tags_str contains 'sku-5157' -%}
-            {%- assign pdp_is_nameplate_pave = true -%}
-          {%- endif -%}
-          {%- assign pdp_is_engravable = false -%}
-          {%- unless pdp_is_nameplate_pave -%}
-            {%- if pdp_tags_str contains 'grabado gratis' or pdp_tags_str contains 'grabable' or pdp_title_low contains 'manilla id' or pdp_title_low contains 'placa lisa' or pdp_title_low contains 'dije ovalado liso' or pdp_title_low contains 'dije placa' or pdp_title_low contains 'esclava' or pdp_title_low contains 'medalla lisa' -%}
-              {%- assign pdp_is_engravable = true -%}
-            {%- endif -%}
-          {%- endunless -%}
-          {%- if pdp_is_nameplate_pave -%}
-            <div style="margin:0 0 14px; padding:15px; border-radius:14px; background:linear-gradient(135deg, rgba(209,176,84,0.18), rgba(209,176,84,0.06)); border:1.5px solid rgba(209,176,84,0.62); color:#08195B;">
-              <div style="font-size:0.86rem; font-weight:800; display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:6px; flex-wrap:wrap;">
-                <span style="display:inline-flex; align-items:center; gap:6px;"><span style="color:#B8902E; font-size:1.05rem;">✦</span> Personaliza con <strong>TU NOMBRE</strong> en Piedritas (Pavé)</span>
-                <span style="font-size:0.70rem; font-weight:800; color:#8A6516; background:rgba(255,255,255,0.85); border:1px solid rgba(209,176,84,0.5); padding:2px 9px; border-radius:999px;">⏳ 20 a 30 días de producción</span>
-              </div>
-              <div style="display:flex; gap:8px; align-items:stretch; flex-wrap:wrap; margin-top:8px;">
-                <input type="text" id="pdpNameplateInput" maxlength="10" autocomplete="off" spellcheck="false" placeholder="Ej: Camila, Sofía (1 palabra)" oninput="sanitizePdpNameplateInput(this)" onkeydown="if(event.key===' '){event.preventDefault();showPdpNameplateSpaceHint();}else if(event.key==='Enter'){event.preventDefault();generatePdpNameplatePreview();}" style="flex:1; min-width:170px; padding:9px 12px; border-radius:9px; border:1px solid rgba(8,25,91,0.22); background:#FFFFFF; color:#08195B; font-size:0.88rem; font-weight:700; letter-spacing:0.02em; outline:none;">
-                <button type="button" id="pdpNameplateGenBtn" onclick="generatePdpNameplatePreview()" style="padding:9px 16px; border-radius:9px; border:none; background:linear-gradient(135deg,#08195B,#122B86); color:#F8E3A3; font-size:0.82rem; font-weight:800; letter-spacing:0.03em; cursor:pointer; box-shadow:0 4px 12px rgba(8,25,91,0.18); white-space:nowrap;">Ver mi nombre</button>
-              </div>
-              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:6px; font-size:0.72rem; color:#475569; flex-wrap:wrap;">
-                <span id="pdpNameplateStatus">Solo <strong>1 palabra</strong>, máx. <strong>10 letras</strong>. Puedes probarlo sobre la foto en mármol o puesta en cuello.</span>
-                <span id="pdpNameplateCount" style="font-weight:700; color:#8A6516; white-space:nowrap;">0 / 10 letras</span>
-              </div>
-              <div style="margin-top:9px; padding-top:9px; border-top:1px dashed rgba(8,25,91,0.16); display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; font-size:0.73rem; color:#334155;">
-                <span>¿Tu nombre tiene <strong>más de 10 letras</strong> o <strong>dos palabras</strong>?</span>
-                <a href="https://wa.me/15026980759?text=Hola%20La%20Bonita%20Jewelry%2C%20quiero%20cotizar%20una%20cadena%20personalizada%20con%20pav%C3%A9%20de%20circonias%20de%20m%C3%A1s%20de%2010%20letras%20o%20dos%20palabras%20(estilo%20La%20Bonita%20SKU%205157)." target="_blank" rel="noopener noreferrer" style="display:inline-flex; align-items:center; gap:5px; padding:5px 11px; border-radius:999px; background:#15803D; color:#FFFFFF; font-weight:700; font-size:0.72rem; text-decoration:none; white-space:nowrap;">Contáctanos por WhatsApp →</a>
-              </div>
-            </div>
-          {%- endif -%}
-          {%- if pdp_is_engravable -%}
-            <div style="margin:0 0 14px; padding:14px; border-radius:14px; background:linear-gradient(135deg, rgba(209,176,84,0.16), rgba(209,176,84,0.05)); border:1.5px solid rgba(209,176,84,0.55); color:#08195B;">
-              <div style="font-size:0.84rem; font-weight:800; display:flex; align-items:center; gap:7px; margin-bottom:8px;">
-                <span style="color:#B8902E; font-size:1rem;">✦</span>
-                <span>Grabado del Nombre <strong>TOTALMENTE GRATIS</strong></span>
-              </div>
-              <div style="display:flex; gap:8px; align-items:stretch; flex-wrap:wrap;">
-                <input type="text" id="pdpEngravingInput" maxlength="16" placeholder="Escribe el nombre (ej. THIAGO, MATEO)..." onkeydown="if(event.key==='Enter'){event.preventDefault();generatePdpEngravingPreview();}" style="flex:1; min-width:165px; padding:9px 12px; border-radius:9px; border:1px solid rgba(8,25,91,0.22); background:#FFFFFF; color:#08195B; font-size:0.85rem; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; outline:none;">
-                <button type="button" id="pdpEngravingGenBtn" onclick="generatePdpEngravingPreview()" style="padding:9px 18px; border-radius:9px; border:none; background:linear-gradient(135deg,#08195B,#122B86); color:#F8E3A3; font-size:0.82rem; font-weight:800; letter-spacing:0.03em; cursor:pointer; box-shadow:0 4px 12px rgba(8,25,91,0.18); white-space:nowrap;">Generar</button>
-              </div>
-              <div id="pdpEngravingStatus" style="margin-top:7px; font-size:0.73rem; color:#475569;">Grabado en mayúsculas con punta de diamante. Escribe el nombre y pulsa <strong>Generar</strong> para verlo sobre la joya.</div>
-            </div>
-          {%- endif -%}
-
           <!-- Option Selectors -->
           <form method="post" action="{{ routes.cart_add_url }}" id="pdpBuyForm-{{ section.id }}" onsubmit="return handlePdpAddToCart(event, this)">
             <input type="hidden" name="id" id="pdpSelectedVariantId" value="{{ selected_variant.id }}">
