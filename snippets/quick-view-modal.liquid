@@ -327,6 +327,104 @@
       padding: 0 12px;
     }
   }
+  .modal-rs-box {
+    display: none;
+    margin: 4px 0 12px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #FFFDF7 0%, #FAF7EE 100%);
+    border: 1.5px solid rgba(209, 176, 84, 0.55);
+    font-family: 'Plus Jakarta Sans', sans-serif;
+  }
+  .modal-rs-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 7px;
+  }
+  .modal-rs-title {
+    font-size: 0.76rem;
+    font-weight: 800;
+    color: #08195B;
+  }
+  .modal-rs-badge {
+    font-size: 0.65rem;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .modal-rs-badge.is-paid {
+    background: rgba(209, 176, 84, 0.22);
+    color: #7C5B12;
+    border: 1px solid rgba(209, 176, 84, 0.5);
+  }
+  .modal-rs-badge.is-free {
+    background: rgba(5, 150, 105, 0.14);
+    color: #047857;
+    border: 1px solid rgba(5, 150, 105, 0.35);
+  }
+  .modal-rs-pills {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+  .modal-rs-pill {
+    border: 1.5px solid rgba(8, 25, 91, 0.16);
+    background: #FFFFFF;
+    color: #08195B;
+    border-radius: 8px;
+    padding: 6px 5px;
+    font-size: 0.70rem;
+    font-weight: 700;
+    line-height: 1.25;
+    cursor: pointer;
+    text-align: center;
+  }
+  .modal-rs-pill small {
+    display: block;
+    font-size: 0.62rem;
+    font-weight: 700;
+    color: #64748B;
+    margin-top: 1px;
+  }
+  .modal-rs-pill.active {
+    background: #08195B;
+    border-color: #08195B;
+    color: #FFFFFF;
+  }
+  .modal-rs-pill.active small {
+    color: #F5D77F;
+  }
+  .modal-rs-select-wrap {
+    margin-top: 8px;
+    display: none;
+  }
+  .modal-rs-select {
+    width: 100%;
+    padding: 7px 10px;
+    border-radius: 8px;
+    border: 1.5px solid rgba(8, 25, 91, 0.22);
+    background: #FFFFFF;
+    color: #08195B;
+    font-size: 0.79rem;
+    font-weight: 700;
+    margin-top: 4px;
+  }
+  .modal-rs-note {
+    margin-top: 6px;
+    font-size: 0.68rem;
+    line-height: 1.36;
+    color: #475569;
+  }
+  .modal-rs-disclaimer {
+    margin-top: 4px;
+    font-size: 0.62rem;
+    line-height: 1.3;
+    color: #64748B;
+  }
 </style>
 
 <div class="product-modal-backdrop" id="productModal" onclick="handleModalBackdropClick(event)">
@@ -477,6 +575,34 @@
           </tr>
         </tbody>
       </table>
+
+      <!-- Ring Resizing Selector (shown only for Rings) -->
+      <div class="modal-rs-box" id="modalRingSizingBox">
+        <div class="modal-rs-head">
+          <span class="modal-rs-title">✦ ¿Necesitas ajustar la talla?</span>
+          <span class="modal-rs-badge is-paid" id="modalRsBadge">Achicar $35 · Agrandar $45</span>
+        </div>
+        <div class="modal-rs-pills" role="group" aria-label="Opciones de ajuste de talla">
+          <button type="button" class="modal-rs-pill active" data-mrs-action="none" onclick="setModalRingResize('none')">
+            Original
+            <small id="modalRsOrigHint">$0</small>
+          </button>
+          <button type="button" class="modal-rs-pill" data-mrs-action="achicar" onclick="setModalRingResize('achicar')">
+            Achicar
+            <small id="modalRsAchicarHint">+$35 c/u</small>
+          </button>
+          <button type="button" class="modal-rs-pill" data-mrs-action="agrandar" onclick="setModalRingResize('agrandar')">
+            Agrandar
+            <small id="modalRsAgrandarHint">+$45 c/u</small>
+          </button>
+        </div>
+        <div class="modal-rs-select-wrap" id="modalRsSelectWrap">
+          <label for="modalRsTargetSelect" id="modalRsSelectLabel" style="display:block;font-size:0.69rem;font-weight:700;color:#08195B;">Selecciona tu talla deseada:</label>
+          <select id="modalRsTargetSelect" class="modal-rs-select"></select>
+        </div>
+        <div class="modal-rs-note" id="modalRsNote"></div>
+        <div class="modal-rs-disclaimer">Sujeto a evaluación técnica del diseño en taller; si el modelo no permite ajuste te contactamos antes de enviarlo.</div>
+      </div>
 
       <!-- Actions -->
       <div class="modal-actions-row">
@@ -1084,6 +1210,25 @@
     var qtyInput = document.getElementById('modalQtyInput');
     if (qtyInput) qtyInput.value = '1';
 
+    // Ring Resizing Selector setup (only for Rings, never combos/services)
+    var isRingModal = (p.category === 'anillos' || /\b(anillo|alianza)\b/i.test(p.title || '')) && !/\bcombo\b/i.test(p.title || '') && (p.url || '').indexOf('servicio-ajuste-talla-anillo') === -1;
+    modalRingIsActive = isRingModal;
+    modalRingResizeAction = 'none';
+    modalRingBaseSize = (isRingModal && window.BonitaRingSizing)
+      ? window.BonitaRingSizing.parseRingBaseSize(p.selectedSize, p.title)
+      : null;
+    var mrsBox = document.getElementById('modalRingSizingBox');
+    if (mrsBox) mrsBox.style.display = isRingModal ? 'block' : 'none';
+    if (isRingModal) {
+      setModalRingResize('none');
+      if (window.BonitaRingSizing) {
+        window.BonitaRingSizing.getCartMerchandiseCents(false).then(function(cents) {
+          modalCartMerchCentsCache = Number(cents || 0);
+          updateModalRingSizingUI();
+        });
+      }
+    }
+
     // Reset Share Btn
     var shareBtn = document.getElementById('modalShareBtn');
     if (shareBtn) {
@@ -1118,6 +1263,84 @@
     var next = Math.max(1, Math.min(10, val + delta));
     input.value = next;
     if (currentModalProduct) currentModalProduct.qty = next;
+    if (typeof updateModalRingSizingUI === 'function') updateModalRingSizingUI();
+  }
+
+  var modalRingIsActive = false;
+  var modalRingResizeAction = 'none';
+  var modalRingBaseSize = null;
+  var modalCartMerchCentsCache = 0;
+
+  function updateModalRingSizingUI() {
+    if (!modalRingIsActive || !currentModalProduct) return;
+    var unitCents = Math.round(Number(currentModalProduct.basePrice || 0) * 100);
+    var qtyEl = document.getElementById('modalQtyInput');
+    var qty = qtyEl ? (parseInt(qtyEl.value, 10) || 1) : 1;
+    var predictedMerchCents = modalCartMerchCentsCache + (unitCents * qty);
+    var isFree = predictedMerchCents > 25000;
+
+    var badge = document.getElementById('modalRsBadge');
+    var origHint = document.getElementById('modalRsOrigHint');
+    var achHint = document.getElementById('modalRsAchicarHint');
+    var agrHint = document.getElementById('modalRsAgrandarHint');
+    var note = document.getElementById('modalRsNote');
+
+    if (origHint) origHint.textContent = modalRingBaseSize ? ('Talla ' + modalRingBaseSize) : '$0';
+    if (achHint) achHint.textContent = isFree ? 'GRATIS' : '+$35 c/u';
+    if (agrHint) agrHint.textContent = isFree ? 'GRATIS' : '+$45 c/u';
+    if (badge) {
+      badge.classList.toggle('is-free', isFree);
+      badge.classList.toggle('is-paid', !isFree);
+      badge.textContent = isFree ? '✦ GRATIS (Compra > $250)' : 'Achicar $35 · Agrandar $45';
+    }
+    if (note) {
+      if (isFree) {
+        note.innerHTML = '<span style="color:#047857;font-weight:700;">✓ Tu compra excede $250 USD:</span> el ajuste de talla califica <strong>GRATIS</strong>.';
+      } else if (modalRingResizeAction === 'achicar' || modalRingResizeAction === 'agrandar') {
+        var feeEach = modalRingResizeAction === 'achicar' ? 35 : 45;
+        var totalFee = feeEach * qty;
+        var missing = Math.max(0.01, (25001 - predictedMerchCents) / 100);
+        note.innerHTML = '<strong>Tarifa de taller: +$' + totalFee + ' USD</strong> ($' + feeEach + ' c/u, se agrega automáticamente al carrito). <span style="color:#047857;font-weight:700;">Agrega $' + missing.toFixed(2) + ' más en joyas y te sale GRATIS.</span>';
+      } else {
+        note.innerHTML = 'En compras que no superan <strong>$250 USD</strong>: achicar <strong>$35 c/u</strong> o agrandar <strong>$45 c/u</strong>. <span style="color:#047857;font-weight:700;">¡Supera $250 USD y te sale GRATIS!</span>';
+      }
+    }
+  }
+
+  function setModalRingResize(action) {
+    modalRingResizeAction = action || 'none';
+    var box = document.getElementById('modalRingSizingBox');
+    if (box) {
+      box.querySelectorAll('.modal-rs-pill').forEach(function(b) {
+        b.classList.toggle('active', b.getAttribute('data-mrs-action') === modalRingResizeAction);
+      });
+    }
+    var selWrap = document.getElementById('modalRsSelectWrap');
+    var selEl = document.getElementById('modalRsTargetSelect');
+    var selLabel = document.getElementById('modalRsSelectLabel');
+    if (modalRingResizeAction === 'none') {
+      if (selWrap) selWrap.style.display = 'none';
+    } else {
+      var opts = window.BonitaRingSizing
+        ? window.BonitaRingSizing.getSizeOptions(modalRingResizeAction, modalRingBaseSize)
+        : (modalRingResizeAction === 'achicar' ? [6.5, 6, 5.5, 5, 4.5, 4] : [7.5, 8, 8.5, 9, 9.5, 10, 10.5, 11]);
+      if (selEl) {
+        selEl.innerHTML = '';
+        opts.forEach(function(sz) {
+          var o = document.createElement('option');
+          o.value = String(sz);
+          o.textContent = 'Talla ' + sz;
+          selEl.appendChild(o);
+        });
+      }
+      if (selLabel) {
+        selLabel.textContent = modalRingResizeAction === 'achicar'
+          ? '¿A qué talla deseas achicarlo?'
+          : '¿A qué talla deseas agrandarlo?';
+      }
+      if (selWrap) selWrap.style.display = 'block';
+    }
+    updateModalRingSizingUI();
   }
 
   var modalEngravingStyle = 'Grabado de Taller (Mayúsculas)';
@@ -1348,17 +1571,28 @@
     var engInp = document.getElementById('modalEngravingInput');
     var engName = (engBanner && engBanner.style.display !== 'none' && engInp) ? engInp.value.trim().toUpperCase().slice(0, 16) : '';
     var cartPayload = { id: Number(variantId), quantity: qty };
+    var modalMergedProps = {};
     if (npName) {
-      cartPayload.properties = {
-        'Nombre Personalizado': npName,
-        'Estilo': 'Cursiva Pavé Circonias (Oro 10K)',
-        'Tiempo de Producción': '20 a 30 días'
-      };
+      modalMergedProps['Nombre Personalizado'] = npName;
+      modalMergedProps['Estilo'] = 'Cursiva Pavé Circonias (Oro 10K)';
+      modalMergedProps['Tiempo de Producción'] = '20 a 30 días';
     } else if (engName) {
-      cartPayload.properties = {
-        'Nombre Grabado Gratis': engName,
-        'Estilo Grabado': modalEngravingStyle
-      };
+      modalMergedProps['Nombre Grabado Gratis'] = engName;
+      modalMergedProps['Estilo Grabado'] = modalEngravingStyle;
+    }
+    if (modalRingIsActive && (modalRingResizeAction === 'achicar' || modalRingResizeAction === 'agrandar') && window.BonitaRingSizing) {
+      var mSelEl = document.getElementById('modalRsTargetSelect');
+      var mTargetSz = mSelEl ? mSelEl.value : '';
+      var mPredCents = modalCartMerchCentsCache + Math.round(Number(p.basePrice || 0) * 100) * qty;
+      var mRsProps = window.BonitaRingSizing.buildLineProperties(modalRingResizeAction, modalRingBaseSize, mTargetSz, mPredCents);
+      if (mRsProps) {
+        for (var mrk in mRsProps) {
+          if (Object.prototype.hasOwnProperty.call(mRsProps, mrk)) modalMergedProps[mrk] = mRsProps[mrk];
+        }
+      }
+    }
+    if (Object.keys(modalMergedProps).length > 0) {
+      cartPayload.properties = modalMergedProps;
     }
 
     if (btn) {
@@ -1383,6 +1617,10 @@
     .then(function(res) {
       if (!res.ok) throw new Error('Add to cart failed: ' + res.status);
       return res.json();
+    })
+    .then(function(item) {
+      var syncWork = window.BonitaRingSizing ? window.BonitaRingSizing.syncCart() : Promise.resolve();
+      return syncWork.then(function() { return item; });
     })
     .then(function(item) {
       if (typeof window.bonitaTrackEvent === 'function') {
