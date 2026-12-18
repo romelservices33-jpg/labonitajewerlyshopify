@@ -340,9 +340,41 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 6px;
-    flex-wrap: wrap;
-    margin-bottom: 7px;
+    gap: 8px;
+    flex-wrap: nowrap;
+    margin-bottom: 8px;
+  }
+  .modal-rs-head-left {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    min-width: 0;
+    flex: 1;
+  }
+  .modal-rs-wa-btn {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 7px 11px;
+    border-radius: 999px;
+    background: #16A34A !important;
+    color: #FFFFFF !important;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 0.71rem;
+    font-weight: 800;
+    letter-spacing: 0.01em;
+    text-decoration: none !important;
+    white-space: nowrap;
+    flex-shrink: 0;
+    box-shadow: 0 3px 10px rgba(22, 163, 74, 0.28);
+    transition: background 0.16s ease, transform 0.16s ease;
+  }
+  .modal-rs-wa-btn:hover {
+    background: #15803D !important;
+    color: #FFFFFF !important;
+    transform: translateY(-1px);
   }
   .modal-rs-title {
     font-size: 0.76rem;
@@ -580,8 +612,14 @@
       <!-- Ring Resizing Selector (shown only for Rings) -->
       <div class="modal-rs-box" id="modalRingSizingBox">
         <div class="modal-rs-head">
-          <span class="modal-rs-title">✦ ¿Necesitas ajustar la talla?</span>
-          <span class="modal-rs-badge is-paid" id="modalRsBadge">Achicar $35 · Agrandar $45</span>
+          <div class="modal-rs-head-left">
+            <span class="modal-rs-title">✦ ¿Necesitas ajustar la talla?</span>
+            <span class="modal-rs-badge is-paid" id="modalRsBadge">Achicar $35 · Agrandar $45</span>
+          </div>
+          <a id="modalRsWaBtn" href="https://wa.me/15026980759" target="_blank" rel="noopener noreferrer" class="modal-rs-wa-btn" aria-label="Consultar ajuste de talla por WhatsApp" onclick="event.stopPropagation();">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M12.031 2C6.502 2 2.004 6.498 2.004 12.027c0 1.766.462 3.49 1.339 5.01L2 22l5.086-1.333a9.978 9.978 0 0 0 4.945 1.307h.004c5.528 0 10.026-4.499 10.026-10.027 0-2.679-1.044-5.197-2.94-7.093A9.96 9.96 0 0 0 12.031 2zm5.847 14.236c-.248.698-1.448 1.335-2.008 1.416-.527.077-1.196.109-1.93-.123-.444-.141-1.015-.33-1.744-.645-3.068-1.324-5.072-4.41-5.225-4.614-.152-.203-1.246-1.658-1.246-3.163 0-1.505.788-2.244 1.068-2.55.28-.306.611-.383.815-.383.204 0 .408.002.586.011.188.009.44-.071.688.526.255.612.866 2.115.943 2.268.076.153.127.331.025.535-.102.204-.153.331-.306.51-.153.178-.321.398-.458.535-.153.153-.312.319-.134.625.178.306.792 1.307 1.701 2.118 1.169 1.042 2.154 1.365 2.46 1.518.306.153.484.128.662-.076.178-.204.764-.892.968-1.198.204-.306.408-.255.688-.153.28.102 1.784.841 2.09.994.306.153.51.229.586.357.076.127.076.739-.172 1.437z"/></svg>
+            <span>WhatsApp</span>
+          </a>
         </div>
         <div class="modal-rs-pills" role="group" aria-label="Opciones de ajuste de talla">
           <button type="button" class="modal-rs-pill active" data-mrs-action="none" onclick="setModalRingResize('none')">
@@ -599,7 +637,7 @@
         </div>
         <div class="modal-rs-select-wrap" id="modalRsSelectWrap">
           <label for="modalRsTargetSelect" id="modalRsSelectLabel" style="display:block;font-size:0.69rem;font-weight:700;color:#08195B;">Selecciona tu talla deseada:</label>
-          <select id="modalRsTargetSelect" class="modal-rs-select"></select>
+          <select id="modalRsTargetSelect" class="modal-rs-select" onchange="updateModalRsWaLink()"></select>
         </div>
         <div class="modal-rs-note" id="modalRsNote"></div>
         <div class="modal-rs-disclaimer">Sujeto a evaluación técnica del diseño en taller; si el modelo no permite ajuste te contactamos antes de enviarlo.</div>
@@ -1272,8 +1310,28 @@
   var modalRingBaseSize = null;
   var modalCartMerchCentsCache = 0;
 
+  function updateModalRsWaLink() {
+    var waBtn = document.getElementById('modalRsWaBtn');
+    if (!waBtn || !currentModalProduct) return;
+    var p = currentModalProduct;
+    var title = (p.title || 'Anillo').trim();
+    var skuPart = p.sku ? (' (SKU: ' + p.sku + ')') : '';
+    var origPart = modalRingBaseSize ? (' · Talla original ' + modalRingBaseSize) : '';
+    var prodUrl = p.url ? (p.url.indexOf('http') === 0 ? p.url : (window.location.origin + p.url)) : window.location.href;
+    var selEl = document.getElementById('modalRsTargetSelect');
+    var targetSz = selEl ? selEl.value : '';
+    var msg;
+    if ((modalRingResizeAction === 'achicar' || modalRingResizeAction === 'agrandar') && targetSz) {
+      msg = 'Hola La Bonita Joyería, quiero consultar si se puede ' + modalRingResizeAction + ' a Talla ' + targetSz + ' este anillo: ' + title + skuPart + origPart + ' — ' + prodUrl;
+    } else {
+      msg = 'Hola La Bonita Joyería, quiero consultar sobre el ajuste de talla de este anillo: ' + title + skuPart + origPart + ' — ' + prodUrl;
+    }
+    waBtn.href = 'https://wa.me/15026980759?text=' + encodeURIComponent(msg);
+  }
+
   function updateModalRingSizingUI() {
     if (!modalRingIsActive || !currentModalProduct) return;
+    updateModalRsWaLink();
     var unitCents = Math.round(Number(currentModalProduct.basePrice || 0) * 100);
     var qtyEl = document.getElementById('modalQtyInput');
     var qty = qtyEl ? (parseInt(qtyEl.value, 10) || 1) : 1;

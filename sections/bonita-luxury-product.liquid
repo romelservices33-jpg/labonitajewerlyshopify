@@ -732,9 +732,41 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 6px;
-    flex-wrap: wrap;
+    gap: 8px;
+    flex-wrap: nowrap;
     margin-bottom: 8px;
+  }
+  .pdp-rs-header-left {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    min-width: 0;
+    flex: 1;
+  }
+  .pdp-rs-wa-btn {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 7px 11px;
+    border-radius: 999px;
+    background: #16A34A !important;
+    color: #FFFFFF !important;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 0.71rem;
+    font-weight: 800;
+    letter-spacing: 0.01em;
+    text-decoration: none !important;
+    white-space: nowrap;
+    flex-shrink: 0;
+    box-shadow: 0 3px 10px rgba(22, 163, 74, 0.28);
+    transition: background 0.16s ease, transform 0.16s ease;
+  }
+  .pdp-rs-wa-btn:hover {
+    background: #15803D !important;
+    color: #FFFFFF !important;
+    transform: translateY(-1px);
   }
   .pdp-rs-title {
     font-size: 0.77rem;
@@ -1083,10 +1115,17 @@
               <!-- Ring Resizing Selector (<= $250: Achicar $35 / Agrandar $45 | > $250: GRATIS) -->
               <div class="pdp-ring-sizing-box" id="pdpRingSizingBox" data-unit-price-cents="{{ selected_variant.price | default: 0 }}">
                 <div class="pdp-rs-header">
-                  <span class="pdp-rs-title"><span>✦</span> ¿Necesitas ajustar la talla?</span>
-                  <span class="pdp-rs-badge {% if selected_variant.price > 25000 %}is-free{% else %}is-paid{% endif %}" id="pdpRsBadge">
-                    {%- if selected_variant.price > 25000 -%}✦ GRATIS (Compra > $250){%- else -%}Achicar $35 · Agrandar $45{%- endif -%}
-                  </span>
+                  <div class="pdp-rs-header-left">
+                    <span class="pdp-rs-title"><span>✦</span> ¿Necesitas ajustar la talla?</span>
+                    <span class="pdp-rs-badge {% if selected_variant.price > 25000 %}is-free{% else %}is-paid{% endif %}" id="pdpRsBadge">
+                      {%- if selected_variant.price > 25000 -%}✦ GRATIS (Compra > $250){%- else -%}Achicar $35 · Agrandar $45{%- endif -%}
+                    </span>
+                  </div>
+                  {%- capture wa_rs_init_msg -%}Hola La Bonita Joyería, quiero consultar sobre el ajuste de talla de este anillo: {{ product.title | strip }} (SKU: {{ selected_variant.sku | default: product.id }}) — {{ shop.url }}/products/{{ product.handle }}{%- endcapture -%}
+                  <a id="pdpRsWaBtn" href="https://wa.me/15026980759?text={{ wa_rs_init_msg | url_encode }}" target="_blank" rel="noopener noreferrer" class="pdp-rs-wa-btn" aria-label="Consultar ajuste de talla por WhatsApp">
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M12.031 2C6.502 2 2.004 6.498 2.004 12.027c0 1.766.462 3.49 1.339 5.01L2 22l5.086-1.333a9.978 9.978 0 0 0 4.945 1.307h.004c5.528 0 10.026-4.499 10.026-10.027 0-2.679-1.044-5.197-2.94-7.093A9.96 9.96 0 0 0 12.031 2zm5.847 14.236c-.248.698-1.448 1.335-2.008 1.416-.527.077-1.196.109-1.93-.123-.444-.141-1.015-.33-1.744-.645-3.068-1.324-5.072-4.41-5.225-4.614-.152-.203-1.246-1.658-1.246-3.163 0-1.505.788-2.244 1.068-2.55.28-.306.611-.383.815-.383.204 0 .408.002.586.011.188.009.44-.071.688.526.255.612.866 2.115.943 2.268.076.153.127.331.025.535-.102.204-.153.331-.306.51-.153.178-.321.398-.458.535-.153.153-.312.319-.134.625.178.306.792 1.307 1.701 2.118 1.169 1.042 2.154 1.365 2.46 1.518.306.153.484.128.662-.076.178-.204.764-.892.968-1.198.204-.306.408-.255.688-.153.28.102 1.784.841 2.09.994.306.153.51.229.586.357.076.127.076.739-.172 1.437z"/></svg>
+                    <span>WhatsApp</span>
+                  </a>
                 </div>
                 <div class="pdp-rs-pills" role="group" aria-label="Opciones de ajuste de talla">
                   <button type="button" class="pdp-rs-pill active" data-rs-action="none" onclick="setPdpRingResize('none', this)">
@@ -1104,7 +1143,7 @@
                 </div>
                 <div class="pdp-rs-select-wrap" id="pdpRsSelectWrap">
                   <label class="pdp-rs-select-label" for="pdpRsTargetSelect" id="pdpRsSelectLabel">Selecciona tu talla deseada:</label>
-                  <select id="pdpRsTargetSelect" class="pdp-rs-select"></select>
+                  <select id="pdpRsTargetSelect" class="pdp-rs-select" onchange="updatePdpRsWaLink()"></select>
                 </div>
                 <div class="pdp-rs-note" id="pdpRsNote">
                   {%- if selected_variant.price > 25000 -%}
@@ -1595,9 +1634,30 @@
     });
   }
 
+  function updatePdpRsWaLink() {
+    var waBtn = document.getElementById('pdpRsWaBtn');
+    if (!waBtn) return;
+    var title = {{ product.title | json }} || 'Anillo';
+    var skuEl = document.getElementById('pdpSkuValue');
+    var skuVal = skuEl ? skuEl.textContent.trim() : {{ selected_variant.sku | default: '' | json }};
+    var skuPart = skuVal ? (' (SKU: ' + skuVal + ')') : '';
+    var origPart = pdpRingBaseSize ? (' · Talla original ' + pdpRingBaseSize) : '';
+    var prodUrl = window.location.origin + '/products/' + {{ product.handle | json }};
+    var selEl = document.getElementById('pdpRsTargetSelect');
+    var targetSz = selEl ? selEl.value : '';
+    var msg;
+    if ((pdpRingResizeAction === 'achicar' || pdpRingResizeAction === 'agrandar') && targetSz) {
+      msg = 'Hola La Bonita Joyería, quiero consultar si se puede ' + pdpRingResizeAction + ' a Talla ' + targetSz + ' este anillo: ' + title + skuPart + origPart + ' — ' + prodUrl;
+    } else {
+      msg = 'Hola La Bonita Joyería, quiero consultar sobre el ajuste de talla de este anillo: ' + title + skuPart + origPart + ' — ' + prodUrl;
+    }
+    waBtn.href = 'https://wa.me/15026980759?text=' + encodeURIComponent(msg);
+  }
+
   function updatePdpRingSizingUI() {
     var box = document.getElementById('pdpRingSizingBox');
     if (!box) return;
+    updatePdpRsWaLink();
     var unitCents = Number(box.getAttribute('data-unit-price-cents') || 0);
     var qtyEl = document.getElementById('pdpQuantityInput');
     var qty = qtyEl ? (parseInt(qtyEl.value, 10) || 1) : 1;
