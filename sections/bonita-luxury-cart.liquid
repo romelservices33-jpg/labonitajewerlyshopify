@@ -131,7 +131,8 @@
                     </span>
                   {%- endunless -%}
 
-                  {%- if item.properties.size > 0 -%}
+                  {%- assign item_props_size = item.properties | size -%}
+                  {%- if item_props_size > 0 -%}
                     <div style="display: flex; flex-direction: column; gap: 3px; margin-top: 2px;">
                       {%- for property in item.properties -%}
                         {%- assign prop_first_char = property.first | slice: 0 -%}
