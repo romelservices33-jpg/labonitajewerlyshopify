@@ -5,60 +5,60 @@
   "troy_ounce_grams": 31.1034768,
   "store_buyback_percentage": 93,
   "store_buyback_factor": 0.93,
-  "updated_at_iso": "2026-12-22T20:07:57.807Z",
-  "synced_at_iso": "2026-12-23T01:08:52.250Z",
+  "updated_at_iso": "2026-12-23T14:28:59.717Z",
+  "synced_at_iso": "2026-12-23T19:29:46.458Z",
   "official_spot": {
-    "bid_oz_usd": 3601.7,
-    "ask_oz_usd": 3603.7,
-    "mid_oz_usd": 3602.7,
-    "gram_24k_usd": 115.8,
-    "change_usd": 3.2,
-    "change_percentage": 0.09,
-    "high_oz_usd": 3631,
-    "low_oz_usd": 3567.1
+    "bid_oz_usd": 3605.2,
+    "ask_oz_usd": 3607.2,
+    "mid_oz_usd": 3606.2,
+    "gram_24k_usd": 115.91,
+    "change_usd": 6.7,
+    "change_percentage": 0.19,
+    "high_oz_usd": 3613.9,
+    "low_oz_usd": 3568
   },
   "store_buyback_93": {
-    "oz_24k_usd": 3349.58,
-    "gram_24k_usd": 107.69,
-    "gram_18k_usd": 80.77,
-    "gram_14k_usd": 62.82,
-    "gram_10k_usd": 44.87,
+    "oz_24k_usd": 3352.84,
+    "gram_24k_usd": 107.8,
+    "gram_18k_usd": 80.85,
+    "gram_14k_usd": 62.88,
+    "gram_10k_usd": 44.92,
     "by_karat": {
       "24k": {
         "karat": "24K",
         "purity": 100,
         "purityLabel": "99.9%",
-        "official_per_gram_usd": 115.8,
-        "official_per_oz_usd": 3601.7,
-        "store_buyback_per_gram_usd": 107.69,
-        "store_buyback_per_oz_usd": 3349.58
+        "official_per_gram_usd": 115.91,
+        "official_per_oz_usd": 3605.2,
+        "store_buyback_per_gram_usd": 107.8,
+        "store_buyback_per_oz_usd": 3352.84
       },
       "18k": {
         "karat": "18K",
         "purity": 75,
         "purityLabel": "75.0%",
-        "official_per_gram_usd": 86.85,
-        "official_per_oz_usd": 2701.27,
-        "store_buyback_per_gram_usd": 80.77,
-        "store_buyback_per_oz_usd": 2512.19
+        "official_per_gram_usd": 86.93,
+        "official_per_oz_usd": 2703.9,
+        "store_buyback_per_gram_usd": 80.85,
+        "store_buyback_per_oz_usd": 2514.63
       },
       "14k": {
         "karat": "14K",
         "purity": 58.33,
         "purityLabel": "58.33%",
-        "official_per_gram_usd": 67.55,
-        "official_per_oz_usd": 2100.99,
-        "store_buyback_per_gram_usd": 62.82,
-        "store_buyback_per_oz_usd": 1953.92
+        "official_per_gram_usd": 67.61,
+        "official_per_oz_usd": 2103.03,
+        "store_buyback_per_gram_usd": 62.88,
+        "store_buyback_per_oz_usd": 1955.82
       },
       "10k": {
         "karat": "10K",
         "purity": 41.67,
         "purityLabel": "41.67%",
-        "official_per_gram_usd": 48.25,
-        "official_per_oz_usd": 1500.71,
-        "store_buyback_per_gram_usd": 44.87,
-        "store_buyback_per_oz_usd": 1395.66
+        "official_per_gram_usd": 48.3,
+        "official_per_oz_usd": 1502.17,
+        "store_buyback_per_gram_usd": 44.92,
+        "store_buyback_per_oz_usd": 1397.02
       }
     }
   }
