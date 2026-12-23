@@ -74,6 +74,147 @@
         {%- endif -%}
       </h1>
       <div class="template-search__search">
+        <style>
+          .lbs-tabs-bar {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #f5f3ed;
+            border: 1px solid rgba(8, 25, 91, 0.12);
+            border-radius: 999px;
+            padding: 4px;
+            margin: 18px auto 0;
+          }
+          .lbs-tabs-wrap {
+            display: flex;
+            justify-content: center;
+          }
+          .lbs-tab-btn {
+            border: none;
+            background: transparent;
+            color: #475569;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 1.3rem;
+            font-weight: 700;
+            padding: 8px 18px;
+            border-radius: 999px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            transition: all 0.2s ease;
+          }
+          .lbs-tab-btn.is-active {
+            background: #08195B;
+            color: #FAF5E8;
+            box-shadow: 0 4px 12px rgba(8, 25, 91, 0.2);
+          }
+          .lbs-track-card {
+            margin-top: 20px;
+            background: #FFFFFF;
+            border: 1px solid rgba(209, 176, 84, 0.55);
+            border-radius: 18px;
+            padding: 20px;
+            box-shadow: 0 12px 32px rgba(8, 25, 91, 0.08);
+            text-align: left;
+          }
+          .lbs-track-modes {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+          }
+          .lbs-mode-pill {
+            border: 1px solid rgba(8, 25, 91, 0.16);
+            background: #FAF9F6;
+            color: #08195B;
+            border-radius: 999px;
+            padding: 6px 14px;
+            font-size: 1.2rem;
+            font-weight: 700;
+            cursor: pointer;
+          }
+          .lbs-mode-pill.is-active {
+            background: rgba(209, 176, 84, 0.22);
+            border-color: #D1B054;
+            color: #08195B;
+          }
+          .lbs-track-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+          }
+          @media (max-width: 640px) {
+            .lbs-track-grid {
+              grid-template-columns: 1fr;
+            }
+          }
+          .lbs-track-input {
+            width: 100%;
+            border: 1px solid rgba(8, 25, 91, 0.18);
+            border-radius: 10px;
+            padding: 11px 13px;
+            font-size: 1.35rem;
+            color: #08195B;
+            background: #FAF9F6;
+            outline: none;
+          }
+          .lbs-track-input:focus {
+            border-color: #08195B;
+            background: #FFFFFF;
+          }
+          .lbs-track-submit {
+            margin-top: 12px;
+            width: 100%;
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #D1B054 0%, #B8923A 100%);
+            color: #08195B;
+            font-weight: 800;
+            font-size: 1.35rem;
+            padding: 12px 18px;
+            cursor: pointer;
+          }
+          .lbs-track-martha {
+            margin-top: 14px;
+            padding-top: 12px;
+            border-top: 1px solid rgba(8, 25, 91, 0.08);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+            font-size: 1.25rem;
+            color: #475569;
+          }
+          .lbs-track-martha a {
+            color: #08195B;
+            font-weight: 700;
+            text-decoration: underline;
+          }
+          .lbs-res-box {
+            margin-top: 14px;
+            padding: 14px;
+            border-radius: 12px;
+            background: #FAF8F3;
+            border: 1px solid rgba(209, 176, 84, 0.45);
+            font-size: 1.3rem;
+            color: #08195B;
+          }
+        </style>
+
+        <div class="lbs-tabs-wrap">
+          <div class="lbs-tabs-bar" role="tablist" aria-label="Modo del buscador">
+            <button type="button" class="lbs-tab-btn is-active" id="msTabSearchBtn" role="tab" aria-selected="true" onclick="switchMainSearchTab('products')">
+              <span>🔍 Buscar Joyas</span>
+            </button>
+            <button type="button" class="lbs-tab-btn" id="msTabTrackBtn" role="tab" aria-selected="false" onclick="switchMainSearchTab('track')">
+              <span>📦 Rastrear mi pedido</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="msProductsPane">
         {%- if settings.predictive_search_enabled -%}
           <predictive-search data-loading-text="{{ 'accessibility.loading' | t }}">
         {%- endif -%}
@@ -131,6 +272,111 @@
         {%- if settings.predictive_search_enabled -%}
           </predictive-search>
         {%- endif -%}
+        </div>
+
+        <div id="msTrackPane" class="lbs-track-card" style="display:none;">
+          <div class="lbs-track-modes">
+            <button type="button" class="lbs-mode-pill is-active" id="msModeOrder" onclick="setMainTrackMode('by_order')">Por # de Pedido</button>
+            <button type="button" class="lbs-mode-pill" id="msModeTracking" onclick="setMainTrackMode('by_tracking')">Por # de Tracking</button>
+          </div>
+          <form onsubmit="submitMainSearchTrack(event)">
+            <div id="msOrderFields" class="lbs-track-grid">
+              <input type="text" id="msOrderNum" class="lbs-track-input" placeholder="Ej: #1245">
+              <input type="text" id="msOrderVer" class="lbs-track-input" placeholder="Correo o últimos 4 dígitos de teléfono">
+            </div>
+            <div id="msTrackingFields" class="lbs-track-grid" style="display:none;">
+              <input type="text" id="msTrackNum" class="lbs-track-input" placeholder="Número de guía / tracking">
+              <input type="text" id="msTrackVer" class="lbs-track-input" placeholder="Opcional: correo o 4 dígitos (para dirección)">
+            </div>
+            <button type="submit" id="msTrackSubmitBtn" class="lbs-track-submit">Consultar Estado de mi Envío →</button>
+          </form>
+          <div id="msTrackResult" style="display:none;"></div>
+          <div class="lbs-track-martha">
+            <span>Atención al cliente online <strong>24/7</strong> con nuestra asistente virtual <strong>Martha</strong>.</span>
+            <a href="https://wa.me/15026980759?text=Hola%20Martha%2C%20quisiera%20rastrear%20el%20estado%20de%20mi%20pedido." target="_blank" rel="noopener noreferrer">Preguntarle a Martha por WhatsApp →</a>
+          </div>
+        </div>
+
+        <script>
+          (function() {
+            var currentMsTrackMode = 'by_order';
+            window.switchMainSearchTab = function(tab) {
+              var isTrack = tab === 'track';
+              document.getElementById('msProductsPane').style.display = isTrack ? 'none' : 'block';
+              document.getElementById('msTrackPane').style.display = isTrack ? 'block' : 'none';
+              var b1 = document.getElementById('msTabSearchBtn');
+              var b2 = document.getElementById('msTabTrackBtn');
+              if (b1) { b1.classList.toggle('is-active', !isTrack); b1.setAttribute('aria-selected', isTrack ? 'false' : 'true'); }
+              if (b2) { b2.classList.toggle('is-active', isTrack); b2.setAttribute('aria-selected', isTrack ? 'true' : 'false'); }
+            };
+            window.setMainTrackMode = function(mode) {
+              currentMsTrackMode = mode;
+              document.getElementById('msOrderFields').style.display = mode === 'by_order' ? 'grid' : 'none';
+              document.getElementById('msTrackingFields').style.display = mode === 'by_tracking' ? 'grid' : 'none';
+              document.getElementById('msModeOrder').classList.toggle('is-active', mode === 'by_order');
+              document.getElementById('msModeTracking').classList.toggle('is-active', mode === 'by_tracking');
+            };
+            function escMs(s) {
+              return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+            }
+            window.submitMainSearchTrack = function(ev) {
+              if (ev) ev.preventDefault();
+              var resEl = document.getElementById('msTrackResult');
+              var btn = document.getElementById('msTrackSubmitBtn');
+              var payload = currentMsTrackMode === 'by_tracking'
+                ? { mode: 'by_tracking', trackingNumber: document.getElementById('msTrackNum').value, verification: document.getElementById('msTrackVer').value }
+                : { mode: 'by_order', orderNumber: document.getElementById('msOrderNum').value, verification: document.getElementById('msOrderVer').value };
+              btn.disabled = true;
+              btn.textContent = 'Consultando envío en vivo...';
+              fetch('https://la-bonita-crm.vercel.app/api/storefront/track-order', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+              })
+              .then(function(r) { return r.json().then(function(j) { return { ok: r.ok, data: j }; }); })
+              .then(function(out) {
+                resEl.style.display = 'block';
+                if (!out.ok || !out.data || !out.data.ok) {
+                  resEl.innerHTML = '<div class="lbs-res-box" style="border-color:#fca5a5;background:#fef2f2;color:#991b1b;">' + escMs((out.data && out.data.error) || 'Verifica tus datos e intenta de nuevo.') + '</div>';
+                  return;
+                }
+                var ships = out.data.shipments || [];
+                if (!ships.length) {
+                  resEl.innerHTML = '<div class="lbs-res-box">Pedido encontrado, en preparación en joyería.</div>';
+                  return;
+                }
+                var html = '';
+                ships.forEach(function(s) {
+                  html += '<div class="lbs-res-box">' +
+                    '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">' +
+                      '<strong>Pedido ' + escMs(out.data.orderNumber || '') + ' · ' + escMs(s.statusTitle) + '</strong>' +
+                      '<span style="background:#08195B;color:#FAF5E8;padding:3px 10px;border-radius:999px;font-size:1.1rem;font-weight:700;">' + escMs(s.statusBadge) + '</span>' +
+                    '</div>' +
+                    '<div style="color:#334155;line-height:1.55;">' +
+                      '<div><strong>Paquetería:</strong> ' + escMs(s.carrier || 'Envío Asegurado') + (s.trackingNumber ? ' · <strong>Guía:</strong> ' + escMs(s.trackingNumber) : '') + (s.trackingUrl ? ' <a href="' + escMs(s.trackingUrl) + '" target="_blank" rel="noopener" style="color:#08195B;font-weight:700;">Ver tracking ↗</a>' : '') + '</div>' +
+                      (s.lastLocation ? '<div><strong>Última ubicación:</strong> ' + escMs(s.lastLocation) + '</div>' : '') +
+                      (s.isPickupPoint ? '<div style="margin-top:6px;padding:8px 10px;background:#fff;border-radius:8px;border:1px solid rgba(209,176,84,0.5);"><strong>📍 Punto de recogida (' + escMs(s.pickupFacilityBrand || 'Sucursal') + '):</strong> ' + (s.pickupAddressFull ? escMs(s.pickupAddressFull) : escMs(s.pickupAddressMaskedHint || '')) + ' · Presenta ID oficial con foto + tracking.</div>' : '') +
+                    '</div>' +
+                    '<div style="margin-top:8px;"><a href="/pages/rastrea-tu-pedido?order=' + encodeURIComponent(String(out.data.orderNumber || '').replace('#','')) + '" style="color:#08195B;font-weight:700;text-decoration:underline;">Ver línea de tiempo completa →</a></div>' +
+                  '</div>';
+                });
+                resEl.innerHTML = html;
+              })
+              .catch(function() {
+                resEl.style.display = 'block';
+                resEl.innerHTML = '<div class="lbs-res-box" style="border-color:#fca5a5;background:#fef2f2;color:#991b1b;">Error de conexión. Intenta nuevamente.</div>';
+              })
+              .finally(function() {
+                btn.disabled = false;
+                btn.textContent = 'Consultar Estado de mi Envío →';
+              });
+            };
+            var sp = new URLSearchParams(window.location.search || '');
+            if (sp.get('tab') === 'rastrear' || sp.get('track') === '1') {
+              window.switchMainSearchTab('track');
+            }
+          })();
+        </script>
       </div>
       {%- if search.performed -%}
         {%- unless section.settings.enable_filtering or section.settings.enable_sorting -%}
