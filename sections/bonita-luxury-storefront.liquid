@@ -161,9 +161,9 @@ if (splashEl) splashEl.classList.add('splash-ready');
 <span>Financiamiento flexible con <strong>Affirm</strong></span>
 </span>
 <span class="top-marquee-star">✦</span>
-<a href="tel:+15026980759" class="top-marquee-item">
+<a href="https://wa.me/15026980759?text=Hola%20Martha%2C%20quisiera%20atenci%C3%B3n%20en%20La%20Bonita%20Jewelry." target="_blank" rel="noopener" class="top-marquee-item">
 <svg viewBox="0 0 24 24"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
-<span>Atención: <strong>+1 502-698-0759</strong></span>
+<span>Atención Online <strong>24/7 con Martha:</strong> <strong>+1 502-698-0759</strong></span>
 </a>
 <span class="top-marquee-star">✦</span>
 </div>
@@ -188,9 +188,9 @@ if (splashEl) splashEl.classList.add('splash-ready');
 <span>Financiamiento flexible con <strong>Affirm</strong></span>
 </span>
 <span class="top-marquee-star">✦</span>
-<a href="tel:+15026980759" class="top-marquee-item">
+<a href="https://wa.me/15026980759?text=Hola%20Martha%2C%20quisiera%20atenci%C3%B3n%20en%20La%20Bonita%20Jewelry." target="_blank" rel="noopener" class="top-marquee-item">
 <svg viewBox="0 0 24 24"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
-<span>Atención: <strong>+1 502-698-0759</strong></span>
+<span>Atención Online <strong>24/7 con Martha:</strong> <strong>+1 502-698-0759</strong></span>
 </a>
 <span class="top-marquee-star">✦</span>
 </div>
@@ -227,8 +227,9 @@ La Bonita Joyería, <span class="gold-highlight">donde todo el mundo gana</span>
 <p class="hero-supporting-copy">
 Descubre joyas auténticas en oro de 10K y 14K con financiamiento y envío asegurado a todos los Estados Unidos y Puerto Rico.
 </p>
-<!-- Luxury Hero Search Bar -->
+<!-- Luxury Hero Search Bar + Pestaña «Rastrear mi pedido» -->
 <div class="hero-search-wrap" id="heroSearchWrap">
+{% render 'bonita-hero-search-tabs' %}
 <form class="hero-search-form" id="heroSearchForm" onsubmit="handleHeroSearchSubmit(event)" role="search" aria-label="Buscar joyas en el catálogo">
 <span class="hero-search-icon" aria-hidden="true">
 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -254,6 +255,7 @@ onfocus="handleHeroSearchFocus()"
 </button>
 </form>
 <div class="hero-search-dropdown" id="heroSearchDropdown" role="listbox" aria-label="Resultados sugeridos" style="display:none;"></div>
+{% render 'bonita-hero-search-tracker' %}
 </div>
 <div class="hero-cta-group">
 <a href="#catalogo" onclick="handleNavCategory(event, 'todos')" class="btn-pill-white">Ver Todos los Productos</a>
@@ -2338,11 +2340,23 @@ Atención personalizada en selección de quilataje, pesaje de oro certificado en
 Abierto Hoy
 </span>
 </div>
-<!-- Clean Minimal Schedule (Online Web Support Hours) -->
-<div style="margin-bottom: 24px;">
-<div style="display: flex; align-items: center; gap: 6px; font-size: 0.78rem; font-weight: 700; color: #08195B; margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.08em;">
-<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#D1B054" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
-<span>Horario de Atención Online (Web & WhatsApp)</span>
+<!-- Clean Minimal Schedule (24/7 Online Customer Support via Martha + Physical Boutique Hours Unchanged) -->
+<div style="margin-bottom: 18px; padding: 14px 16px; border-radius: 14px; background: linear-gradient(135deg, rgba(8, 25, 91, 0.04) 0%, rgba(209, 176, 84, 0.12) 100%); border: 1px solid rgba(209, 176, 84, 0.42);">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 6px;">
+<div style="display: flex; align-items: center; gap: 6px; font-size: 0.78rem; font-weight: 800; color: #08195B; text-transform: uppercase; letter-spacing: 0.07em;">
+<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#D1B054" stroke-width="2.2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+<span>Atención al Cliente Online (Web &amp; WhatsApp)</span>
+</div>
+<span style="background: #08195B; color: #FAF5E8; font-size: 0.70rem; font-weight: 800; padding: 3px 10px; border-radius: 999px; letter-spacing: 0.05em;">24 HORAS / 7 DÍAS (24/7)</span>
+</div>
+<p style="margin: 0; font-size: 0.82rem; color: #334155; line-height: 1.45;">
+Soporte, rastreo de pedidos y asesoría disponibles <strong>24/7</strong> a través de nuestra asistente virtual <strong>Martha</strong> en <a href="https://wa.me/15026980759?text=Hola%20Martha%2C%20quisiera%20informaci%C3%B3n%20sobre%20una%20joya." target="_blank" rel="noopener noreferrer" style="color: #08195B; font-weight: 700; text-decoration: underline;">WhatsApp (+1 502-698-0759)</a>.
+</p>
+</div>
+<div style="margin-bottom: 22px;">
+<div style="display: flex; align-items: center; gap: 6px; font-size: 0.76rem; font-weight: 700; color: #08195B; margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.08em;">
+<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#D1B054" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+<span>Horario de Tienda Física (Boutique Louisville)</span>
 </div>
 <div style="display: flex; flex-direction: column; gap: 8px; font-size: 0.84rem;">
 <div style="display: flex; justify-content: space-between; align-items: center; padding-bottom: 6px; border-bottom: 1px solid rgba(8, 25, 91, 0.05);">

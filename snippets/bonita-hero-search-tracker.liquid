@@ -1,0 +1,141 @@
+<div class="hero-track-panel" id="heroTrackOrderPanel" style="display:none;" aria-label="Rastrear estado de mi pedido">
+  <div class="hero-track-mode-row">
+    <div class="hero-track-modes">
+      <button type="button" class="hero-track-mode-chip is-active" id="heroTrackModeOrder" onclick="setHeroTrackMode('by_order')">Por # de Pedido</button>
+      <button type="button" class="hero-track-mode-chip" id="heroTrackModeTracking" onclick="setHeroTrackMode('by_tracking')">Por # de Tracking</button>
+    </div>
+    <a href="/pages/rastrea-tu-pedido" style="font-size:0.72rem;color:#FFE8A3;text-decoration:none;font-weight:700;">Vista completa →</a>
+  </div>
+  <form id="heroTrackOrderForm" onsubmit="handleHeroTrackOrderSubmit(event)">
+    <div class="hero-track-inputs" id="heroTrackInputsOrder">
+      <input type="text" id="heroTrackOrderNum" class="hero-track-field" placeholder="N.º pedido (ej: #1245)" autocomplete="off">
+      <input type="text" id="heroTrackOrderVerify" class="hero-track-field" placeholder="Correo o últimos 4 dígitos de tel." autocomplete="off">
+      <button type="submit" class="hero-track-submit-btn" id="heroTrackSubmitBtn"><span>Consultar</span></button>
+    </div>
+    <div class="hero-track-inputs" id="heroTrackInputsTracking" style="display:none;">
+      <input type="text" id="heroTrackNumberInput" class="hero-track-field" placeholder="N.º de guía / tracking" autocomplete="off">
+      <input type="text" id="heroTrackVerifyOpt" class="hero-track-field" placeholder="Correo o 4 dígitos (opcional)" autocomplete="off">
+      <button type="submit" class="hero-track-submit-btn" id="heroTrackSubmitBtn2"><span>Consultar</span></button>
+    </div>
+  </form>
+  <div id="heroTrackResultBox" style="display:none;"></div>
+  <div class="hero-track-footer">
+    <span>Atención online <strong>24/7</strong> con nuestra asistente virtual <strong>Martha</strong></span>
+    <a href="https://wa.me/15026980759?text=Hola%20Martha%2C%20quisiera%20rastrear%20el%20estado%20de%20mi%20pedido." target="_blank" rel="noopener noreferrer">Preguntarle a Martha en WhatsApp →</a>
+  </div>
+</div>
+<script>
+(function() {
+  var currentHeroTrackMode = 'by_order';
+  function escTrk(s) {
+    return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  window.switchHeroSearchTab = function(tab) {
+    var isTrack = tab === 'track';
+    var searchForm = document.getElementById('heroSearchForm');
+    var trackPanel = document.getElementById('heroTrackOrderPanel');
+    var btnProd = document.getElementById('heroTabProductsBtn');
+    var btnTrack = document.getElementById('heroTabTrackBtn');
+    var dd = document.getElementById('heroSearchDropdown');
+    if (isTrack && dd) dd.style.display = 'none';
+    if (searchForm) searchForm.style.display = isTrack ? 'none' : 'flex';
+    if (trackPanel) trackPanel.style.display = isTrack ? 'block' : 'none';
+    if (btnProd) {
+      btnProd.classList.toggle('is-active', !isTrack);
+      btnProd.setAttribute('aria-selected', isTrack ? 'false' : 'true');
+    }
+    if (btnTrack) {
+      btnTrack.classList.toggle('is-active', isTrack);
+      btnTrack.setAttribute('aria-selected', isTrack ? 'true' : 'false');
+    }
+  };
+  window.setHeroTrackMode = function(mode) {
+    currentHeroTrackMode = mode === 'by_tracking' ? 'by_tracking' : 'by_order';
+    var ordRow = document.getElementById('heroTrackInputsOrder');
+    var trkRow = document.getElementById('heroTrackInputsTracking');
+    var chipOrd = document.getElementById('heroTrackModeOrder');
+    var chipTrk = document.getElementById('heroTrackModeTracking');
+    if (ordRow) ordRow.style.display = currentHeroTrackMode === 'by_order' ? 'grid' : 'none';
+    if (trkRow) trkRow.style.display = currentHeroTrackMode === 'by_tracking' ? 'grid' : 'none';
+    if (chipOrd) chipOrd.classList.toggle('is-active', currentHeroTrackMode === 'by_order');
+    if (chipTrk) chipTrk.classList.toggle('is-active', currentHeroTrackMode === 'by_tracking');
+  };
+  window.handleHeroTrackOrderSubmit = function(ev) {
+    if (ev && ev.preventDefault) ev.preventDefault();
+    var resBox = document.getElementById('heroTrackResultBox');
+    var b1 = document.getElementById('heroTrackSubmitBtn');
+    var b2 = document.getElementById('heroTrackSubmitBtn2');
+    var payload = currentHeroTrackMode === 'by_tracking'
+      ? {
+          mode: 'by_tracking',
+          trackingNumber: (document.getElementById('heroTrackNumberInput') || {}).value || '',
+          verification: (document.getElementById('heroTrackVerifyOpt') || {}).value || ''
+        }
+      : {
+          mode: 'by_order',
+          orderNumber: (document.getElementById('heroTrackOrderNum') || {}).value || '',
+          verification: (document.getElementById('heroTrackOrderVerify') || {}).value || ''
+        };
+    if (b1) { b1.disabled = true; b1.innerHTML = '<span>Consultando...</span>'; }
+    if (b2) { b2.disabled = true; b2.innerHTML = '<span>Consultando...</span>'; }
+    fetch('https://la-bonita-crm.vercel.app/api/storefront/track-order', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    })
+    .then(function(r) { return r.json().then(function(j) { return { ok: r.ok, data: j }; }); })
+    .then(function(out) {
+      if (!resBox) return;
+      resBox.style.display = 'block';
+      if (!out.ok || !out.data || !out.data.ok) {
+        var errMsg = (out.data && out.data.error) || 'No pudimos consultar el envío. Verifica tu # de pedido y correo/teléfono.';
+        resBox.innerHTML = '<div class="hero-track-result-card" style="border-color:#fca5a5;background:#fef2f2;color:#991b1b;">' + escTrk(errMsg) + '</div>';
+        return;
+      }
+      var ships = out.data.shipments || [];
+      if (!ships.length) {
+        resBox.innerHTML = '<div class="hero-track-result-card"><strong>Pedido ' + escTrk(out.data.orderNumber || '') + ':</strong> Confirmado y en preparación en joyería.</div>';
+        return;
+      }
+      var html = '';
+      ships.forEach(function(s) {
+        var ordClean = String(out.data.orderNumber || '').replace('#', '');
+        html += '<div class="hero-track-result-card">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">' +
+            '<strong style="font-size:0.84rem;color:#08195B;">Pedido ' + escTrk(out.data.orderNumber || '') + ' · ' + escTrk(s.statusTitle || '') + '</strong>' +
+            '<span style="background:#08195B;color:#FAF5E8;font-size:0.70rem;font-weight:800;padding:2px 10px;border-radius:999px;">' + escTrk(s.statusBadge || '') + '</span>' +
+          '</div>' +
+          '<div style="color:#334155;font-size:0.77rem;">' +
+            '<div><strong>Paquetería:</strong> ' + escTrk(s.carrier || 'Envío Asegurado') + (s.trackingNumber ? ' · <strong>Guía:</strong> ' + escTrk(s.trackingNumber) : '') + (s.trackingUrl ? ' <a href="' + escTrk(s.trackingUrl) + '" target="_blank" rel="noopener noreferrer" style="color:#08195B;font-weight:700;">Ver en carrier ↗</a>' : '') + '</div>' +
+            (s.lastLocation ? '<div><strong>Última ubicación:</strong> ' + escTrk(s.lastLocation) + '</div>' : '') +
+            (s.isPickupPoint ? '<div style="margin-top:6px;padding:7px 9px;background:#FAF7EF;border:1px solid rgba(209,176,84,0.55);border-radius:10px;"><strong>📍 Punto de recogida (' + escTrk(s.pickupFacilityBrand || 'Sucursal autorizada') + '):</strong> ' + escTrk(s.pickupAddressFull || s.pickupAddressMaskedHint || '') + ' · <em>Presenta ID oficial con foto + tracking.</em></div>' : '') +
+          '</div>' +
+          '<div style="margin-top:7px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:0.74rem;">' +
+            '<a href="/pages/rastrea-tu-pedido?order=' + encodeURIComponent(ordClean) + '" style="color:#08195B;font-weight:700;text-decoration:underline;">Ver seguimiento detallado →</a>' +
+            '<a href="https://wa.me/15026980759?text=' + encodeURIComponent('Hola Martha, tengo una consulta sobre mi pedido ' + (out.data.orderNumber || '')) + '" target="_blank" rel="noopener noreferrer" style="color:#059669;font-weight:700;text-decoration:underline;">Consultar con Martha 24/7 →</a>' +
+          '</div>' +
+        '</div>';
+      });
+      resBox.innerHTML = html;
+    })
+    .catch(function() {
+      if (resBox) {
+        resBox.style.display = 'block';
+        resBox.innerHTML = '<div class="hero-track-result-card" style="border-color:#fca5a5;background:#fef2f2;color:#991b1b;">Error de conexión. Intenta nuevamente en unos segundos.</div>';
+      }
+    })
+    .finally(function() {
+      if (b1) { b1.disabled = false; b1.innerHTML = '<span>Consultar</span>'; }
+      if (b2) { b2.disabled = false; b2.innerHTML = '<span>Consultar</span>'; }
+    });
+  };
+  document.addEventListener('DOMContentLoaded', function() {
+    try {
+      var usp = new URLSearchParams(window.location.search || '');
+      if (usp.get('tab') === 'rastrear' || window.location.hash === '#rastrear-pedido') {
+        window.switchHeroSearchTab('track');
+      }
+    } catch(err) {}
+  });
+})();
+</script>
