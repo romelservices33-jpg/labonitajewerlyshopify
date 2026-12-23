@@ -1,0 +1,62 @@
+<section class="bwl-wrap" aria-label="Ruleta Dorada VIP — La Bonita Jewelry">
+  <div class="bwl-inner">
+    <span class="bwl-kicker">✦ LA BONITA JEWELRY · ORO SÓLIDO 10K, 14K &amp; 18K</span>
+    <h1 class="bwl-title">Gira la <span>Ruleta Dorada VIP</span> y Desbloquea Cofres de Oro</h1>
+    <p class="bwl-sub">
+      Premio garantizado al instante + <strong>$15 en Dólares Bonita</strong> de bienvenida. Invita amigos para completar tu barra al 100% y ganar bonos extra para tus joyas con financiamiento desde $0 inicial.
+    </p>
+    <div class="bwl-actions">
+      <button type="button" onclick="window.BonitaLoyalty && window.BonitaLoyalty.open('wheel')" class="bwl-btn-gold">
+        ✦ Girar la Ruleta Gratis Ahora →
+      </button>
+      <a href="/collections/all" class="bwl-btn-outline">Explorar Catálogo de Joyas</a>
+    </div>
+    <div class="bwl-badges">
+      <span>✓ Oro Sólido Garantizado de por Vida</span>
+      <span>✓ Financiamiento $0 Inicial (Affirm, Klarna, Acima)</span>
+      <span>✓ Envíos Asegurados a todo EE. UU. y PR</span>
+    </div>
+  </div>
+</section>
+
+<style>
+  .bwl-wrap {
+    background: radial-gradient(ellipse at top, #102b8a 0%, #061242 58%, #030922 100%);
+    color: #faf7ef; padding: 64px 18px 76px; text-align: center;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  .bwl-inner { max-width: 720px; margin: 0 auto; }
+  .bwl-kicker {
+    display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: 0.2em;
+    color: #f6e2a1; border: 1px solid rgba(246,226,161,0.4); padding: 6px 15px;
+    border-radius: 999px; margin-bottom: 16px;
+  }
+  .bwl-title {
+    font-family: Georgia, serif; font-size: clamp(30px, 5.5vw, 48px); line-height: 1.12;
+    margin: 0 0 14px; color: #ffffff;
+  }
+  .bwl-title span { color: #e5c66d; }
+  .bwl-sub { font-size: 16px; line-height: 1.6; color: rgba(250,247,239,0.88); margin: 0 0 26px; }
+  .bwl-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-bottom: 28px; }
+  .bwl-btn-gold {
+    border: 1px solid #f6e2a1; border-radius: 14px; padding: 16px 28px;
+    background: linear-gradient(135deg, #f6e2a1, #d1b054 58%, #b58c2b);
+    color: #050e36; font-size: 16px; font-weight: 800; cursor: pointer;
+    box-shadow: 0 12px 28px rgba(209,176,84,0.32);
+  }
+  .bwl-btn-outline {
+    border: 1px solid rgba(250,247,239,0.45); border-radius: 14px; padding: 15px 24px;
+    color: #faf7ef; text-decoration: none; font-size: 15px; font-weight: 700;
+  }
+  .bwl-badges {
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 16px;
+    font-size: 12.5px; color: #e5c66d; font-weight: 600;
+  }
+</style>
+
+{% schema %}
+{
+  "name": "Landing Ruleta VIP",
+  "settings": []
+}
+{% endschema %}

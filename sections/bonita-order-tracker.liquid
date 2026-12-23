@@ -1,0 +1,437 @@
+{{ 'editorial-luxury.css' | asset_url | stylesheet_tag }}
+
+<section class="bot-wrapper" id="bonitaOrderTracker" aria-label="Rastrea tu pedido — La Bonita Jewelry">
+  <div class="bot-container">
+
+    <header class="bot-hero">
+      <span class="bot-eyebrow">ENVÍOS 100% ASEGURADOS · MULTI-CARRIER</span>
+      <h1 class="bot-title">Rastrea tu <span>Pedido</span></h1>
+      <p class="bot-subtitle">
+        Consulta en tiempo real el estado de tu joya, ubicación actual, fecha estimada de llegada y disponibilidad en puntos de recogida autorizados (como <strong>Walgreens, Dollar General, FedEx Office o Access Points</strong>).
+      </p>
+    </header>
+
+    {% if customer and customer.orders.size > 0 %}
+      <div class="bot-card bot-account-card">
+        <div class="bot-account-head">
+          <strong>Hola, {{ customer.first_name | default: customer.name }} · Tus pedidos recientes:</strong>
+          <span>Toca un pedido para ver el rastreo detallado</span>
+        </div>
+        <div class="bot-account-orders">
+          {% for order in customer.orders limit: 5 %}
+            <button
+              type="button"
+              class="bot-order-chip"
+              data-quick-order="{{ order.name | remove: '#' }}"
+              data-quick-email="{{ customer.email | escape }}"
+            >
+              <strong>{{ order.name }}</strong>
+              <span>{{ order.created_at | date: "%d/%m/%Y" }} · {{ order.fulfillment_status_label }}</span>
+            </button>
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+
+    <!-- Lookup Card -->
+    <div class="bot-card">
+      <div class="bot-tabs" role="tablist">
+        <button type="button" class="bot-tab is-active" data-bot-mode="by_order" role="tab" aria-selected="true">
+          Por Número de Pedido
+        </button>
+        <button type="button" class="bot-tab" data-bot-mode="by_tracking" role="tab" aria-selected="false">
+          Por Número de Tracking
+        </button>
+      </div>
+
+      <form id="botTrackForm" novalidate>
+        <input type="hidden" id="botModeInput" value="by_order">
+
+        <div id="botOrderFields" class="bot-fields-grid">
+          <div>
+            <label for="botOrderNumber" class="bot-label">Número de pedido *</label>
+            <input type="text" id="botOrderNumber" class="bot-input" placeholder="Ej: #1245 o 1245">
+          </div>
+          <div>
+            <label for="botVerification" class="bot-label">Correo o últimos 4 dígitos de tu teléfono *</label>
+            <input type="text" id="botVerification" class="bot-input" placeholder="Ej: tu@correo.com o 6262">
+          </div>
+        </div>
+
+        <div id="botTrackingFields" class="bot-fields-grid" style="display:none;">
+          <div>
+            <label for="botTrackingNumber" class="bot-label">Número de seguimiento (Tracking) *</label>
+            <input type="text" id="botTrackingNumber" class="bot-input" placeholder="Ej: 774829103847 (FedEx, UPS, USPS...)">
+          </div>
+          <div>
+            <label for="botTrackingVerify" class="bot-label">Correo o últimos 4 dígitos del teléfono (opcional)</label>
+            <input type="text" id="botTrackingVerify" class="bot-input" placeholder="Para mostrar dirección exacta de recogida">
+          </div>
+        </div>
+
+        <p id="botError" class="bot-error" role="alert" style="display:none;"></p>
+
+        <div class="bot-actions">
+          <button type="submit" id="botSubmitBtn" class="bot-btn bot-btn-gold">
+            Consultar Estado de mi Envío →
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Results Container -->
+    <div id="botResultsWrap" style="display:none;"></div>
+
+    <!-- Direct Support Card with Marta -->
+    <div class="bot-help-bar">
+      <div>
+        <strong>¿Prefieres consultarlo por WhatsApp?</strong>
+        <p>Nuestra asistente <strong>Marta</strong> te informa al instante dónde está tu paquete o qué llevar para retirarlo.</p>
+      </div>
+      <a href="https://wa.me/15026980759?text=Hola%20Marta%2C%20quisiera%20consultar%20el%20estado%20de%20mi%20pedido." target="_blank" rel="noopener noreferrer" class="bot-btn bot-btn-navy bot-btn-auto">
+        Consultar con Marta en WhatsApp →
+      </a>
+    </div>
+
+  </div>
+</section>
+
+<script>
+(function() {
+  var API_URL = 'https://la-bonita-crm.vercel.app/api/storefront/track-order';
+
+  function escHtml(s) {
+    return String(s || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function fmtDate(iso) {
+    if (!iso) return 'Por confirmar por la paquetería';
+    try {
+      var d = new Date(iso);
+      if (isNaN(d.getTime())) return String(iso).slice(0, 10);
+      return d.toLocaleDateString('es-US', { year: 'numeric', month: 'short', day: 'numeric' });
+    } catch (e) {
+      return String(iso).slice(0, 10);
+    }
+  }
+
+  function renderResults(data) {
+    var wrap = document.getElementById('botResultsWrap');
+    var shipments = (data && data.shipments) || [];
+    if (!shipments.length) {
+      wrap.style.display = 'none';
+      return;
+    }
+
+    var stepsLabels = ['Confirmado', 'Guía lista', 'En tránsito', 'Listo / En reparto', 'Entregado / Retirado'];
+    var html = '';
+
+    shipments.forEach(function(s) {
+      var step = Number(s.progressStep || 2);
+      var isReady = Boolean(s.readyForPickup);
+      var isDone = Boolean(s.pickedUpOrDelivered);
+      var isExc = s.statusCode === 'exception';
+
+      var badgeCls = isDone
+        ? 'bot-badge-done'
+        : isReady
+          ? 'bot-badge-ready'
+          : isExc
+            ? 'bot-badge-exc'
+            : 'bot-badge-transit';
+
+      html += '<div class="bot-card bot-result-card">';
+      html += '  <div class="bot-res-header">';
+      html += '    <div>';
+      html += '      <span class="bot-order-tag">PEDIDO ' + escHtml(data.orderNumber || '') + '</span>';
+      html += '      <h2 class="bot-status-title">' + escHtml(s.statusTitle) + '</h2>';
+      html += '    </div>';
+      html += '    <span class="bot-badge ' + badgeCls + '">' + escHtml(s.statusBadge) + '</span>';
+      html += '  </div>';
+
+      // Progress Bar
+      html += '  <div class="bot-stepper">';
+      for (var i = 0; i < stepsLabels.length; i++) {
+        var idx = i + 1;
+        var stCls = idx < step ? 'is-done' : (idx === step ? 'is-current' : '');
+        html += '    <div class="bot-step ' + stCls + '">';
+        html += '      <div class="bot-step-dot">' + (idx <= step ? '✓' : idx) + '</div>';
+        html += '      <span>' + stepsLabels[i] + '</span>';
+        html += '    </div>';
+      }
+      html += '  </div>';
+
+      if (s.exceptionReason) {
+        html += '  <div class="bot-alert-exc">';
+        html += '    <strong>⚠️ Aviso de transporte:</strong> ' + escHtml(s.exceptionReason);
+        html += '  </div>';
+      }
+
+      // Pickup Point Card (Walgreens / Dollar General / Authorized Location)
+      if (s.isPickupPoint) {
+        html += '  <div class="bot-pickup-box ' + (isReady ? 'is-ready-highlight' : '') + '">';
+        html += '    <div class="bot-pickup-head">';
+        html += '      <strong>📍 Modalidad Punto de Recogida Autorizado (' + escHtml(s.pickupFacilityBrand || 'Sucursal') + ')</strong>';
+        html += '      <span class="bot-pickup-pill">' + (isDone ? '✓ Paquete ya retirado' : (isReady ? '¡Disponible para retirar hoy!' : 'En ruta al punto de recogida')) + '</span>';
+        html += '    </div>';
+        if (s.pickupAddressFull) {
+          var mapsUrl = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(s.pickupAddressFull);
+          html += '    <p class="bot-pickup-addr"><strong>Dirección de recogida:</strong> ' + escHtml(s.pickupAddressFull) + '</p>';
+          html += '    <a href="' + mapsUrl + '" target="_blank" rel="noopener noreferrer" class="bot-maps-link">Abrir ubicación en Google Maps →</a>';
+        } else if (s.pickupAddressMaskedHint) {
+          html += '    <p class="bot-pickup-addr">' + escHtml(s.pickupAddressMaskedHint) + '</p>';
+        }
+        if (!isDone && s.pickupInstructions && s.pickupInstructions.length) {
+          html += '    <div class="bot-pickup-reqs">';
+          html += '      <strong>🪪 Requisitos obligatorios para retirar tu paquete:</strong>';
+          html += '      <ul>';
+          s.pickupInstructions.forEach(function(inst) {
+            html += '        <li>' + escHtml(inst) + '</li>';
+          });
+          html += '      </ul>';
+          html += '    </div>';
+        }
+        html += '  </div>';
+      }
+
+      // Info Grid
+      html += '  <div class="bot-meta-grid">';
+      html += '    <div class="bot-meta-item"><small>Paquetería</small><strong>' + escHtml(s.carrier || 'Envío Asegurado') + '</strong></div>';
+      html += '    <div class="bot-meta-item"><small>Número de seguimiento</small><strong>' + (s.trackingNumber ? escHtml(s.trackingNumber) : 'Asignando guía') + '</strong>' + (s.trackingUrl ? ' <a href="' + escHtml(s.trackingUrl) + '" target="_blank" rel="noopener noreferrer" class="bot-ext-link">Ver en carrier ↗</a>' : '') + '</div>';
+      html += '    <div class="bot-meta-item"><small>Fecha de envío</small><strong>' + fmtDate(s.shippedAt) + '</strong></div>';
+      html += '    <div class="bot-meta-item"><small>Última ubicación registrada</small><strong>' + escHtml(s.lastLocation || 'En actualización') + '</strong></div>';
+      html += '    <div class="bot-meta-item"><small>' + (isDone ? 'Fecha de entrega / retiro' : 'Llegada estimada') + '</small><strong>' + (isDone && s.deliveredAt ? fmtDate(s.deliveredAt) : fmtDate(s.estimatedDeliveryAt)) + '</strong></div>';
+      if (s.lastEventMessage) {
+        html += '    <div class="bot-meta-item"><small>Último reporte</small><strong>' + escHtml(s.lastEventMessage) + '</strong></div>';
+      }
+      html += '  </div>';
+
+      html += '</div>';
+    });
+
+    wrap.innerHTML = html;
+    wrap.style.display = 'block';
+    wrap.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  document.addEventListener('DOMContentLoaded', function() {
+    var modeTabs = document.querySelectorAll('[data-bot-mode]');
+    var modeInput = document.getElementById('botModeInput');
+    var orderFields = document.getElementById('botOrderFields');
+    var trackingFields = document.getElementById('botTrackingFields');
+    var errEl = document.getElementById('botError');
+    var btn = document.getElementById('botSubmitBtn');
+
+    function setMode(mode) {
+      modeInput.value = mode;
+      modeTabs.forEach(function(t) {
+        var active = t.getAttribute('data-bot-mode') === mode;
+        t.classList.toggle('is-active', active);
+        t.setAttribute('aria-selected', active ? 'true' : 'false');
+      });
+      orderFields.style.display = mode === 'by_order' ? 'grid' : 'none';
+      trackingFields.style.display = mode === 'by_tracking' ? 'grid' : 'none';
+      errEl.style.display = 'none';
+    }
+
+    modeTabs.forEach(function(t) {
+      t.addEventListener('click', function() {
+        setMode(t.getAttribute('data-bot-mode'));
+      });
+    });
+
+    // Pre-fill from URL params (?order=1234 or ?tracking=...)
+    var params = new URLSearchParams(window.location.search || '');
+    if (params.get('tracking')) {
+      setMode('by_tracking');
+      document.getElementById('botTrackingNumber').value = params.get('tracking');
+    } else if (params.get('order')) {
+      setMode('by_order');
+      document.getElementById('botOrderNumber').value = params.get('order');
+    }
+
+    function executeLookup(payload) {
+      errEl.style.display = 'none';
+      btn.disabled = true;
+      btn.textContent = 'Consultando estado en vivo...';
+
+      fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      })
+        .then(function(r) {
+          return r.json().then(function(j) { return { ok: r.ok, data: j }; });
+        })
+        .then(function(res) {
+          if (!res.ok || !res.data || !res.data.ok) {
+            errEl.textContent = (res.data && res.data.error) || 'No pudimos consultar tu envío. Verifica los datos.';
+            errEl.style.display = 'block';
+            document.getElementById('botResultsWrap').style.display = 'none';
+            return;
+          }
+          renderResults(res.data);
+        })
+        .catch(function() {
+          errEl.textContent = 'Error de conexión. Intenta nuevamente en unos segundos.';
+          errEl.style.display = 'block';
+        })
+        .finally(function() {
+          btn.disabled = false;
+          btn.textContent = 'Consultar Estado de mi Envío →';
+        });
+    }
+
+    // Logged-in customer 1-tap order chips
+    document.querySelectorAll('[data-quick-order]').forEach(function(chip) {
+      chip.addEventListener('click', function() {
+        var ord = chip.getAttribute('data-quick-order') || '';
+        var em = chip.getAttribute('data-quick-email') || '';
+        setMode('by_order');
+        document.getElementById('botOrderNumber').value = ord;
+        document.getElementById('botVerification').value = em;
+        executeLookup({ mode: 'by_order', orderNumber: ord, verification: em });
+      });
+    });
+
+    var form = document.getElementById('botTrackForm');
+    if (form) {
+      form.addEventListener('submit', function(e) {
+        e.preventDefault();
+        var mode = modeInput.value;
+        if (mode === 'by_tracking') {
+          executeLookup({
+            mode: 'by_tracking',
+            trackingNumber: document.getElementById('botTrackingNumber').value,
+            verification: document.getElementById('botTrackingVerify').value
+          });
+        } else {
+          executeLookup({
+            mode: 'by_order',
+            orderNumber: document.getElementById('botOrderNumber').value,
+            verification: document.getElementById('botVerification').value
+          });
+        }
+      });
+    }
+  });
+})();
+</script>
+
+<style>
+  .bot-wrapper {
+    background: #F6F3EC; padding: 38px 16px 72px; min-height: 76vh;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #16181D;
+  }
+  .bot-container { max-width: 860px; margin: 0 auto; }
+  .bot-hero { text-align: center; margin-bottom: 24px; }
+  .bot-eyebrow {
+    display: inline-block; font-size: 11px; letter-spacing: 0.18em; font-weight: 700;
+    color: #8A6516; background: rgba(201,162,77,0.16); border: 1px solid rgba(201,162,77,0.42);
+    padding: 6px 14px; border-radius: 999px; margin-bottom: 12px;
+  }
+  .bot-title {
+    font-family: Georgia, serif; font-size: clamp(28px, 5vw, 42px); color: #08195B;
+    margin: 0 0 10px; font-weight: 700;
+  }
+  .bot-title span { color: #9E761E; }
+  .bot-subtitle { max-width: 650px; margin: 0 auto; font-size: 15px; line-height: 1.55; color: #4A4F5C; }
+  .bot-card {
+    background: #FFFFFF; border: 1px solid #E6DEC8; border-radius: 20px;
+    padding: clamp(20px, 4vw, 30px); box-shadow: 0 12px 32px rgba(8,25,91,0.06); margin-bottom: 20px;
+  }
+  .bot-account-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin-bottom: 12px; font-size: 13px; color: #08195B; }
+  .bot-account-head span { color: #646A78; }
+  .bot-account-orders { display: flex; flex-wrap: wrap; gap: 10px; }
+  .bot-order-chip {
+    border: 1.5px solid #E2C275; background: #FAF7EF; border-radius: 12px;
+    padding: 10px 14px; cursor: pointer; text-align: left; display: flex; flex-direction: column; gap: 2px;
+  }
+  .bot-order-chip strong { color: #08195B; font-size: 14px; }
+  .bot-order-chip span { color: #525866; font-size: 12px; }
+  .bot-tabs {
+    display: inline-flex; background: #F5F2E9; padding: 5px; border-radius: 12px; margin-bottom: 18px; gap: 6px;
+  }
+  .bot-tab {
+    border: none; background: transparent; padding: 9px 16px; border-radius: 9px;
+    font-size: 13px; font-weight: 700; color: #4A4F5C; cursor: pointer;
+  }
+  .bot-tab.is-active { background: #08195B; color: #FAF5E8; }
+  .bot-fields-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+  .bot-label { display: block; font-size: 13px; font-weight: 700; color: #08195B; margin-bottom: 6px; }
+  .bot-input {
+    width: 100%; padding: 13px 14px; font-size: 16px; border: 1.5px solid #D6CFC0;
+    border-radius: 12px; background: #FCFBF8; box-sizing: border-box;
+  }
+  .bot-input:focus { outline: none; border-color: #08195B; background: #FFFFFF; }
+  .bot-error {
+    margin: 14px 0 0; padding: 12px 14px; border-radius: 10px; background: #FEF2F2;
+    border: 1px solid #FECACA; color: #991B1B; font-size: 13px; font-weight: 600;
+  }
+  .bot-actions { margin-top: 18px; }
+  .bot-btn {
+    display: inline-flex; align-items: center; justify-content: center; width: 100%;
+    padding: 15px 22px; border-radius: 12px; font-size: 15px; font-weight: 700;
+    text-decoration: none; border: none; cursor: pointer; box-sizing: border-box;
+  }
+  .bot-btn-gold { background: linear-gradient(135deg, #D5B254, #B68C2A); color: #08195B; }
+  .bot-btn-navy { background: #08195B; color: #FAF5E8; }
+  .bot-btn-auto { width: auto; padding: 12px 18px; font-size: 13px; white-space: nowrap; }
+  .bot-res-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 20px; }
+  .bot-order-tag { font-size: 11px; font-weight: 800; letter-spacing: 0.14em; color: #8A6516; }
+  .bot-status-title { margin: 4px 0 0; font-size: 22px; color: #08195B; font-family: Georgia, serif; }
+  .bot-badge { padding: 6px 14px; border-radius: 999px; font-size: 12px; font-weight: 800; }
+  .bot-badge-transit { background: #EFF6FF; color: #1E40AF; border: 1px solid #BFDBFE; }
+  .bot-badge-ready { background: #FEF3C7; color: #92400E; border: 1px solid #F59E0B; }
+  .bot-badge-done { background: #ECFDF5; color: #065F46; border: 1px solid #A7F3D0; }
+  .bot-badge-exc { background: #FEF2F2; color: #991B1B; border: 1px solid #FECACA; }
+  .bot-stepper { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 22px; }
+  .bot-step { text-align: center; font-size: 11px; color: #8A909E; font-weight: 600; }
+  .bot-step-dot {
+    width: 30px; height: 30px; margin: 0 auto 6px; border-radius: 50%;
+    background: #EFECE3; color: #7C8290; display: flex; align-items: center; justify-content: center; font-weight: 800;
+  }
+  .bot-step.is-done .bot-step-dot { background: #08195B; color: #E2C275; }
+  .bot-step.is-current .bot-step-dot { background: #D5B254; color: #08195B; box-shadow: 0 0 0 4px rgba(213,178,84,0.25); }
+  .bot-step.is-done, .bot-step.is-current { color: #08195B; }
+  .bot-alert-exc {
+    background: #FEF2F2; border: 1px solid #FECACA; color: #991B1B; padding: 14px;
+    border-radius: 12px; font-size: 13.5px; margin-bottom: 18px;
+  }
+  .bot-pickup-box {
+    background: #FAF9F5; border: 1.5px solid #E2C275; border-radius: 16px; padding: 18px; margin-bottom: 20px;
+  }
+  .bot-pickup-box.is-ready-highlight { background: #FFFBEB; border-color: #D97706; }
+  .bot-pickup-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; color: #08195B; font-size: 14px; }
+  .bot-pickup-pill { background: #08195B; color: #FAF5E8; font-size: 11px; font-weight: 700; padding: 4px 11px; border-radius: 999px; }
+  .bot-pickup-addr { margin: 8px 0; font-size: 14px; color: #262A34; }
+  .bot-maps-link { display: inline-block; font-size: 13px; font-weight: 700; color: #08195B; text-decoration: underline; margin-bottom: 12px; }
+  .bot-pickup-reqs { background: #FFFFFF; border-radius: 12px; padding: 14px; border: 1px solid #EAE4D3; font-size: 13px; }
+  .bot-pickup-reqs ul { margin: 8px 0 0; padding-left: 18px; line-height: 1.55; color: #3A3F4B; }
+  .bot-meta-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+  .bot-meta-item { background: #FAF9F5; border: 1px solid #ECE7D8; border-radius: 12px; padding: 12px 14px; }
+  .bot-meta-item small { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: #6B7280; margin-bottom: 4px; }
+  .bot-meta-item strong { font-size: 14px; color: #08195B; word-break: break-word; }
+  .bot-ext-link { display: inline-block; margin-left: 6px; font-size: 12px; font-weight: 700; color: #9E761E; }
+  .bot-help-bar {
+    background: #FFFFFF; border: 1px solid #E6DEC8; border-radius: 18px; padding: 18px 22px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px;
+  }
+  .bot-help-bar strong { color: #08195B; font-size: 15px; }
+  .bot-help-bar p { margin: 4px 0 0; font-size: 13px; color: #525866; }
+  @media (max-width: 600px) {
+    .bot-stepper { font-size: 10px; }
+    .bot-btn-auto { width: 100%; }
+  }
+</style>
+
+{% schema %}
+{
+  "name": "Rastrea tu Pedido",
+  "settings": []
+}
+{% endschema %}

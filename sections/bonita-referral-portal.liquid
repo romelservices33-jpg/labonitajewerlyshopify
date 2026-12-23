@@ -1,99 +1,233 @@
 {{ 'editorial-luxury.css' | asset_url | stylesheet_tag }}
 
-<section class="brp-wrapper" id="bonitaCollabsApplication" aria-label="Solicitud Programa de Afiliados — Shopify Collabs">
+<section class="brp-wrapper" id="bonitaCollabsApplication" aria-label="Programa Oficial de Colaboradores — Shopify Collabs">
   <div class="brp-container">
 
     <header class="brp-hero">
-      <span class="brp-eyebrow">PROGRAMA OFICIAL DE AFILIADOS · SHOPIFY COLLABS</span>
-      <h1 class="brp-title">Únete a <span>La Bonita Jewelry</span></h1>
+      <span class="brp-eyebrow">PROGRAMA OFICIAL DE COLABORADORES · SHOPIFY COLLABS</span>
+      <h1 class="brp-title">Colabora con <span>La Bonita Jewelry</span></h1>
       <p class="brp-subtitle">
-        Genera ingresos recomendando joyas de <strong>oro sólido 10K, 14K y 18K</strong> en Estados Unidos, sin invertir dinero ni encargarte de envíos. Déjanos tus datos y nuestro equipo te enviará tu invitación oficial de <strong>Shopify Collabs</strong> directamente a tu correo.
+        Genera ingresos compartiendo joyas reales de <strong>oro sólido 10K, 14K y 18K</strong> en Estados Unidos y Puerto Rico, sin invertir dinero ni encargarte de envíos. Todo funciona mediante <strong>Shopify Collabs</strong> de forma fácil, segura y transparente.
       </p>
+
+      <!-- 3 Navigation Tabs: Solicitar · Guía Fácil · Kit Promocional -->
+      <nav class="bc-tabs" role="tablist" aria-label="Secciones para colaboradores">
+        <button type="button" class="bc-tab is-active" data-bc-tab="registro" role="tab" aria-selected="true">
+          1. Solicitar Invitación
+        </button>
+        <button type="button" class="bc-tab" data-bc-tab="guia" role="tab" aria-selected="false">
+          2. Guía Paso a Paso
+        </button>
+        <button type="button" class="bc-tab" data-bc-tab="kit" role="tab" aria-selected="false">
+          3. Textos &amp; Materiales
+        </button>
+      </nav>
     </header>
 
-    <!-- APPLICATION FORM CARD -->
-    <div id="bcFormCard" class="brp-card">
-      <div class="brp-section-head">
-        <h2>Solicitud de ingreso</h2>
-        <p>Completa tus datos en menos de 1 minuto. Las invitaciones se envían de forma manual desde nuestro equipo oficial en Shopify Collabs.</p>
-      </div>
-
-      <form id="bcCollabsForm" autocomplete="on" novalidate>
-        <div class="brp-form-grid">
-          <div>
-            <label for="bcName" class="brp-label">Nombre completo *</label>
-            <input type="text" id="bcName" class="brp-input" placeholder="Ej: María López" required>
-          </div>
-          <div>
-            <label for="bcEmail" class="brp-label">Correo electrónico *</label>
-            <input type="email" id="bcEmail" class="brp-input" placeholder="Ej: maria@correo.com" required>
-            <span class="bc-field-hint">Indispensable: aquí te llegará tu invitación oficial de Shopify Collabs.</span>
-          </div>
-          <div>
-            <label for="bcPhone" class="brp-label">WhatsApp / Teléfono *</label>
-            <input type="tel" id="bcPhone" class="brp-input" placeholder="Ej: 502-555-1234" required>
-          </div>
-          <div>
-            <label for="bcSocial" class="brp-label">Instagram, TikTok o Facebook *</label>
-            <input type="text" id="bcSocial" class="brp-input" placeholder="Ej: @marialopez" required>
-          </div>
-          <div>
-            <label for="bcAudience" class="brp-label">Seguidores aprox. en EE. UU. (opcional)</label>
-            <input type="text" id="bcAudience" class="brp-input" placeholder="Ej: 5,000 seguidores (80% en EE. UU.)">
-          </div>
-          <div>
-            <label for="bcPayout" class="brp-label">Método de cobro preferido (opcional)</label>
-            <input type="text" id="bcPayout" class="brp-input" placeholder="Ej: Zelle, PayPal o banco">
-          </div>
+    <!-- =========================================================
+         TAB 1: ULTRA-SIMPLE MOBILE APPLICATION FORM (30 SECONDS)
+         ========================================================= -->
+    <div id="bcPanelRegistro" class="bc-panel">
+      <div id="bcFormCard" class="brp-card">
+        <div class="brp-section-head">
+          <div class="bc-time-badge">⏱ Toma menos de 30 segundos · Sin conocimientos técnicos</div>
+          <h2>Recibe tu invitación oficial de Shopify Collabs</h2>
+          <p>Solo escribe tus 3 datos básicos. Nosotros te enviamos la invitación a tu correo y te avisamos por WhatsApp con instrucciones súper sencillas.</p>
         </div>
 
-        <p id="bcError" class="brp-error" role="alert" style="display:none;"></p>
+        <form id="bcCollabsForm" autocomplete="on" novalidate>
+          <div class="bc-simple-stack">
+            <div>
+              <label for="bcName" class="brp-label">1. Tu nombre y apellido *</label>
+              <input type="text" id="bcName" class="brp-input" placeholder="Ej: María López" autocomplete="name" required>
+            </div>
 
-        <div class="brp-auth-actions">
-          <button type="submit" id="bcSubmitBtn" class="brp-btn brp-btn-gold">
-            Enviar Solicitud para Shopify Collabs →
+            <div>
+              <label for="bcEmail" class="brp-label">2. Tu correo electrónico *</label>
+              <input type="email" id="bcEmail" class="brp-input" inputmode="email" autocapitalize="off" spellcheck="false" placeholder="Ej: maria@gmail.com" autocomplete="email" required>
+              <span class="bc-field-hint">Aquí llegará tu botón oficial de <strong>Shopify Collabs</strong>. Revisa que esté bien escrito.</span>
+              <button type="button" id="bcEmailSuggestion" class="bc-typo-fix" style="display:none;"></button>
+            </div>
+
+            <div>
+              <label for="bcPhone" class="brp-label">3. Tu número de WhatsApp (EE. UU. / PR) *</label>
+              <input type="tel" id="bcPhone" class="brp-input" inputmode="tel" placeholder="Ej: (502) 555-1234" autocomplete="tel" required>
+              <span class="bc-field-hint">Te avisaremos por WhatsApp apenas enviemos tu invitación y Marta podrá ayudarte si tienes dudas.</span>
+            </div>
+
+            <div>
+              <label class="brp-label">4. ¿Dónde te gustaría compartir nuestras joyas?</label>
+              <div class="bc-channel-pills" id="bcChannelPills">
+                <button type="button" class="bc-pill is-selected" data-channel="whatsapp">WhatsApp / Contactos</button>
+                <button type="button" class="bc-pill" data-channel="instagram">Instagram</button>
+                <button type="button" class="bc-pill" data-channel="tiktok">TikTok</button>
+                <button type="button" class="bc-pill" data-channel="facebook">Facebook</button>
+              </div>
+              <input type="hidden" id="bcPrimaryChannel" value="whatsapp">
+              <input type="text" id="bcSocial" class="brp-input bc-mt-8" placeholder="Opcional: Tu @usuario o nombre de página (si tienes)">
+            </div>
+          </div>
+
+          <p id="bcError" class="brp-error" role="alert" style="display:none;"></p>
+
+          <div class="brp-auth-actions">
+            <button type="submit" id="bcSubmitBtn" class="brp-btn brp-btn-gold">
+              Recibir mi Invitación de Shopify Collabs →
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- SUCCESS CONFIRMATION CARD + DIRECT JUMP TO GUIDE -->
+      <div id="bcSuccessCard" class="brp-card bc-success-card" style="display:none;">
+        <div class="bc-success-icon">✓</div>
+        <h2 id="bcSuccessTitle">¡Listo! Recibimos tus datos</h2>
+        <p id="bcSuccessText" class="bc-success-copy">
+          Te enviaremos tu invitación oficial de <strong>Shopify Collabs</strong> a tu correo y te avisaremos por WhatsApp.
+        </p>
+        <div class="bc-success-meta">
+          <span><strong>Correo registrado:</strong> <em id="bcConfirmEmail">—</em></span>
+          <span><strong>WhatsApp registrado:</strong> <em id="bcConfirmPhone">—</em></span>
+        </div>
+        <div class="bc-success-actions">
+          <button type="button" id="bcGoToGuideBtn" class="brp-btn brp-btn-gold">
+            Ver cómo aceptar la invitación en 3 pasos →
+          </button>
+          <button type="button" id="bcGoToKitBtn" class="brp-btn brp-btn-navy">
+            Ver textos y catálogos listos →
           </button>
         </div>
-      </form>
+      </div>
+
+      <!-- 3 VISUAL SUMMARY BENEFITS -->
+      <div class="bc-steps-grid">
+        <div class="bc-step-card">
+          <span class="bc-step-num">1</span>
+          <h3>Cero inversión</h3>
+          <p>No compras inventario ni empacas nada. Solo recomiendas joyas certificadas con tu enlace oficial.</p>
+        </div>
+        <div class="bc-step-card">
+          <span class="bc-step-num">2</span>
+          <h3>Respaldo Shopify Collabs</h3>
+          <p>Plataforma oficial de Shopify donde ves tus visitas, ventas reales, estadísticas y cobros automáticos.</p>
+        </div>
+        <div class="bc-step-card">
+          <span class="bc-step-num">3</span>
+          <h3>Marta te acompaña 24/7</h3>
+          <p>Si nunca has usado Shopify Collabs, nuestra asistente Marta te guía paso a paso desde tu WhatsApp.</p>
+        </div>
+      </div>
     </div>
 
-    <!-- SUCCESS CONFIRMATION CARD -->
-    <div id="bcSuccessCard" class="brp-card bc-success-card" style="display:none;">
-      <div class="bc-success-icon">✓</div>
-      <h2 id="bcSuccessTitle">¡Recibimos tu solicitud!</h2>
-      <p id="bcSuccessText" class="bc-success-copy">
-        Nuestro equipo revisará tus datos y te enviará tu invitación oficial de <strong>Shopify Collabs</strong> a tu correo electrónico.
-      </p>
-      <div class="bc-success-meta">
-        <span><strong>Correo registrado:</strong> <em id="bcConfirmEmail">—</em></span>
-        <span><strong>Teléfono / WhatsApp:</strong> <em id="bcConfirmPhone">—</em></span>
-      </div>
-      <div class="bc-success-actions">
-        <a href="https://wa.me/15026980759?text=Hola%20La%20Bonita%20Jewelry%2C%20acabo%20de%20enviar%20mi%20solicitud%20para%20Shopify%20Collabs." target="_blank" rel="noopener noreferrer" class="brp-btn brp-btn-navy">
-          Escribir por WhatsApp →
-        </a>
-        <a href="/" class="brp-btn brp-btn-outline">
-          Volver a la tienda
-        </a>
+    <!-- =========================================================
+         TAB 2: INTERACTIVE STEP-BY-STEP GUIDE + TUTORIAL
+         ========================================================= -->
+    <div id="bcPanelGuia" class="bc-panel" style="display:none;">
+      <div class="brp-card">
+        <div class="brp-section-head">
+          <div class="bc-time-badge">📘 Guía Interactiva para Principiantes</div>
+          <h2>Cómo activar tu cuenta de Shopify Collabs en 2 minutos</h2>
+          <p>Sigue estos 4 pasos sencillos desde tu celular cuando te avisemos que enviamos tu invitación.</p>
+        </div>
+
+        {% if section.settings.tutorial_video_url != blank %}
+          <div class="bc-video-box">
+            <video controls playsinline preload="metadata" class="bc-video-player">
+              <source src="{{ section.settings.tutorial_video_url }}" type="video/mp4">
+            </video>
+          </div>
+        {% endif %}
+
+        <div class="bc-guide-steps">
+          <div class="bc-guide-item">
+            <div class="bc-guide-badge">PASO 1</div>
+            <div class="bc-guide-body">
+              <h3>Abre el correo de invitación</h3>
+              <p>Entra a tu correo electrónico y busca <strong>"Shopify Collabs"</strong> o <strong>"La Bonita Jewelry"</strong>. <em>Consejo: si no aparece en la bandeja principal, revisa la pestaña <strong>Promociones</strong> o <strong>Spam</strong>.</em></p>
+            </div>
+          </div>
+
+          <div class="bc-guide-item">
+            <div class="bc-guide-badge">PASO 2</div>
+            <div class="bc-guide-body">
+              <h3>Toca el botón negro &ldquo;Accept invitation&rdquo;</h3>
+              <p>Dentro del correo verás un botón oscuro que dice <strong>Accept invitation</strong> (Aceptar invitación). Tócalo y escribe el <strong>mismo correo</strong> con el que te registraste aquí para crear tu acceso gratuito de creador (no necesitas tener tienda ni pagar nada).</p>
+            </div>
+          </div>
+
+          <div class="bc-guide-item">
+            <div class="bc-guide-badge">PASO 3</div>
+            <div class="bc-guide-body">
+              <h3>Copia tu enlace personal y código</h3>
+              <p>Al entrar a tu panel de <strong>Shopify Collabs</strong>, verás inmediatamente el logo de <strong>La Bonita Jewelry</strong> y un botón que dice <strong>Copy link</strong> (Copiar enlace). Todo cliente que entre con ese enlace y compre queda registrado a tu nombre automáticamente.</p>
+            </div>
+          </div>
+
+          <div class="bc-guide-item">
+            <div class="bc-guide-badge">PASO 4</div>
+            <div class="bc-guide-body">
+              <h3>Activa dónde recibir tu dinero (Payouts)</h3>
+              <p>En el menú de Shopify Collabs toca <strong>Payouts / Pagos</strong> y conecta tu cuenta bancaria o PayPal una sola vez. Así Shopify te deposita tus comisiones de manera directa y segura.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="bc-help-banner">
+          <div>
+            <strong>¿Te trabaste o te sale algo en inglés que no entiendes?</strong>
+            <p>Mándale captura de pantalla a Marta por WhatsApp y te dice exactamente dónde tocar.</p>
+          </div>
+          <a href="https://wa.me/15026980759?text=Hola%20Marta%2C%20necesito%20ayuda%20paso%20a%20paso%20para%20activar%20mi%20invitaci%C3%B3n%20de%20Shopify%20Collabs." target="_blank" rel="noopener noreferrer" class="brp-btn brp-btn-navy bc-btn-compact">
+            Pedir ayuda a Marta por WhatsApp →
+          </a>
+        </div>
       </div>
     </div>
 
-    <!-- 3 SIMPLE STEPS / BENEFITS -->
-    <div class="bc-steps-grid">
-      <div class="bc-step-card">
-        <span class="bc-step-num">1</span>
-        <h3>Envías tus datos</h3>
-        <p>Solo necesitas tu nombre, correo electrónico, WhatsApp y tus redes sociales.</p>
-      </div>
-      <div class="bc-step-card">
-        <span class="bc-step-num">2</span>
-        <h3>Invitación oficial</h3>
-        <p>Nuestro equipo te da de alta manualmente en <strong>Shopify Collabs</strong> y te enviamos la invitación a tu correo.</p>
-      </div>
-      <div class="bc-step-card">
-        <span class="bc-step-num">3</span>
-        <h3>Compartes y ganas</h3>
-        <p>Nosotros nos encargamos del cobro, la garantía de por vida y los envíos asegurados por FedEx.</p>
+    <!-- =========================================================
+         TAB 3: PROMO MATERIALS, SCRIPTS & HOW TO SELL
+         ========================================================= -->
+    <div id="bcPanelKit" class="bc-panel" style="display:none;">
+      <div class="brp-card">
+        <div class="brp-section-head">
+          <div class="bc-time-badge">🎬 Materiales Listos para Copiar y Publicar</div>
+          <h2>Cómo empezar a recomendar y generar ingresos hoy</h2>
+          <p>Una vez tengas tu enlace oficial de <strong>Shopify Collabs</strong>, pégalo al final de cualquiera de estos mensajes probados en tus Estados de WhatsApp, Historias de Instagram, Facebook o TikTok.</p>
+        </div>
+
+        <div class="bc-scripts-grid">
+          <div class="bc-script-card">
+            <span class="bc-script-tag">🔥 Más efectivo en Estados de WhatsApp y Facebook</span>
+            <h3>Financiamiento desde $0 inicial (Con o sin crédito)</h3>
+            <p id="bcScript1" class="bc-script-text">¿Sabías que puedes estrenar cadenas cubanas, anillos y pulseras de ORO SÓLIDO 10K y 14K certificado pagando poco a poco desde $0 de inicial? ✨ En La Bonita Jewelry tienen Affirm, Klarna, Afterpay y opciones sin crédito, con envío asegurado a todo EE. UU. y Puerto Rico. Mira el catálogo oficial aquí 👇 [PEGA AQUÍ TU LINK DE COLLABS]</p>
+            <button type="button" class="bc-copy-btn" data-copy-target="bcScript1">Copiar mensaje</button>
+          </div>
+
+          <div class="bc-script-card">
+            <span class="bc-script-tag">💍 Ideal para parejas y regalos</span>
+            <h3>Anillos de Compromiso + Ajuste Gratis (&gt;$250)</h3>
+            <p id="bcScript2" class="bc-script-text">Si estás buscando anillo de compromiso, matrimonio o un regalo inolvidable en oro real garantizado de por vida 💍 En compras mayores a $250 el ajuste de talla a tu medida es GRATIS. Mira los modelos disponibles con peso real en gramos aquí 👇 [PEGA AQUÍ TU LINK DE COLLABS]</p>
+            <button type="button" class="bc-copy-btn" data-copy-target="bcScript2">Copiar mensaje</button>
+          </div>
+
+          <div class="bc-script-card">
+            <span class="bc-script-tag">⛓️ Alto ticket (Mayores comisiones)</span>
+            <h3>Cadenas Cubanas y Piezas VIP (-20% OFF &gt;$2,500)</h3>
+            <p id="bcScript3" class="bc-script-text">Oro sólido que nunca pierde su valor 🔥 Todas las cadenas cubanas y manillas de alto gramaje mayores a $2,500 tienen 20% de descuento directo hoy en La Bonita Jewelry + pago en cuotas con Affirm. Míralas aquí 👇 [PEGA AQUÍ TU LINK DE COLLABS]</p>
+            <button type="button" class="bc-copy-btn" data-copy-target="bcScript3">Copiar mensaje</button>
+          </div>
+        </div>
+
+        <div class="bc-collections-box">
+          <h3>Colecciones que más venden para recomendar:</h3>
+          <div class="bc-col-links">
+            <a href="/collections/cuban" target="_blank" class="bc-col-chip">⛓️ Cadenas Cubanas</a>
+            <a href="/collections/compromiso" target="_blank" class="bc-col-chip">💍 Compromiso y Matrimonio</a>
+            <a href="/collections/anillos" target="_blank" class="bc-col-chip">👑 Anillos de Oro</a>
+            <a href="/collections/dijes" target="_blank" class="bc-col-chip">✝️ Dijes y Medallas</a>
+            <a href="/collections/manillas" target="_blank" class="bc-col-chip">✨ Pulseras y Manillas</a>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -103,10 +237,151 @@
 <script>
 (function() {
   var API_URL = 'https://la-bonita-crm.vercel.app/api/referrals/public';
+  var SESSION_KEY = 'lbj_collabs_sid';
+  var sid = '';
+  try {
+    sid = sessionStorage.getItem(SESSION_KEY) || '';
+    if (!sid) {
+      sid = 'cs_' + Math.random().toString(36).slice(2, 11) + '_' + Date.now().toString(36);
+      sessionStorage.setItem(SESSION_KEY, sid);
+    }
+  } catch (e) {
+    sid = 'cs_' + Date.now();
+  }
+
+  var urlParams = new URLSearchParams(window.location.search || '');
+  var utmSource = urlParams.get('utm_source') || '';
+  var utmCampaign = urlParams.get('utm_campaign') || '';
+
+  function trackEvent(eventType, channel) {
+    try {
+      fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        keepalive: true,
+        body: JSON.stringify({
+          action: 'track_event',
+          sessionId: sid,
+          eventType: eventType,
+          primaryChannel: channel || '',
+          utmSource: utmSource,
+          utmCampaign: utmCampaign
+        })
+      }).catch(function() {});
+    } catch (e) {}
+  }
+
+  var COMMON_DOMAIN_TYPOS = {
+    'gmial.com': 'gmail.com',
+    'gmal.com': 'gmail.com',
+    'gamil.com': 'gmail.com',
+    'gmail.co': 'gmail.com',
+    'gmail.con': 'gmail.com',
+    'hotmial.com': 'hotmail.com',
+    'hotmal.com': 'hotmail.com',
+    'hotmail.con': 'hotmail.com',
+    'outlok.com': 'outlook.com',
+    'iclod.com': 'icloud.com',
+    'icloud.con': 'icloud.com',
+    'yaho.com': 'yahoo.com',
+    'yahoo.con': 'yahoo.com'
+  };
 
   document.addEventListener('DOMContentLoaded', function() {
+    trackEvent('page_view');
+
+    var tabs = document.querySelectorAll('[data-bc-tab]');
+    var panels = {
+      registro: document.getElementById('bcPanelRegistro'),
+      guia: document.getElementById('bcPanelGuia'),
+      kit: document.getElementById('bcPanelKit')
+    };
+
+    function switchTab(name) {
+      if (!panels[name]) return;
+      tabs.forEach(function(btn) {
+        var active = btn.getAttribute('data-bc-tab') === name;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-selected', active ? 'true' : 'false');
+      });
+      Object.keys(panels).forEach(function(k) {
+        if (panels[k]) panels[k].style.display = (k === name) ? 'block' : 'none';
+      });
+      if (name === 'guia') trackEvent('guide_view');
+      if (name === 'kit') trackEvent('kit_view');
+    }
+
+    tabs.forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        switchTab(btn.getAttribute('data-bc-tab'));
+      });
+    });
+
+    var initialTab = (urlParams.get('tab') || '').toLowerCase();
+    if (initialTab === 'guia' || initialTab === 'kit') {
+      switchTab(initialTab);
+    }
+
+    var goGuideBtn = document.getElementById('bcGoToGuideBtn');
+    if (goGuideBtn) goGuideBtn.addEventListener('click', function() { switchTab('guia'); });
+    var goKitBtn = document.getElementById('bcGoToKitBtn');
+    if (goKitBtn) goKitBtn.addEventListener('click', function() { switchTab('kit'); });
+
+    // Channel pills
+    var pills = document.querySelectorAll('.bc-pill');
+    var hiddenChannel = document.getElementById('bcPrimaryChannel');
+    pills.forEach(function(pill) {
+      pill.addEventListener('click', function() {
+        pills.forEach(function(p) { p.classList.remove('is-selected'); });
+        pill.classList.add('is-selected');
+        if (hiddenChannel) hiddenChannel.value = pill.getAttribute('data-channel') || 'whatsapp';
+      });
+    });
+
+    // Copy script buttons
+    document.querySelectorAll('.bc-copy-btn').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        var targetId = btn.getAttribute('data-copy-target');
+        var el = targetId ? document.getElementById(targetId) : null;
+        if (!el) return;
+        navigator.clipboard.writeText(el.textContent || '');
+        var prev = btn.textContent;
+        btn.textContent = '¡Texto copiado! ✓';
+        setTimeout(function() { btn.textContent = prev; }, 2000);
+      });
+    });
+
+    // Email typo helper
+    var emailInput = document.getElementById('bcEmail');
+    var typoBtn = document.getElementById('bcEmailSuggestion');
+    if (emailInput && typoBtn) {
+      emailInput.addEventListener('blur', function() {
+        var val = (emailInput.value || '').trim().toLowerCase();
+        var parts = val.split('@');
+        if (parts.length === 2 && COMMON_DOMAIN_TYPOS[parts[1]]) {
+          var fixed = parts[0] + '@' + COMMON_DOMAIN_TYPOS[parts[1]];
+          typoBtn.textContent = '¿Quisiste escribir ' + fixed + '? Toca aquí para corregirlo';
+          typoBtn.style.display = 'inline-block';
+          typoBtn.onclick = function() {
+            emailInput.value = fixed;
+            typoBtn.style.display = 'none';
+          };
+        } else {
+          typoBtn.style.display = 'none';
+        }
+      });
+    }
+
     var form = document.getElementById('bcCollabsForm');
     if (!form) return;
+
+    var formStarted = false;
+    form.addEventListener('focusin', function() {
+      if (!formStarted) {
+        formStarted = true;
+        trackEvent('form_start');
+      }
+    });
 
     form.addEventListener('submit', function(e) {
       e.preventDefault();
@@ -117,33 +392,27 @@
       var name = (document.getElementById('bcName').value || '').trim();
       var email = (document.getElementById('bcEmail').value || '').trim().toLowerCase();
       var phone = (document.getElementById('bcPhone').value || '').trim();
+      var primaryChannel = (document.getElementById('bcPrimaryChannel').value || 'whatsapp').trim();
       var socialHandle = (document.getElementById('bcSocial').value || '').trim();
-      var usAudience = (document.getElementById('bcAudience').value || '').trim();
-      var payoutMethod = (document.getElementById('bcPayout').value || '').trim();
 
       if (name.length < 2) {
-        errEl.textContent = 'Por favor escribe tu nombre completo.';
+        errEl.textContent = 'Por favor escribe tu nombre y apellido.';
         errEl.style.display = 'block';
         return;
       }
       if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-        errEl.textContent = 'Ingresa un correo electrónico válido para recibir tu invitación de Shopify Collabs.';
+        errEl.textContent = 'Escribe un correo electrónico válido para enviarte la invitación de Shopify Collabs.';
         errEl.style.display = 'block';
         return;
       }
-      if (phone.replace(/\D/g, '').length < 7) {
-        errEl.textContent = 'Ingresa un número de WhatsApp o teléfono válido.';
-        errEl.style.display = 'block';
-        return;
-      }
-      if (!socialHandle) {
-        errEl.textContent = 'Indícanos tu usuario o enlace de Instagram, TikTok o Facebook.';
+      if (phone.replace(/\D/g, '').length < 10) {
+        errEl.textContent = 'Escribe tu número de WhatsApp de 10 dígitos para avisarte cuando enviemos tu invitación.';
         errEl.style.display = 'block';
         return;
       }
 
       btn.disabled = true;
-      btn.textContent = 'Enviando solicitud...';
+      btn.textContent = 'Registrando tus datos...';
 
       fetch(API_URL, {
         method: 'POST',
@@ -153,9 +422,11 @@
           name: name,
           email: email,
           phone: phone,
+          primaryChannel: primaryChannel,
           socialHandle: socialHandle,
-          usAudience: usAudience,
-          payoutMethod: payoutMethod
+          sessionId: sid,
+          utmSource: utmSource,
+          utmCampaign: utmCampaign
         })
       })
         .then(function(r) {
@@ -171,23 +442,20 @@
           document.getElementById('bcFormCard').style.display = 'none';
           document.getElementById('bcConfirmEmail').textContent = email;
           document.getElementById('bcConfirmPhone').textContent = phone;
-          if (res.data.alreadyRequested) {
-            document.getElementById('bcSuccessTitle').textContent = 'Ya tenemos tu solicitud';
-            document.getElementById('bcSuccessText').textContent = res.data.message || 'Nuestro equipo te enviará tu invitación oficial de Shopify Collabs muy pronto.';
-          } else {
-            document.getElementById('bcSuccessTitle').textContent = '¡Recibimos tu solicitud, ' + name.split(/\s+/)[0] + '!';
-            document.getElementById('bcSuccessText').textContent = res.data.message || 'Nuestro equipo te enviará tu invitación oficial de Shopify Collabs a tu correo electrónico.';
-          }
+          document.getElementById('bcSuccessTitle').textContent = res.data.alreadyRequested
+            ? 'Ya tenemos tu solicitud registrada'
+            : '¡Listo, ' + name.split(/\s+/)[0] + '! Recibimos tus datos';
+          document.getElementById('bcSuccessText').textContent = res.data.message;
           document.getElementById('bcSuccessCard').style.display = 'block';
           document.getElementById('bonitaCollabsApplication').scrollIntoView({ behavior: 'smooth', block: 'start' });
         })
         .catch(function() {
-          errEl.textContent = 'Error de conexión. Intenta nuevamente en unos segundos.';
+          errEl.textContent = 'Error de conexión. Revisa tu internet e intenta de nuevo.';
           errEl.style.display = 'block';
         })
         .finally(function() {
           btn.disabled = false;
-          btn.textContent = 'Enviar Solicitud para Shopify Collabs →';
+          btn.textContent = 'Recibir mi Invitación de Shopify Collabs →';
         });
     });
   });
@@ -197,274 +465,158 @@
 <style>
   .brp-wrapper {
     background: #F6F3EC;
-    padding: 40px 16px 68px;
-    color: #08195B;
-    font-family: 'Montserrat', system-ui, -apple-system, sans-serif;
+    padding: 36px 16px 68px;
+    min-height: 76vh;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    color: #16181D;
   }
-  .brp-container {
-    max-width: 820px;
-    margin: 0 auto;
-    display: flex;
-    flex-direction: column;
-    gap: 22px;
-  }
-  .brp-hero {
-    text-align: center;
-    padding: 8px 0 4px;
-  }
+  .brp-container { max-width: 820px; margin: 0 auto; }
+  .brp-hero { text-align: center; margin-bottom: 24px; }
   .brp-eyebrow {
-    display: inline-block;
-    font-size: 0.72rem;
-    font-weight: 800;
-    letter-spacing: 0.16em;
-    color: #9F7C27;
-    background: rgba(209, 176, 84, 0.16);
-    border: 1px solid rgba(209, 176, 84, 0.4);
-    padding: 6px 14px;
-    border-radius: 9999px;
-    margin-bottom: 14px;
+    display: inline-block; font-size: 11px; letter-spacing: 0.2em; font-weight: 700;
+    color: #8A6516; background: rgba(201, 162, 77, 0.16); border: 1px solid rgba(201, 162, 77, 0.42);
+    padding: 6px 14px; border-radius: 999px; margin-bottom: 12px;
   }
   .brp-title {
-    font-family: 'Sentient', Georgia, serif;
-    font-size: clamp(2rem, 4.2vw, 2.8rem);
-    font-weight: 600;
-    margin: 0 0 10px;
-    color: #08195B;
-    line-height: 1.15;
+    font-family: Georgia, "Times New Roman", serif; font-size: clamp(27px, 5vw, 42px);
+    color: #08195B; margin: 0 0 10px; font-weight: 700; line-height: 1.15;
   }
-  .brp-title span {
-    color: #C9A24D;
-    font-style: italic;
-  }
+  .brp-title span { color: #9E761E; }
   .brp-subtitle {
-    font-size: 0.95rem;
-    color: #475569;
-    max-width: 640px;
-    margin: 0 auto;
-    line-height: 1.58;
+    max-width: 650px; margin: 0 auto 18px; font-size: 15px; line-height: 1.55; color: #4A4F5C;
   }
+  .bc-tabs {
+    display: inline-flex; flex-wrap: wrap; justify-content: center; gap: 6px;
+    background: #FFFFFF; border: 1px solid #E5DFD0; padding: 6px; border-radius: 14px;
+    box-shadow: 0 4px 14px rgba(8, 25, 91, 0.05);
+  }
+  .bc-tab {
+    border: none; background: transparent; color: #4A4F5C; font-size: 13px; font-weight: 700;
+    padding: 10px 15px; border-radius: 10px; cursor: pointer; transition: all 0.18s ease;
+  }
+  .bc-tab.is-active { background: #08195B; color: #FAF5E8; }
   .brp-card {
-    background: #FFFFFF;
-    border-radius: 20px;
-    padding: 28px;
-    border: 1px solid rgba(209, 176, 84, 0.35);
-    box-shadow: 0 10px 28px rgba(8, 25, 91, 0.06);
-  }
-  .brp-section-head h2 {
-    font-family: 'Sentient', Georgia, serif;
-    font-size: 1.5rem;
-    margin: 0 0 6px;
-    color: #08195B;
-  }
-  .brp-section-head p {
-    margin: 0 0 18px;
-    color: #64748B;
-    font-size: 0.9rem;
-    line-height: 1.5;
-  }
-  .brp-form-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 16px;
-  }
-  .brp-label {
-    display: block;
-    font-size: 0.8rem;
-    font-weight: 700;
-    color: #08195B;
-    margin-bottom: 6px;
-  }
-  .brp-input {
-    width: 100%;
-    box-sizing: border-box;
-    padding: 12px 14px;
-    border-radius: 12px;
-    border: 1px solid #D8D2C2;
-    background: #FAF9F6;
-    color: #08195B;
-    font-size: 0.92rem;
-    font-family: inherit;
-    transition: border-color 0.2s ease, background 0.2s ease;
-  }
-  .brp-input:focus {
-    outline: none;
-    background: #FFFFFF;
-    border-color: #C9A24D;
-    box-shadow: 0 0 0 3px rgba(201, 162, 77, 0.16);
-  }
-  .bc-field-hint {
-    display: block;
-    margin-top: 5px;
-    font-size: 0.72rem;
-    color: #64748B;
-  }
-  .brp-error {
-    margin: 14px 0 0;
-    padding: 10px 14px;
-    border-radius: 10px;
-    background: #FFF1F2;
-    border: 1px solid #FECDD3;
-    color: #9F1239;
-    font-size: 0.84rem;
-    font-weight: 600;
-  }
-  .brp-auth-actions {
-    margin-top: 22px;
-    display: flex;
-    justify-content: flex-end;
-  }
-  .brp-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    padding: 13px 24px;
-    border-radius: 12px;
-    font-size: 0.9rem;
-    font-weight: 800;
-    font-family: inherit;
-    text-decoration: none;
-    cursor: pointer;
-    border: none;
-    transition: transform 0.15s ease, box-shadow 0.2s ease, opacity 0.2s ease;
-    min-height: 46px;
-  }
-  .brp-btn:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
-  }
-  .brp-btn-gold {
-    background: linear-gradient(135deg, #E2C275, #C9A24D);
-    color: #08195B;
-    box-shadow: 0 8px 20px rgba(201, 162, 77, 0.3);
-  }
-  .brp-btn-gold:hover:not(:disabled) {
-    transform: translateY(-1px);
-  }
-  .brp-btn-navy {
-    background: #08195B;
-    color: #FFFFFF;
-  }
-  .brp-btn-outline {
-    background: #FFFFFF;
-    color: #08195B;
-    border: 1px solid #D8D2C2;
-  }
-  .bc-success-card {
-    text-align: center;
-    padding: 36px 28px;
-  }
-  .bc-success-icon {
-    width: 56px;
-    height: 56px;
-    margin: 0 auto 14px;
-    border-radius: 9999px;
-    background: rgba(5, 150, 105, 0.12);
-    color: #047857;
-    font-size: 1.7rem;
-    font-weight: 800;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-  .bc-success-card h2 {
-    font-family: 'Sentient', Georgia, serif;
-    font-size: 1.7rem;
-    margin: 0 0 10px;
-    color: #08195B;
-  }
-  .bc-success-copy {
-    max-width: 520px;
-    margin: 0 auto 18px;
-    font-size: 0.94rem;
-    color: #475569;
-    line-height: 1.55;
-  }
-  .bc-success-meta {
-    display: inline-flex;
-    flex-direction: column;
-    gap: 4px;
-    padding: 12px 18px;
-    border-radius: 12px;
-    background: #FAF9F6;
-    border: 1px solid #E8E3D5;
-    font-size: 0.85rem;
-    color: #08195B;
+    background: #FFFFFF; border: 1px solid #E6DEC8; border-radius: 20px;
+    padding: clamp(20px, 4vw, 32px); box-shadow: 0 12px 32px rgba(8, 25, 91, 0.06);
     margin-bottom: 22px;
   }
-  .bc-success-meta em {
-    font-style: normal;
-    color: #475569;
+  .bc-time-badge {
+    display: inline-block; background: #FAF7EF; border: 1px solid #E2C275; color: #08195B;
+    font-size: 12px; font-weight: 700; padding: 4px 12px; border-radius: 999px; margin-bottom: 10px;
   }
-  .bc-success-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    justify-content: center;
+  .brp-section-head h2 {
+    margin: 0 0 6px; font-size: clamp(20px, 3.5vw, 24px); color: #08195B; font-family: Georgia, serif;
   }
-  .bc-steps-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 14px;
+  .brp-section-head p { margin: 0 0 20px; font-size: 14px; color: #525866; line-height: 1.5; }
+  .bc-simple-stack { display: flex; flex-direction: column; gap: 16px; }
+  .brp-label { display: block; font-size: 13px; font-weight: 700; color: #08195B; margin-bottom: 6px; }
+  .brp-input {
+    width: 100%; padding: 13px 14px; font-size: 16px; border: 1.5px solid #D6CFC0;
+    border-radius: 12px; background: #FCFBF8; color: #16181D; box-sizing: border-box;
   }
+  .brp-input:focus { outline: none; border-color: #08195B; background: #FFFFFF; }
+  .bc-mt-8 { margin-top: 8px; }
+  .bc-field-hint { display: block; margin-top: 5px; font-size: 12px; color: #646A78; }
+  .bc-typo-fix {
+    margin-top: 6px; background: #FEF3C7; border: 1px solid #F59E0B; color: #92400E;
+    font-size: 12px; font-weight: 700; padding: 6px 12px; border-radius: 8px; cursor: pointer;
+  }
+  .bc-channel-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+  .bc-pill {
+    border: 1.5px solid #D6CFC0; background: #FCFBF8; color: #08195B; font-size: 13px;
+    font-weight: 700; padding: 9px 14px; border-radius: 999px; cursor: pointer;
+  }
+  .bc-pill.is-selected { background: #08195B; border-color: #08195B; color: #FAF5E8; }
+  .brp-error {
+    margin: 14px 0 0; padding: 12px 14px; border-radius: 10px; background: #FEF2F2;
+    border: 1px solid #FECACA; color: #991B1B; font-size: 13px; font-weight: 600;
+  }
+  .brp-auth-actions { margin-top: 20px; }
+  .brp-btn {
+    display: inline-flex; align-items: center; justify-content: center; width: 100%;
+    padding: 15px 22px; border-radius: 12px; font-size: 15px; font-weight: 700;
+    text-decoration: none; border: none; cursor: pointer; transition: transform 0.14s ease;
+    box-sizing: border-box;
+  }
+  .brp-btn-gold { background: linear-gradient(135deg, #D5B254, #B68C2A); color: #08195B; }
+  .brp-btn-navy { background: #08195B; color: #FAF5E8; }
+  .bc-btn-compact { width: auto; padding: 12px 18px; font-size: 13px; white-space: nowrap; }
+  .bc-success-card { text-align: center; }
+  .bc-success-icon {
+    width: 56px; height: 56px; margin: 0 auto 12px; border-radius: 50%;
+    background: #ECFDF5; color: #059669; font-size: 28px; font-weight: 800;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .bc-success-meta {
+    display: flex; flex-direction: column; gap: 6px; background: #FAF7EF;
+    padding: 14px; border-radius: 12px; margin: 16px 0; font-size: 13px;
+  }
+  .bc-success-actions { display: grid; gap: 10px; }
+  .bc-steps-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
   .bc-step-card {
-    background: #FFFFFF;
-    border-radius: 16px;
-    padding: 20px;
-    border: 1px solid #EAE4D5;
+    background: #FFFFFF; border: 1px solid #E6DEC8; border-radius: 16px; padding: 18px;
   }
   .bc-step-num {
-    display: inline-flex;
-    width: 28px;
-    height: 28px;
-    align-items: center;
-    justify-content: center;
-    border-radius: 9999px;
-    background: #08195B;
-    color: #E2C275;
-    font-size: 0.82rem;
-    font-weight: 800;
-    margin-bottom: 10px;
+    display: inline-flex; width: 28px; height: 28px; border-radius: 50%;
+    background: #08195B; color: #E2C275; font-weight: 700; font-size: 13px;
+    align-items: center; justify-content: center; margin-bottom: 8px;
   }
-  .bc-step-card h3 {
-    margin: 0 0 6px;
-    font-size: 0.95rem;
-    color: #08195B;
+  .bc-step-card h3 { margin: 0 0 6px; font-size: 15px; color: #08195B; }
+  .bc-step-card p { margin: 0; font-size: 13px; color: #525866; line-height: 1.45; }
+  .bc-video-box { margin-bottom: 20px; border-radius: 16px; overflow: hidden; background: #08195B; }
+  .bc-video-player { width: 100%; max-height: 440px; display: block; }
+  .bc-guide-steps { display: flex; flex-direction: column; gap: 14px; }
+  .bc-guide-item {
+    display: flex; gap: 14px; align-items: flex-start; padding: 16px;
+    border-radius: 14px; background: #FAF9F5; border: 1px solid #EAE4D3;
   }
-  .bc-step-card p {
-    margin: 0;
-    font-size: 0.82rem;
-    color: #64748B;
-    line-height: 1.5;
+  .bc-guide-badge {
+    flex-shrink: 0; background: #08195B; color: #E2C275; font-size: 11px;
+    font-weight: 800; padding: 6px 10px; border-radius: 8px; letter-spacing: 0.06em;
   }
-  @media (max-width: 720px) {
-    .brp-form-grid,
-    .bc-steps-grid {
-      grid-template-columns: 1fr;
-    }
-    .brp-card {
-      padding: 20px;
-    }
-    .brp-auth-actions .brp-btn {
-      width: 100%;
-    }
+  .bc-guide-body h3 { margin: 0 0 5px; font-size: 16px; color: #08195B; }
+  .bc-guide-body p { margin: 0; font-size: 14px; line-height: 1.5; color: #424856; }
+  .bc-help-banner {
+    margin-top: 20px; padding: 16px 18px; border-radius: 14px; background: #FAF7EF;
+    border: 1px solid #E2C275; display: flex; flex-wrap: wrap; align-items: center;
+    justify-content: space-between; gap: 12px;
+  }
+  .bc-help-banner strong { color: #08195B; font-size: 14px; display: block; }
+  .bc-help-banner p { margin: 3px 0 0; font-size: 13px; color: #525866; }
+  .bc-scripts-grid { display: grid; gap: 14px; }
+  .bc-script-card {
+    border: 1px solid #EAE4D3; background: #FAF9F5; border-radius: 14px; padding: 16px;
+  }
+  .bc-script-tag {
+    display: inline-block; font-size: 11px; font-weight: 700; color: #8A6516;
+    background: rgba(201,162,77,0.16); padding: 3px 10px; border-radius: 999px; margin-bottom: 6px;
+  }
+  .bc-script-card h3 { margin: 0 0 8px; font-size: 15px; color: #08195B; }
+  .bc-script-text {
+    margin: 0 0 12px; font-size: 13.5px; line-height: 1.55; color: #2D323E;
+    background: #FFFFFF; padding: 12px; border-radius: 10px; border: 1px dashed #D6CFC0;
+  }
+  .bc-copy-btn {
+    background: #08195B; color: #FAF5E8; border: none; border-radius: 9px;
+    padding: 9px 16px; font-size: 13px; font-weight: 700; cursor: pointer;
+  }
+  .bc-collections-box { margin-top: 20px; padding-top: 18px; border-top: 1px solid #EAE4D3; }
+  .bc-collections-box h3 { margin: 0 0 10px; font-size: 15px; color: #08195B; }
+  .bc-col-links { display: flex; flex-wrap: wrap; gap: 8px; }
+  .bc-col-chip {
+    text-decoration: none; background: #FAF7EF; border: 1px solid #E2C275;
+    color: #08195B; font-size: 13px; font-weight: 700; padding: 8px 14px; border-radius: 999px;
   }
 </style>
 
 {% schema %}
 {
-  "name": "Solicitud Shopify Collabs",
+  "name": "Portal Shopify Collabs",
   "settings": [
     {
-      "type": "number",
-      "id": "commission_rate",
-      "label": "Porcentaje de comisión (%)",
-      "default": 7
-    }
-  ],
-  "presets": [
-    {
-      "name": "Solicitud Shopify Collabs"
+      "type": "url",
+      "id": "tutorial_video_url",
+      "label": "URL opcional del video tutorial corto (.mp4)"
     }
   ]
 }

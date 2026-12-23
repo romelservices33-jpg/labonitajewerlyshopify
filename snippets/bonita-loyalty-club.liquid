@@ -6,21 +6,34 @@
 {%- endif -%}
 {%- unless blc_hide -%}
 <div id="bonitaLoyaltyRoot" class="blc-root" aria-live="polite">
+  <!-- Sticky Countdown Urgency Bar (Temu/Shein Style while coupon active) -->
+  <div id="blcStickyCountdown" class="blc-sticky-bar" style="display:none;">
+    <div class="blc-sticky-inner">
+      <span class="blc-sticky-text">
+        ⏳ Tu premio <strong id="blcStickyLabel">$25</strong> (<code id="blcStickyCode">LBJ</code>) vence en <strong id="blcStickyTimer">47:59:59</strong>
+      </span>
+      <div class="blc-sticky-actions">
+        <a id="blcStickyApply" href="/" class="blc-sticky-btn">Usar Premio →</a>
+        <button type="button" id="blcStickyInvite" class="blc-sticky-btn-alt">+ Ganar Cofre VIP</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Subtle Floating Trigger Pill (Bottom-Left) -->
   <button type="button" id="blcLauncher" class="blc-launcher" aria-label="Abrir Club La Bonita: Ruleta Dorada y Dólares Bonita">
     <span class="blc-launcher-gem" aria-hidden="true">✦</span>
     <span class="blc-launcher-copy">
       <strong>Club Bonita</strong>
-      <small id="blcLauncherSub">Ruleta &amp; Dólares</small>
+      <small id="blcLauncherSub">Ruleta &amp; Cofres VIP</small>
     </span>
   </button>
 
   <!-- Subtle One-Time Invite Bubble -->
   <div id="blcTeaser" class="blc-teaser" role="dialog" aria-label="Invitación Ruleta Dorada" style="display:none;">
     <button type="button" id="blcTeaserClose" class="blc-teaser-close" aria-label="Cerrar invitación">&times;</button>
-    <div class="blc-teaser-kicker">✦ CLUB LA BONITA · EXCLUSIVO WEB</div>
-    <p class="blc-teaser-text">Gira la <strong>Ruleta Dorada</strong> y gana hasta <strong>$100 en Dólares Bonita</strong> + $15 de bienvenida para tus joyas.</p>
-    <button type="button" id="blcTeaserBtn" class="blc-btn-gold blc-btn-sm">Girar Ahora →</button>
+    <div class="blc-teaser-kicker">✦ RULETA VIP &amp; COFRES DE ORO</div>
+    <p class="blc-teaser-text" id="blcTeaserCopy">Gira la <strong>Ruleta Dorada</strong>, gana hasta <strong>$100 USD</strong> + desbloquea tu Cofre Extra invitando amigos.</p>
+    <button type="button" id="blcTeaserBtn" class="blc-btn-gold blc-btn-sm">Girar Gratis Ahora →</button>
   </div>
 
   <!-- Luxury Modal Overlay -->
@@ -31,16 +44,27 @@
 
       <!-- Header -->
       <div class="blc-head">
-        <div class="blc-brand-kicker">LA BONITA JEWELRY · PROGRAMA DE FIDELIZACIÓN WEB</div>
-        <h2 id="blcModalTitle" class="blc-title">Club La Bonita · <span>Dólares &amp; Regalos</span></h2>
+        <div class="blc-brand-kicker">LA BONITA JEWELRY · RECOMPENSAS &amp; COFRES VIP</div>
+        <h2 id="blcModalTitle" class="blc-title">Ruleta Dorada · <span>Gana &amp; Desbloquea</span></h2>
+
+        <!-- Live Social Proof Winner Ticker -->
+        <div id="blcTickerWrap" class="blc-ticker" style="display:none;">
+          <span class="blc-ticker-dot"></span>
+          <span id="blcTickerText">Camila R. acaba de ganar $25 en Dólares Bonita</span>
+        </div>
+
         <div class="blc-tabs" role="tablist">
-          <button type="button" id="blcTabWheel" class="blc-tab is-active" role="tab" aria-selected="true">✦ Ruleta Dorada VIP</button>
+          <button type="button" id="blcTabWheel" class="blc-tab is-active" role="tab" aria-selected="true">✦ Ruleta &amp; Cofre VIP</button>
           <button type="button" id="blcTabWallet" class="blc-tab" role="tab" aria-selected="false">◈ Mis Dólares Bonita</button>
         </div>
       </div>
 
-      <!-- TAB 1: RULETA DORADA -->
+      <!-- TAB 1: RULETA DORADA + TEMU/SHEIN VIRAL BAR -->
       <div id="blcPanelWheel" class="blc-panel">
+        <div id="blcInviteBanner" class="blc-invite-banner" style="display:none;">
+          🎁 <strong>¡Invitación VIP activada!</strong> Un amigo te compartió un giro con bono especial de bienvenida.
+        </div>
+
         <div class="blc-wheel-grid">
           <div class="blc-wheel-col">
             <div class="blc-wheel-stage">
@@ -53,29 +77,29 @@
                 <small>10K·14K</small>
               </div>
             </div>
-            <p class="blc-wheel-note">1 giro garantizado por cliente · Válido exclusivamente en <strong>labonitajewelry.com</strong></p>
+            <p class="blc-wheel-note">Premio 100% garantizado · Invita amigos para ganar giros extra y Cofre VIP</p>
           </div>
 
           <div class="blc-form-col">
             <!-- Capture Form -->
             <form id="blcWheelForm" class="blc-form" autocomplete="on">
               <p class="blc-intro">
-                Registra tus datos para desbloquear tu giro y recibir <strong>$15 en Dólares Bonita</strong> de bienvenida + tu regalo de cumpleaños.
+                Regístrate en segundos para girar la ruleta, recibir <strong id="blcWelcomeAmt">$15 en Dólares Bonita</strong> y activar tu barra hacia el Cofre Mayor.
               </p>
 
               <div class="blc-field">
-                <label for="blcName">Nombre completo *</label>
+                <label for="blcName">Nombre y apellido *</label>
                 <input id="blcName" type="text" required maxlength="80" placeholder="Ej: Camila Rodríguez">
               </div>
 
               <div class="blc-field-row">
                 <div class="blc-field">
-                  <label for="blcEmail">Correo electrónico *</label>
-                  <input id="blcEmail" type="email" required maxlength="120" placeholder="tu@correo.com">
+                  <label for="blcPhone">WhatsApp / Teléfono *</label>
+                  <input id="blcPhone" type="tel" inputmode="tel" required maxlength="20" placeholder="(502) 555-1234">
                 </div>
                 <div class="blc-field">
-                  <label for="blcPhone">WhatsApp / Teléfono *</label>
-                  <input id="blcPhone" type="tel" required maxlength="20" placeholder="502-555-1234">
+                  <label for="blcEmail">Correo electrónico *</label>
+                  <input id="blcEmail" type="email" inputmode="email" required maxlength="120" placeholder="tu@correo.com">
                 </div>
               </div>
 
@@ -83,7 +107,7 @@
                 <div class="blc-field">
                   <label for="blcBirthMonth">Mes de cumpleaños *</label>
                   <select id="blcBirthMonth" required>
-                    <option value="">Selecciona mes *</option>
+                    <option value="">Mes *</option>
                     <option value="1">Enero</option>
                     <option value="2">Febrero</option>
                     <option value="3">Marzo</option>
@@ -102,82 +126,85 @@
                   <label for="blcBirthDay">Día de cumpleaños *</label>
                   <select id="blcBirthDay" required>
                     <option value="">Día *</option>
-                    <option value="1">1</option>
-                    <option value="2">2</option>
-                    <option value="3">3</option>
-                    <option value="4">4</option>
-                    <option value="5">5</option>
-                    <option value="6">6</option>
-                    <option value="7">7</option>
-                    <option value="8">8</option>
-                    <option value="9">9</option>
-                    <option value="10">10</option>
-                    <option value="11">11</option>
-                    <option value="12">12</option>
-                    <option value="13">13</option>
-                    <option value="14">14</option>
-                    <option value="15">15</option>
-                    <option value="16">16</option>
-                    <option value="17">17</option>
-                    <option value="18">18</option>
-                    <option value="19">19</option>
-                    <option value="20">20</option>
-                    <option value="21">21</option>
-                    <option value="22">22</option>
-                    <option value="23">23</option>
-                    <option value="24">24</option>
-                    <option value="25">25</option>
-                    <option value="26">26</option>
-                    <option value="27">27</option>
-                    <option value="28">28</option>
-                    <option value="29">29</option>
-                    <option value="30">30</option>
-                    <option value="31">31</option>
+                    {% for d in (1..31) %}
+                      <option value="{{ d }}">{{ d }}</option>
+                    {% endfor %}
                   </select>
                 </div>
               </div>
 
               <div class="blc-field">
-                <label for="blcInterest">¿Qué joya te interesa hoy?</label>
+                <label for="blcInterest">¿Qué joya te gustaría estrenar?</label>
                 <select id="blcInterest">
-                  <option value="">Selecciona una categoría (opcional)</option>
+                  <option value="">Selecciona tu favorita (opcional)</option>
                   <option value="Cadenas Cubanas">Cadenas Cubanas</option>
                   <option value="Anillos y Compromiso">Anillos &amp; Compromiso</option>
                   <option value="Pulseras y Manillas">Pulseras &amp; Manillas</option>
                   <option value="Aretes y Piercings">Aretes &amp; Piercings</option>
                   <option value="Dijes y Medallas">Dijes &amp; Medallas</option>
-                  <option value="Regalo Especial">Regalo Especial</option>
                 </select>
               </div>
+
+              <label class="blc-consent-row">
+                <input type="checkbox" id="blcConsent" checked required>
+                <span>Autorizo recibir mi cupón, recordatorios y promociones exclusivas de La Bonita Jewelry por WhatsApp y correo electrónico.</span>
+              </label>
 
               <p id="blcWheelErr" class="blc-err" style="display:none;"></p>
 
               <button type="submit" id="blcSpinBtn" class="blc-btn-gold blc-btn-full">
-                ✦ GIRAR RULETA DORADA
+                ✦ GIRAR RULETA Y RECLAMAR BONO
               </button>
-              <p class="blc-fineprint">Premios canjeables solo en nuestra página web. No acumulable con el 20% OFF en piezas &gt;$2,500.</p>
+              <p class="blc-fineprint">Válido exclusivamente en labonitajewelry.com. No acumulable con 20% OFF &gt;$2,500.</p>
             </form>
 
-            <!-- Result Box -->
+            <!-- Result + Temu/Shein Viral Progress Chest -->
             <div id="blcWheelResult" class="blc-result" style="display:none;">
               <div class="blc-result-badge" id="blcResultBadge">✦ ¡FELICIDADES, GANASTE!</div>
               <h3 class="blc-result-prize" id="blcResultPrize">$25 en Dólares Bonita</h3>
               <p class="blc-result-detail" id="blcResultDetail"></p>
 
               <div class="blc-code-box">
-                <span class="blc-code-label">TU CÓDIGO EXCLUSIVO DE SHOPIFY:</span>
+                <span class="blc-code-label">TU CÓDIGO ENVIADO A TU WHATSAPP Y CORREO:</span>
                 <div class="blc-code-row">
                   <strong id="blcResultCode">LBJ-XXXXXX</strong>
                   <button type="button" id="blcCopyCodeBtn" class="blc-btn-navy blc-btn-sm">Copiar</button>
                 </div>
               </div>
 
+              <!-- TEMU / SHEIN VIRAL PROGRESS BAR -->
+              <div id="blcViralCard" class="blc-viral-card">
+                <div class="blc-viral-top">
+                  <span class="blc-viral-title" id="blcViralHeadline">⚡ ¡Barra VIP al 85%! Desbloquea $50 Extra</span>
+                  <strong class="blc-viral-pct" id="blcViralPctLabel">85%</strong>
+                </div>
+                <div class="blc-progress-track">
+                  <div id="blcProgressFill" class="blc-progress-fill" style="width: 85%;"></div>
+                </div>
+                <p id="blcViralSub" class="blc-viral-sub">
+                  Invita a 2 amigos a girar gratis con tu enlace para completar el 100% y abrir tu Cofre VIP de $50 USD + giros extra.
+                </p>
+
+                <div id="blcChestUnlockedBox" class="blc-chest-unlocked" style="display:none;">
+                  🎉 ¡COFRE 100% DESBLOQUEADO! Código Mayor: <strong id="blcChestCode">COFRE-XXXX</strong>
+                </div>
+
+                <div class="blc-viral-buttons">
+                  <button type="button" id="blcShareInviteBtn" class="blc-btn-gold blc-btn-full">
+                    📲 Compartir con Amigos por WhatsApp y Desbloquear →
+                  </button>
+                  <button type="button" id="blcExtraSpinBtn" class="blc-btn-navy blc-btn-full" style="display:none;">
+                    ✦ ¡TIENES GIRO EXTRA GRATIS! GIRAR AHORA
+                  </button>
+                </div>
+              </div>
+
               <div class="blc-welcome-pill" id="blcWelcomePill">
-                Además tienes <strong id="blcResultBalance">$15.00</strong> en tu billetera de Dólares Bonita y acumulas 3%–5% en cada compra web.
+                Saldo en tu billetera: <strong id="blcResultBalance">$15.00</strong> en Dólares Bonita (+3% a 5% cashback web).
               </div>
 
               <div class="blc-result-actions">
-                <a id="blcApplyUrl" href="/" class="blc-btn-gold blc-btn-full">Aplicar Código en la Tienda →</a>
+                <a id="blcApplyUrl" href="/" class="blc-btn-navy blc-btn-full">Usar mi Premio en el Catálogo →</a>
                 <button type="button" id="blcGoWalletBtn" class="blc-btn-outline blc-btn-full">Ver Mis Dólares Bonita</button>
               </div>
             </div>
@@ -212,7 +239,7 @@
             </div>
           </div>
           <p class="blc-wallet-hint">
-            Cada compra en <strong>labonitajewelry.com</strong> suma automáticamente <strong>Dólares Bonita</strong> ($1 = $1 USD) para canjear por descuentos web o regalos exclusivos. ¿Aún no eres miembro? Gira la <strong>Ruleta Dorada</strong> y llévate $15 de bienvenida.
+            Cada compra en <strong>labonitajewelry.com</strong> suma automáticamente <strong>Dólares Bonita</strong> ($1 = $1 USD) para canjear por descuentos web o regalos exclusivos.
           </p>
         </div>
 
@@ -258,22 +285,33 @@
 
 <style>
   .blc-root { font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif; }
+  .blc-sticky-bar {
+    position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%);
+    z-index: 9989; width: min(94vw, 640px);
+    background: linear-gradient(135deg, #050e36, #0d2478);
+    border: 1.5px solid #e5c66d; border-radius: 14px;
+    padding: 9px 14px; color: #faf7ef;
+    box-shadow: 0 14px 34px rgba(5,14,54,0.45);
+  }
+  .blc-sticky-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; }
+  .blc-sticky-text code { background: rgba(246,226,161,0.18); color: #f6e2a1; padding: 2px 6px; border-radius: 5px; font-weight: 800; }
+  .blc-sticky-actions { display: flex; gap: 6px; }
+  .blc-sticky-btn {
+    background: linear-gradient(135deg, #f6e2a1, #c9a24d); color: #050e36;
+    text-decoration: none; font-weight: 800; font-size: 11.5px; padding: 6px 11px; border-radius: 8px;
+  }
+  .blc-sticky-btn-alt {
+    background: rgba(255,255,255,0.12); color: #f6e2a1; border: 1px solid rgba(246,226,161,0.4);
+    font-weight: 700; font-size: 11px; padding: 6px 10px; border-radius: 8px; cursor: pointer;
+  }
+
   .blc-launcher {
-    position: fixed;
-    left: 16px;
-    bottom: 20px;
-    z-index: 9990;
-    display: inline-flex;
-    align-items: center;
-    gap: 9px;
-    padding: 10px 15px;
-    border-radius: 999px;
-    border: 1.5px solid rgba(213, 178, 84, 0.72);
+    position: fixed; left: 16px; bottom: 20px; z-index: 9990;
+    display: inline-flex; align-items: center; gap: 9px; padding: 10px 15px;
+    border-radius: 999px; border: 1.5px solid rgba(213, 178, 84, 0.72);
     background: linear-gradient(135deg, #061242 0%, #0b2273 100%);
-    color: #faf7ef;
-    box-shadow: 0 10px 28px rgba(5, 14, 54, 0.38);
-    cursor: pointer;
-    transition: transform 0.18s ease, box-shadow 0.18s ease;
+    color: #faf7ef; box-shadow: 0 10px 28px rgba(5, 14, 54, 0.38);
+    cursor: pointer; transition: transform 0.18s ease, box-shadow 0.18s ease;
   }
   .blc-launcher:hover { transform: translateY(-2px); box-shadow: 0 14px 34px rgba(5, 14, 54, 0.5); }
   .blc-launcher-gem {
@@ -288,7 +326,7 @@
 
   .blc-teaser {
     position: fixed; left: 16px; bottom: 78px; z-index: 9991;
-    width: 278px; padding: 14px 16px; border-radius: 16px;
+    width: 284px; padding: 14px 16px; border-radius: 16px;
     background: #07164d; color: #faf7ef;
     border: 1px solid rgba(213, 178, 84, 0.55);
     box-shadow: 0 16px 38px rgba(5, 14, 54, 0.45);
@@ -302,13 +340,13 @@
 
   .blc-overlay {
     position: fixed; inset: 0; z-index: 100000;
-    background: rgba(3, 9, 34, 0.72);
+    background: rgba(3, 9, 34, 0.75);
     backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
     display: flex; align-items: center; justify-content: center;
     padding: 14px; overflow-y: auto;
   }
   .blc-modal {
-    position: relative; width: 100%; max-width: 820px; max-height: 92vh; overflow-y: auto;
+    position: relative; width: 100%; max-width: 850px; max-height: 92vh; overflow-y: auto;
     border-radius: 22px; background: #faf7ef; color: #08195b;
     border: 1.5px solid rgba(201, 162, 77, 0.55);
     box-shadow: 0 28px 70px rgba(3, 9, 34, 0.55);
@@ -322,14 +360,21 @@
   }
   .blc-head {
     background: linear-gradient(135deg, #050e36 0%, #08195b 65%, #112b86 100%);
-    padding: 20px 24px 16px; color: #faf7ef; text-align: center;
+    padding: 18px 24px 15px; color: #faf7ef; text-align: center;
   }
   .blc-brand-kicker { font-size: 10px; font-weight: 700; letter-spacing: 0.2em; color: #e5c66d; }
   .blc-title {
-    margin: 6px 0 14px; font-family: Georgia, 'Playfair Display', serif;
-    font-size: 24px; font-weight: 700; color: #fff;
+    margin: 5px 0 10px; font-family: Georgia, 'Playfair Display', serif;
+    font-size: 23px; font-weight: 700; color: #fff;
   }
   .blc-title span { color: #e5c66d; }
+  .blc-ticker {
+    display: inline-flex; align-items: center; gap: 7px;
+    background: rgba(255,255,255,0.1); border: 1px solid rgba(229,198,109,0.32);
+    border-radius: 999px; padding: 4px 13px; font-size: 11.5px; color: #f6e2a1;
+    margin-bottom: 10px; max-width: 94%;
+  }
+  .blc-ticker-dot { width: 7px; height: 7px; border-radius: 50%; background: #34d399; flex-shrink: 0; }
   .blc-tabs {
     display: inline-flex; gap: 6px; padding: 4px; border-radius: 999px;
     background: rgba(255,255,255,0.08); border: 1px solid rgba(229,198,109,0.28);
@@ -341,10 +386,14 @@
   }
   .blc-tab.is-active { background: linear-gradient(135deg, #f6e2a1, #c9a24d); color: #050e36; }
 
-  .blc-panel { padding: 20px 22px 24px; }
-  .blc-wheel-grid { display: grid; grid-template-columns: 1fr 1.05fr; gap: 22px; align-items: center; }
+  .blc-panel { padding: 18px 22px 24px; }
+  .blc-invite-banner {
+    background: #fffbeb; border: 1px solid #f59e0b; color: #92400e;
+    border-radius: 12px; padding: 9px 14px; font-size: 12.5px; margin-bottom: 14px; text-align: center;
+  }
+  .blc-wheel-grid { display: grid; grid-template-columns: 0.95fr 1.1fr; gap: 22px; align-items: center; }
   .blc-wheel-col { display: flex; flex-direction: column; align-items: center; }
-  .blc-wheel-stage { position: relative; width: 280px; height: 280px; max-width: 100%; }
+  .blc-wheel-stage { position: relative; width: 275px; height: 275px; max-width: 100%; }
   .blc-pointer {
     position: absolute; top: -12px; left: 50%; transform: translateX(-50%); z-index: 8;
     font-size: 26px; color: #c9a24d; text-shadow: 0 3px 8px rgba(5,14,54,0.55); line-height: 1;
@@ -367,26 +416,31 @@
   .blc-wheel-hub small { font-size: 8.5px; font-weight: 700; opacity: 0.85; }
   .blc-wheel-note { margin-top: 12px; font-size: 11px; color: #56607a; text-align: center; }
 
-  .blc-intro { margin: 0 0 12px; font-size: 12.5px; line-height: 1.5; color: #2b3553; }
-  .blc-field { margin-bottom: 9px; }
+  .blc-intro { margin: 0 0 10px; font-size: 12.5px; line-height: 1.48; color: #2b3553; }
+  .blc-field { margin-bottom: 8px; }
   .blc-field label { display: block; font-size: 11px; font-weight: 700; color: #08195b; margin-bottom: 3px; }
   .blc-field input, .blc-field select {
     width: 100%; box-sizing: border-box; padding: 9px 11px; border-radius: 10px;
-    border: 1px solid #d9d3c3; background: #fff; color: #08195b; font-size: 12.5px; outline: none;
+    border: 1px solid #d9d3c3; background: #fff; color: #08195b; font-size: 13px; outline: none;
   }
   .blc-field input:focus, .blc-field select:focus { border-color: #08195b; }
   .blc-field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .blc-consent-row {
+    display: flex; align-items: flex-start; gap: 8px; margin: 8px 0 10px;
+    font-size: 11px; line-height: 1.4; color: #475069; cursor: pointer;
+  }
+  .blc-consent-row input { margin-top: 2px; }
   .blc-err {
     margin: 6px 0 8px; padding: 8px 10px; border-radius: 10px;
     background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; font-size: 11.5px; font-weight: 600;
   }
-  .blc-fineprint { margin: 8px 0 0; font-size: 10.5px; color: #6c7388; text-align: center; }
+  .blc-fineprint { margin: 7px 0 0; font-size: 10.5px; color: #6c7388; text-align: center; }
 
   .blc-btn-gold {
     display: inline-flex; align-items: center; justify-content: center; gap: 6px;
     border: 1px solid #e5c66d; border-radius: 11px; padding: 11px 16px;
     background: linear-gradient(135deg, #f6e2a1 0%, #d1b054 55%, #b58c2b 100%);
-    color: #050e36; font-size: 12.5px; font-weight: 800; letter-spacing: 0.05em;
+    color: #050e36; font-size: 12.5px; font-weight: 800; letter-spacing: 0.04em;
     text-decoration: none; cursor: pointer; transition: filter 0.15s;
   }
   .blc-btn-gold:hover { filter: brightness(1.03); }
@@ -399,7 +453,7 @@
   }
   .blc-btn-outline {
     display: inline-flex; align-items: center; justify-content: center;
-    border: 1px solid #08195b; border-radius: 11px; padding: 10px 14px;
+    border: 1px solid #08195b; border-radius: 11px; padding: 9px 14px;
     background: transparent; color: #08195b; font-size: 12px; font-weight: 700; cursor: pointer;
   }
   .blc-btn-sm { padding: 7px 12px; font-size: 11.5px; }
@@ -407,23 +461,48 @@
 
   .blc-result { text-align: center; }
   .blc-result-badge {
-    display: inline-block; padding: 5px 12px; border-radius: 999px;
-    background: #08195b; color: #f6e2a1; font-size: 10.5px; font-weight: 800; letter-spacing: 0.12em;
+    display: inline-block; padding: 4px 12px; border-radius: 999px;
+    background: #08195b; color: #f6e2a1; font-size: 10px; font-weight: 800; letter-spacing: 0.12em;
   }
-  .blc-result-prize { margin: 10px 0 4px; font-family: Georgia, serif; font-size: 24px; color: #08195b; }
-  .blc-result-detail { margin: 0 0 14px; font-size: 12px; color: #525c77; }
+  .blc-result-prize { margin: 8px 0 3px; font-family: Georgia, serif; font-size: 22px; color: #08195b; }
+  .blc-result-detail { margin: 0 0 10px; font-size: 12px; color: #525c77; }
   .blc-code-box {
-    padding: 12px 14px; border-radius: 14px; background: #fff;
-    border: 1.5px dashed #c9a24d; margin-bottom: 12px;
+    padding: 10px 14px; border-radius: 13px; background: #fff;
+    border: 1.5px dashed #c9a24d; margin-bottom: 10px;
   }
-  .blc-code-label { display: block; font-size: 9.5px; font-weight: 800; letter-spacing: 0.12em; color: #8a6516; margin-bottom: 6px; }
+  .blc-code-label { display: block; font-size: 9.5px; font-weight: 800; letter-spacing: 0.1em; color: #8a6516; margin-bottom: 4px; }
   .blc-code-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-  .blc-code-row strong { font-family: monospace; font-size: 18px; letter-spacing: 0.08em; color: #08195b; }
-  .blc-welcome-pill {
-    padding: 10px 12px; border-radius: 12px; background: #eff6ff;
-    border: 1px solid #bfdbfe; font-size: 11.5px; color: #1e3a8a; margin-bottom: 12px;
+  .blc-code-row strong { font-family: monospace; font-size: 17px; letter-spacing: 0.08em; color: #08195b; }
+
+  .blc-viral-card {
+    text-align: left; background: linear-gradient(135deg, #061242 0%, #0e267d 100%);
+    color: #faf7ef; border: 1.5px solid #e5c66d; border-radius: 15px;
+    padding: 13px 15px; margin-bottom: 10px;
   }
-  .blc-result-actions { display: flex; flex-direction: column; gap: 8px; }
+  .blc-viral-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 7px; }
+  .blc-viral-title { font-size: 12.5px; font-weight: 800; color: #f6e2a1; }
+  .blc-viral-pct { font-size: 14px; font-weight: 900; color: #34d399; }
+  .blc-progress-track {
+    width: 100%; height: 11px; border-radius: 999px;
+    background: rgba(255,255,255,0.16); overflow: hidden; margin-bottom: 8px;
+  }
+  .blc-progress-fill {
+    height: 100%; border-radius: 999px;
+    background: linear-gradient(90deg, #f6e2a1, #d1b054, #34d399);
+    transition: width 0.8s ease;
+  }
+  .blc-viral-sub { margin: 0 0 10px; font-size: 11.5px; line-height: 1.45; color: rgba(250,247,239,0.9); }
+  .blc-chest-unlocked {
+    background: rgba(52,211,153,0.18); border: 1px solid #34d399; color: #ecfdf5;
+    padding: 8px 10px; border-radius: 10px; font-size: 12px; margin-bottom: 9px; text-align: center;
+  }
+  .blc-viral-buttons { display: flex; flex-direction: column; gap: 7px; }
+
+  .blc-welcome-pill {
+    padding: 8px 12px; border-radius: 11px; background: #eff6ff;
+    border: 1px solid #bfdbfe; font-size: 11.5px; color: #1e3a8a; margin-bottom: 10px;
+  }
+  .blc-result-actions { display: flex; flex-direction: column; gap: 7px; }
 
   .blc-lookup-bar { display: flex; gap: 8px; margin-bottom: 12px; }
   .blc-lookup-bar input {
@@ -472,12 +551,13 @@
 
   @media (max-width: 720px) {
     .blc-wheel-grid { grid-template-columns: 1fr; }
-    .blc-wheel-stage { width: 235px; height: 235px; }
+    .blc-wheel-stage { width: 230px; height: 230px; }
     .blc-redeem-grid, .blc-tiers-grid, .blc-field-row { grid-template-columns: 1fr; }
     .blc-launcher { left: 12px; bottom: 16px; padding: 9px 13px; }
     .blc-teaser { left: 12px; right: 12px; width: auto; bottom: 72px; }
     .blc-balance-card { flex-direction: column; align-items: flex-start; }
     .blc-bal-right { text-align: left; }
+    .blc-sticky-bar { bottom: 68px; }
   }
 </style>
 
@@ -485,7 +565,19 @@
 (function() {
   var API_BASE = 'https://la-bonita-crm.vercel.app/api/loyalty';
   var STORAGE_ID_KEY = 'bonita_loyalty_member_v1';
+  var COUPON_CACHE_KEY = 'bonita_active_wheel_coupon_v2';
   var DISMISS_KEY = 'bonita_loyalty_teaser_dismissed_v1';
+  var SESSION_KEY = 'bonita_wheel_sid_v2';
+
+  var PALETTE = [
+    { bg: '#08195B', fg: '#F6E2A1' },
+    { bg: '#D1B054', fg: '#050E36' },
+    { bg: '#102B8A', fg: '#FAF7EF' },
+    { bg: '#B8892B', fg: '#FAF7EF' },
+    { bg: '#050E36', fg: '#F6E2A1' },
+    { bg: '#E5C66D', fg: '#050E36' }
+  ];
+
   var SLICES = [
     { label: '$15 CASH', sub: 'Mín. $200', bg: '#08195B', fg: '#F6E2A1' },
     { label: '$25 CASH', sub: 'Mín. $350', bg: '#D1B054', fg: '#050E36' },
@@ -495,10 +587,54 @@
     { label: '$100 VIP', sub: 'Premio Mayor', bg: '#E5C66D', fg: '#050E36' }
   ];
 
+  var dynamicCfg = null;
   var currentRotation = 0;
   var activeIdentifier = '';
+  var currentViralInviteUrl = 'https://www.labonitajewelry.com/pages/ruleta';
+  var lastSubmittedPayload = null;
+  var stickyInterval = null;
+
+  var sid = '';
+  try {
+    sid = sessionStorage.getItem(SESSION_KEY) || '';
+    if (!sid) {
+      sid = 'ws_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+      sessionStorage.setItem(SESSION_KEY, sid);
+    }
+  } catch (e) { sid = 'ws_' + Date.now(); }
+
+  var urlParams = new URLSearchParams(window.location.search || '');
+  var incomingInvite = (urlParams.get('invite') || urlParams.get('spin_ref') || '').trim().toUpperCase();
+  var utmSource = urlParams.get('utm_source') || '';
+  var utmMedium = urlParams.get('utm_medium') || '';
+  var utmCampaign = urlParams.get('utm_campaign') || '';
+
+  if (incomingInvite) {
+    try { sessionStorage.setItem('lbj_incoming_invite', incomingInvite); } catch (e) {}
+  } else {
+    try { incomingInvite = sessionStorage.getItem('lbj_incoming_invite') || ''; } catch (e) {}
+  }
 
   function $(id) { return document.getElementById(id); }
+
+  function trackWheelEvent(evType) {
+    try {
+      fetch(API_BASE + '/wheel', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        keepalive: true,
+        body: JSON.stringify({
+          action: 'track_event',
+          eventType: evType,
+          sessionId: sid,
+          inviteCode: incomingInvite || null,
+          utmSource: utmSource || null,
+          utmMedium: utmMedium || null,
+          utmCampaign: utmCampaign || null
+        })
+      }).catch(function() {});
+    } catch (e) {}
+  }
 
   function drawWheel() {
     var canvas = $('blcWheelCanvas');
@@ -528,11 +664,11 @@
       ctx.rotate(start + arc / 2);
       ctx.textAlign = 'right';
       ctx.fillStyle = SLICES[i].fg;
-      ctx.font = '800 22px Plus Jakarta Sans, sans-serif';
-      ctx.fillText(SLICES[i].label, r - 24, 4);
-      ctx.font = '600 13px Plus Jakarta Sans, sans-serif';
-      ctx.globalAlpha = 0.85;
-      ctx.fillText(SLICES[i].sub, r - 24, 22);
+      ctx.font = '800 21px Plus Jakarta Sans, sans-serif';
+      ctx.fillText(SLICES[i].label, r - 22, 4);
+      ctx.font = '600 12.5px Plus Jakarta Sans, sans-serif';
+      ctx.globalAlpha = 0.88;
+      ctx.fillText(SLICES[i].sub, r - 22, 21);
       ctx.restore();
     }
   }
@@ -543,18 +679,18 @@
     canvas.width = canvas.offsetWidth || 600;
     canvas.height = canvas.offsetHeight || 400;
     var ctx = canvas.getContext('2d');
-    var colors = ['#F6E2A1', '#D1B054', '#08195B', '#FFFFFF', '#B8892B'];
+    var colors = ['#F6E2A1', '#D1B054', '#08195B', '#FFFFFF', '#34D399'];
     var pieces = [];
-    for (var i = 0; i < 65; i++) {
+    for (var i = 0; i < 70; i++) {
       pieces.push({
         x: canvas.width / 2,
         y: canvas.height * 0.35,
-        vx: (Math.random() - 0.5) * 11,
+        vx: (Math.random() - 0.5) * 12,
         vy: Math.random() * -10 - 2,
         size: Math.random() * 6 + 4,
         rot: Math.random() * 360,
         color: colors[i % colors.length],
-        life: 90
+        life: 95
       });
     }
     function tick() {
@@ -579,12 +715,49 @@
     requestAnimationFrame(tick);
   }
 
+  function startStickyCountdown() {
+    if (dynamicCfg && dynamicCfg.showStickyCountdown === false) return;
+    var raw = '';
+    try { raw = localStorage.getItem(COUPON_CACHE_KEY) || ''; } catch (e) {}
+    if (!raw) return;
+    var info = null;
+    try { info = JSON.parse(raw); } catch (e) { return; }
+    if (!info || !info.code || !info.expiresAt) return;
+
+    var bar = $('blcStickyCountdown');
+    if (window.location.pathname.indexOf('/cart') !== -1) return;
+
+    function updateTick() {
+      var ms = new Date(info.expiresAt).getTime() - Date.now();
+      if (isNaN(ms) || ms <= 0) {
+        bar.style.display = 'none';
+        if (stickyInterval) clearInterval(stickyInterval);
+        return;
+      }
+      var totalSec = Math.floor(ms / 1000);
+      var h = Math.floor(totalSec / 3600);
+      var m = Math.floor((totalSec % 3600) / 60);
+      var s = totalSec % 60;
+      $('blcStickyLabel').textContent = info.label || ('$' + (info.amountUsd || ''));
+      $('blcStickyCode').textContent = info.code;
+      $('blcStickyApply').href = info.applyUrl || ('/discount/' + encodeURIComponent(info.code));
+      $('blcStickyTimer').textContent =
+        String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+      bar.style.display = 'block';
+    }
+
+    updateTick();
+    if (stickyInterval) clearInterval(stickyInterval);
+    stickyInterval = setInterval(updateTick, 1000);
+  }
+
   function openModal(tab) {
     $('blcTeaser').style.display = 'none';
     $('blcOverlay').style.display = 'flex';
     document.body.style.overflow = 'hidden';
     drawWheel();
     switchTab(tab || 'wheel');
+    trackWheelEvent('open');
   }
 
   function closeModal() {
@@ -607,14 +780,66 @@
   function showWheelResult(data) {
     var prize = data.prize || {};
     var member = data.member || {};
+    var viral = data.viral || {};
+
     $('blcWheelForm').style.display = 'none';
     $('blcWheelResult').style.display = 'block';
-    $('blcResultBadge').textContent = data.alreadySpun ? '✦ TU PREMIO YA ESTÁ ACTIVO' : '✦ ¡FELICIDADES, GANASTE!';
+    $('blcResultBadge').textContent = data.alreadySpun
+      ? '✦ TU PREMIO ESTÁ ACTIVO'
+      : (data.usedExtraSpin ? '✦ ¡PREMIO DE TU GIRO EXTRA!' : '✦ ¡FELICIDADES, GANASTE!');
     $('blcResultPrize').textContent = prize.label || 'Premio Club La Bonita';
     $('blcResultDetail').textContent = prize.detail || 'Válido exclusivamente en labonitajewelry.com';
     $('blcResultCode').textContent = prize.code || '';
     $('blcApplyUrl').href = prize.applyUrl || '/';
     $('blcResultBalance').textContent = '$' + Number(member.balanceUsd || 0).toFixed(2);
+
+    if (viral && viral.inviteUrl) {
+      currentViralInviteUrl = viral.inviteUrl;
+      var pct = Number(viral.progressPct || 85);
+      var goalUsd = Number(viral.goalRewardUsd || 50);
+      var rem = Number(viral.invitesRemaining ?? 2);
+      $('blcViralPctLabel').textContent = pct + '%';
+      $('blcProgressFill').style.width = pct + '%';
+
+      if (viral.unlockedGoalBonusCode || pct >= 100) {
+        $('blcViralHeadline').textContent = '🎉 ¡Completaste el 100% de tu Cofre Mayor!';
+        $('blcViralSub').textContent = 'Sigue compartiendo tu enlace para ganar más Dólares Bonita y giros extra.';
+        if (viral.unlockedGoalBonusCode) {
+          $('blcChestUnlockedBox').style.display = 'block';
+          $('blcChestCode').textContent = viral.unlockedGoalBonusCode;
+        }
+      } else {
+        $('blcViralHeadline').textContent = '⚡ ¡Barra VIP al ' + pct + '%! Desbloquea $' + goalUsd + ' Extra';
+        $('blcViralSub').textContent =
+          'Te falta(n) solo ' + rem + ' amigo(s) que giren con tu link para llegar al 100% y abrir tu Cofre VIP de $' + goalUsd + ' USD.';
+      }
+
+      var extraBtn = $('blcExtraSpinBtn');
+      if (Number(viral.extraSpinsAvailable || 0) > 0) {
+        extraBtn.style.display = 'inline-flex';
+        extraBtn.textContent = '✦ ¡TIENES ' + viral.extraSpinsAvailable + ' GIRO EXTRA GRATIS! GIRAR AHORA';
+      } else {
+        extraBtn.style.display = 'none';
+      }
+    }
+
+    if (prize.code) {
+      var exp = prize.expiresAt || new Date(Date.now() + 48 * 3600 * 1000).toISOString();
+      try {
+        localStorage.setItem(
+          COUPON_CACHE_KEY,
+          JSON.stringify({
+            code: prize.code,
+            label: prize.label,
+            amountUsd: prize.amountUsd,
+            applyUrl: prize.applyUrl,
+            expiresAt: exp
+          })
+        );
+      } catch (e) {}
+      startStickyCountdown();
+    }
+
     if (member.email) {
       activeIdentifier = member.email;
       try { localStorage.setItem(STORAGE_ID_KEY, member.email); } catch (e) {}
@@ -754,8 +979,110 @@
       });
   }
 
+  function executeSpin(payload) {
+    var errEl = $('blcWheelErr');
+    var btn = $('blcSpinBtn');
+    errEl.style.display = 'none';
+    btn.disabled = true;
+    btn.textContent = '✦ GIRANDO RULETA...';
+
+    fetch(API_BASE + '/wheel', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    })
+      .then(function(r) { return r.json().then(function(j) { return { ok: r.ok, data: j }; }); })
+      .then(function(res) {
+        if (!res.ok || !res.data.ok) {
+          errEl.textContent = (res.data && res.data.error) || 'No se pudo girar la ruleta.';
+          errEl.style.display = 'block';
+          btn.disabled = false;
+          btn.textContent = '✦ GIRAR RULETA Y RECLAMAR BONO';
+          return;
+        }
+        var idx = Number(res.data.prize && res.data.prize.index !== undefined ? res.data.prize.index : 0);
+        var sliceDeg = 360 / SLICES.length;
+        var targetCenter = idx * sliceDeg + sliceDeg / 2;
+        var spins = res.data.alreadySpun ? 1 : 6;
+        currentRotation = currentRotation + spins * 360 + (360 - (currentRotation % 360)) + (360 - targetCenter);
+        $('blcWheelRotor').style.transform = 'rotate(' + currentRotation + 'deg)';
+
+        setTimeout(function() {
+          showWheelResult(res.data);
+          burstConfetti();
+          btn.disabled = false;
+          btn.textContent = '✦ GIRAR RULETA Y RECLAMAR BONO';
+        }, res.data.alreadySpun ? 600 : 4900);
+      })
+      .catch(function() {
+        errEl.textContent = 'Error de conexión. Intenta nuevamente.';
+        errEl.style.display = 'block';
+        btn.disabled = false;
+        btn.textContent = '✦ GIRAR RULETA Y RECLAMAR BONO';
+      });
+  }
+
+  function loadLiveConfig() {
+    fetch(API_BASE + '/wheel')
+      .then(function(r) { return r.json(); })
+      .then(function(res) {
+        if (!res || !res.ok || !res.config) return;
+        dynamicCfg = res.config;
+
+        if (!dynamicCfg.enabled) {
+          $('bonitaLoyaltyRoot').style.display = 'none';
+          return;
+        }
+        if (!dynamicCfg.wheelEnabled && window.location.pathname.indexOf('/pages/ruleta') === -1) {
+          $('blcTeaser').style.display = 'none';
+        }
+
+        if (dynamicCfg.welcomeBonusUsd !== undefined) {
+          $('blcWelcomeAmt').textContent = '$' + dynamicCfg.welcomeBonusUsd + ' en Dólares Bonita';
+        }
+
+        if (Array.isArray(dynamicCfg.prizes) && dynamicCfg.prizes.length >= 4) {
+          SLICES = dynamicCfg.prizes.map(function(p, idx) {
+            var pal = PALETTE[idx % PALETTE.length];
+            return {
+              label: p.shortLabel || ('$' + p.amountUsd),
+              sub: p.minPurchaseUsd ? ('Mín. $' + p.minPurchaseUsd) : 'Premio VIP',
+              bg: pal.bg,
+              fg: pal.fg
+            };
+          });
+          drawWheel();
+        }
+
+        if (dynamicCfg.showLiveTicker && Array.isArray(res.ticker) && res.ticker.length > 0) {
+          var tWrap = $('blcTickerWrap');
+          var tText = $('blcTickerText');
+          tWrap.style.display = 'inline-flex';
+          var tIdx = 0;
+          tText.textContent = res.ticker[0];
+          setInterval(function() {
+            tIdx = (tIdx + 1) % res.ticker.length;
+            tText.textContent = res.ticker[tIdx];
+          }, 4200);
+        }
+
+        startStickyCountdown();
+      })
+      .catch(function() {});
+  }
+
   function init() {
     try { activeIdentifier = localStorage.getItem(STORAGE_ID_KEY) || ''; } catch (e) {}
+
+    window.BonitaLoyalty = { open: openModal, close: closeModal };
+
+    if (incomingInvite) {
+      $('blcInviteBanner').style.display = 'block';
+      trackWheelEvent('invite_visit');
+    }
+
+    loadLiveConfig();
+    startStickyCountdown();
 
     $('blcLauncher').addEventListener('click', function() { openModal('wheel'); });
     $('blcCloseBtn').addEventListener('click', closeModal);
@@ -765,6 +1092,9 @@
     $('blcTabWallet').addEventListener('click', function() { switchTab('wallet'); });
     $('blcGoWalletBtn').addEventListener('click', function() { switchTab('wallet'); });
     $('blcTeaserBtn').addEventListener('click', function() { openModal('wheel'); });
+    $('blcStickyInvite').addEventListener('click', function() { openModal('wheel'); });
+    $('blcApplyUrl').addEventListener('click', function() { trackWheelEvent('apply_click'); });
+
     $('blcTeaserClose').addEventListener('click', function() {
       $('blcTeaser').style.display = 'none';
       try { sessionStorage.setItem(DISMISS_KEY, '1'); } catch (e) {}
@@ -777,69 +1107,65 @@
       setTimeout(function() { $('blcCopyCodeBtn').textContent = 'Copiar'; }, 1800);
     });
 
+    $('blcShareInviteBtn').addEventListener('click', function() {
+      trackWheelEvent('share_click');
+      var goalAmt = (dynamicCfg && dynamicCfg.goalRewardUsd) ? dynamicCfg.goalRewardUsd : 50;
+      var shareText = '🎁 ¡Acabo de ganar Dólares Bonita en la Ruleta Dorada de La Bonita Jewelry! Gira gratis con mi invitación VIP y ayúdame a abrir mi Cofre de $' + goalAmt + ' USD en joyas de oro sólido 👉 ' + currentViralInviteUrl;
+      if (navigator.share) {
+        navigator.share({
+          title: 'Ruleta Dorada VIP — La Bonita Jewelry',
+          text: shareText,
+          url: currentViralInviteUrl
+        }).catch(function() {});
+      } else {
+        window.open('https://wa.me/?text=' + encodeURIComponent(shareText), '_blank');
+      }
+    });
+
+    $('blcExtraSpinBtn').addEventListener('click', function() {
+      if (lastSubmittedPayload) {
+        $('blcExtraSpinBtn').style.display = 'none';
+        executeSpin(lastSubmittedPayload);
+      } else {
+        $('blcWheelResult').style.display = 'none';
+        $('blcWheelForm').style.display = 'block';
+      }
+    });
+
     $('blcWheelForm').addEventListener('submit', function(e) {
       e.preventDefault();
       var errEl = $('blcWheelErr');
-      var btn = $('blcSpinBtn');
-      errEl.style.display = 'none';
-      btn.disabled = true;
-      btn.textContent = '✦ GIRANDO RULETA...';
-
       var bMonth = Number($('blcBirthMonth').value || 0);
       var bDay = Number($('blcBirthDay').value || 0);
       var maxDays = [0, 31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
       if (!bMonth || !bDay || bMonth < 1 || bMonth > 12 || bDay < 1 || bDay > (maxDays[bMonth] || 31)) {
-        errEl.textContent = 'Por favor selecciona tu mes y día de cumpleaños para recibir tu regalo VIP.';
+        errEl.textContent = 'Selecciona tu mes y día de cumpleaños para desbloquear tu regalo.';
         errEl.style.display = 'block';
-        btn.disabled = false;
-        btn.textContent = '✦ GIRAR RULETA DORADA';
         return;
       }
-      try {
-        localStorage.setItem('lb_customer_bday', String(bMonth).padStart(2, '0') + '-' + String(bDay).padStart(2, '0'));
-      } catch (e) {}
+      if (!$('blcConsent').checked) {
+        errEl.textContent = 'Marca la casilla para enviarte tu cupón por WhatsApp y correo.';
+        errEl.style.display = 'block';
+        return;
+      }
 
       var payload = {
+        action: 'spin',
+        sessionId: sid,
         fullName: $('blcName').value.trim(),
         email: $('blcEmail').value.trim(),
         phone: $('blcPhone').value.trim(),
         birthMonth: bMonth,
         birthDay: bDay,
-        interestCategory: $('blcInterest').value || null
+        interestCategory: $('blcInterest').value || null,
+        marketingConsent: true,
+        inviteCode: incomingInvite || null,
+        utmSource: utmSource || null,
+        utmMedium: utmMedium || null,
+        utmCampaign: utmCampaign || null
       };
-
-      fetch(API_BASE + '/wheel', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-      })
-        .then(function(r) { return r.json().then(function(j) { return { ok: r.ok, data: j }; }); })
-        .then(function(res) {
-          if (!res.ok || !res.data.ok) {
-            errEl.textContent = (res.data && res.data.error) || 'No se pudo girar la ruleta.';
-            errEl.style.display = 'block';
-            btn.disabled = false;
-            btn.textContent = '✦ GIRAR RULETA DORADA';
-            return;
-          }
-          var idx = Number(res.data.prize && res.data.prize.index ? res.data.prize.index : 0);
-          var sliceDeg = 360 / SLICES.length;
-          var targetCenter = idx * sliceDeg + sliceDeg / 2;
-          var spins = res.data.alreadySpun ? 1 : 6;
-          currentRotation = currentRotation + spins * 360 + (360 - (currentRotation % 360)) + (360 - targetCenter);
-          $('blcWheelRotor').style.transform = 'rotate(' + currentRotation + 'deg)';
-
-          setTimeout(function() {
-            showWheelResult(res.data);
-            burstConfetti();
-          }, res.data.alreadySpun ? 600 : 4900);
-        })
-        .catch(function() {
-          errEl.textContent = 'Error de conexión. Intenta nuevamente.';
-          errEl.style.display = 'block';
-          btn.disabled = false;
-          btn.textContent = '✦ GIRAR RULETA DORADA';
-        });
+      lastSubmittedPayload = payload;
+      executeSpin(payload);
     });
 
     $('blcLookupForm').addEventListener('submit', function(e) {
@@ -848,15 +1174,23 @@
       if (val) lookupWallet(val);
     });
 
-    // Subtle one-time teaser for new visitors after 18s (not on cart/checkout)
+    // Auto-open on dedicated landing page /pages/ruleta or when invited via ?invite=
+    var isLanding = window.location.pathname.indexOf('/pages/ruleta') !== -1;
+    if (isLanding || incomingInvite || urlParams.get('open_wheel') === '1') {
+      trackWheelEvent('view');
+      setTimeout(function() { openModal('wheel'); }, 350);
+      return;
+    }
+
+    // Subtle teaser for new organic visitors after 16s
     var dismissed = false;
     try { dismissed = sessionStorage.getItem(DISMISS_KEY) === '1'; } catch (e) {}
     if (!activeIdentifier && !dismissed && window.location.pathname.indexOf('/cart') === -1) {
       setTimeout(function() {
-        if ($('blcOverlay').style.display !== 'flex') {
+        if ($('blcOverlay').style.display !== 'flex' && (!dynamicCfg || dynamicCfg.wheelEnabled)) {
           $('blcTeaser').style.display = 'block';
         }
-      }, 18000);
+      }, 16000);
     }
   }
 
