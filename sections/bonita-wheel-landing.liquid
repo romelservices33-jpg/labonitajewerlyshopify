@@ -1,20 +1,56 @@
-<section class="bwl-wrap" aria-label="Ruleta Dorada VIP — La Bonita Jewelry">
+<section class="bwl-wrap" aria-label="Ruleta Dorada VIP — La Bonita Joyería">
   <div class="bwl-inner">
-    <span class="bwl-kicker">✦ LA BONITA JEWELRY · ORO SÓLIDO 10K, 14K &amp; 18K</span>
-    <h1 class="bwl-title">Gira la <span>Ruleta Dorada VIP</span> y Desbloquea Cofres de Oro</h1>
+    <span class="bwl-kicker">✦ LA BONITA JOYERÍA · ORO AUTÉNTICO 10K &amp; 14K</span>
+    <h1 class="bwl-title">Gira Gratis la <span>Ruleta Dorada</span>: Joyas de Oro 10K y Cupones VIP</h1>
     <p class="bwl-sub">
-      Premio garantizado al instante + <strong>$15 en Dólares Bonita</strong> de bienvenida. Invita amigos para completar tu barra al 100% y ganar bonos extra para tus joyas con financiamiento desde $0 inicial.
+      Más de <strong>$2,200 USD en prendas reales de Oro 10K</strong> (cadenas, anillos, dijes y aretes) y cupones inmediatos de hasta <strong>$100 USD</strong>. Regístrate con <strong>1 giro 100% gratis</strong> y comparte tu enlace personal para desbloquear giros adicionales (3 y 6 amigos) y un beneficio especial garantizado a los 10 amigos.
     </p>
     <div class="bwl-actions">
       <button type="button" onclick="window.BonitaLoyalty && window.BonitaLoyalty.open('wheel')" class="bwl-btn-gold">
-        ✦ Girar la Ruleta Gratis Ahora →
+        ✦ Usar mi Giro Gratis Ahora →
       </button>
-      <a href="/collections/all" class="bwl-btn-outline">Explorar Catálogo de Joyas</a>
+      <button type="button" onclick="window.BonitaLoyalty && window.BonitaLoyalty.open('progress')" class="bwl-btn-outline">
+        Ver mi Progreso y Amigos Registrados
+      </button>
     </div>
+
+    <!-- 4 Visual Milestone Cards (0 / 3 / 6 / 10) -->
+    <div class="bwl-milestones">
+      <div class="bwl-ms-card">
+        <span class="bwl-ms-tag">PASO 1 · REGISTRO</span>
+        <strong>1 Giro Gratis</strong>
+        <small>Inmediato al registrarte</small>
+      </div>
+      <div class="bwl-ms-card">
+        <span class="bwl-ms-tag">3 AMIGOS VERIFICADOS</span>
+        <strong>+1 Giro Adicional</strong>
+        <small>Más opciones de Oro 10K</small>
+      </div>
+      <div class="bwl-ms-card">
+        <span class="bwl-ms-tag">6 AMIGOS VERIFICADOS</span>
+        <strong>+1 Giro Adicional</strong>
+        <small>Doble oportunidad extra</small>
+      </div>
+      <div class="bwl-ms-card is-highlight">
+        <span class="bwl-ms-tag">10 AMIGOS VERIFICADOS</span>
+        <strong>Cupón VIP $75 USD</strong>
+        <small>Beneficio 100% garantizado</small>
+      </div>
+    </div>
+
     <div class="bwl-badges">
-      <span>✓ Oro Sólido Garantizado de por Vida</span>
-      <span>✓ Financiamiento $0 Inicial (Affirm, Klarna, Acima)</span>
-      <span>✓ Envíos Asegurados a todo EE. UU. y PR</span>
+      <span>✓ Oro 10K &amp; 14K Certificado</span>
+      <span>✓ Cupones válidos por 7 días (no acumulables)</span>
+      <span>✓ Envíos Asegurados a todo EE. UU. y Puerto Rico</span>
+    </div>
+
+    <!-- Official Legal Sweepstakes Notice & Free AMOE Entry Link -->
+    <div class="bwl-legal-box">
+      <strong>Condiciones Oficiales y Participación Gratuita (Sin Compra Necesaria):</strong>
+      Promoción abierta a residentes legales mayores de 18 años en EE. UU. y Puerto Rico. No se requiere compra ni pago para participar o ganar premios físicos de Oro 10K. Los cupones comerciales ($10 a $100 USD) requieren compra mínima proporcional, tienen vigencia de 7 días y no son acumulables con otros descuentos. Los premios físicos están sujetos a disponibilidad mensual y verificación de identidad.
+      <button type="button" onclick="window.BonitaLoyalty && window.BonitaLoyalty.open('amoe')" class="bwl-amoe-link">
+        Solicitar vía gratuita equivalente sin invitación (AMOE) →
+      </button>
     </div>
   </div>
 </section>
@@ -22,35 +58,59 @@
 <style>
   .bwl-wrap {
     background: radial-gradient(ellipse at top, #102b8a 0%, #061242 58%, #030922 100%);
-    color: #faf7ef; padding: 64px 18px 76px; text-align: center;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    color: #faf7ef; padding: 56px 18px 68px; text-align: center;
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   }
-  .bwl-inner { max-width: 720px; margin: 0 auto; }
+  .bwl-inner { max-width: 820px; margin: 0 auto; }
   .bwl-kicker {
     display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: 0.2em;
     color: #f6e2a1; border: 1px solid rgba(246,226,161,0.4); padding: 6px 15px;
     border-radius: 999px; margin-bottom: 16px;
   }
   .bwl-title {
-    font-family: Georgia, serif; font-size: clamp(30px, 5.5vw, 48px); line-height: 1.12;
+    font-family: Georgia, serif; font-size: clamp(28px, 5vw, 46px); line-height: 1.14;
     margin: 0 0 14px; color: #ffffff;
   }
   .bwl-title span { color: #e5c66d; }
-  .bwl-sub { font-size: 16px; line-height: 1.6; color: rgba(250,247,239,0.88); margin: 0 0 26px; }
-  .bwl-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-bottom: 28px; }
+  .bwl-sub { font-size: 15.5px; line-height: 1.6; color: rgba(250,247,239,0.9); margin: 0 auto 24px; max-width: 690px; }
+  .bwl-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-bottom: 26px; }
   .bwl-btn-gold {
-    border: 1px solid #f6e2a1; border-radius: 14px; padding: 16px 28px;
+    border: 1px solid #f6e2a1; border-radius: 14px; padding: 15px 26px;
     background: linear-gradient(135deg, #f6e2a1, #d1b054 58%, #b58c2b);
-    color: #050e36; font-size: 16px; font-weight: 800; cursor: pointer;
+    color: #050e36; font-size: 15.5px; font-weight: 800; cursor: pointer;
     box-shadow: 0 12px 28px rgba(209,176,84,0.32);
   }
   .bwl-btn-outline {
-    border: 1px solid rgba(250,247,239,0.45); border-radius: 14px; padding: 15px 24px;
-    color: #faf7ef; text-decoration: none; font-size: 15px; font-weight: 700;
+    border: 1px solid rgba(250,247,239,0.48); border-radius: 14px; padding: 14px 22px;
+    background: rgba(255,255,255,0.06); color: #faf7ef; font-size: 14.5px; font-weight: 700; cursor: pointer;
   }
+  .bwl-milestones {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 0 0 24px; text-align: left;
+  }
+  @media (max-width: 720px) { .bwl-milestones { grid-template-columns: repeat(2, 1fr); } }
+  .bwl-ms-card {
+    background: rgba(255,255,255,0.07); border: 1px solid rgba(246,226,161,0.28);
+    border-radius: 14px; padding: 12px 13px;
+  }
+  .bwl-ms-card.is-highlight {
+    background: linear-gradient(135deg, rgba(209,176,84,0.24), rgba(246,226,161,0.12));
+    border-color: #e5c66d;
+  }
+  .bwl-ms-tag { display: block; font-size: 9.5px; font-weight: 800; letter-spacing: 0.1em; color: #f6e2a1; margin-bottom: 4px; }
+  .bwl-ms-card strong { display: block; font-size: 14px; color: #fff; margin-bottom: 2px; }
+  .bwl-ms-card small { display: block; font-size: 11px; color: rgba(250,247,239,0.78); }
   .bwl-badges {
     display: flex; flex-wrap: wrap; justify-content: center; gap: 16px;
-    font-size: 12.5px; color: #e5c66d; font-weight: 600;
+    font-size: 12.5px; color: #e5c66d; font-weight: 600; margin-bottom: 22px;
+  }
+  .bwl-legal-box {
+    max-width: 740px; margin: 0 auto; padding: 12px 16px; border-radius: 12px;
+    background: rgba(3, 9, 34, 0.55); border: 1px solid rgba(255,255,255,0.12);
+    font-size: 11px; line-height: 1.55; color: rgba(250,247,239,0.74); text-align: left;
+  }
+  .bwl-amoe-link {
+    background: none; border: none; padding: 0; margin-left: 4px;
+    color: #f6e2a1; font-size: 11px; font-weight: 700; text-decoration: underline; cursor: pointer;
   }
 </style>
 

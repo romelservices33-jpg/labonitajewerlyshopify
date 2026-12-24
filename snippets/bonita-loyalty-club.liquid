@@ -54,8 +54,9 @@
         </div>
 
         <div class="blc-tabs" role="tablist">
-          <button type="button" id="blcTabWheel" class="blc-tab is-active" role="tab" aria-selected="true">✦ Ruleta &amp; Cofre VIP</button>
-          <button type="button" id="blcTabWallet" class="blc-tab" role="tab" aria-selected="false">◈ Mis Dólares Bonita</button>
+          <button type="button" id="blcTabWheel" class="blc-tab is-active" role="tab" aria-selected="true">✦ Ruleta Oro 10K</button>
+          <button type="button" id="blcTabProgress" class="blc-tab" role="tab" aria-selected="false">👥 Mi Progreso (3·6·10)</button>
+          <button type="button" id="blcTabWallet" class="blc-tab" role="tab" aria-selected="false">◈ Vía Gratuita &amp; Reglas</button>
         </div>
       </div>
 
@@ -81,10 +82,10 @@
           </div>
 
           <div class="blc-form-col">
-            <!-- Capture Form -->
+            <!-- Low-Friction Capture Form (Only 3 quick fields + consent) -->
             <form id="blcWheelForm" class="blc-form" autocomplete="on">
               <p class="blc-intro">
-                Regístrate en segundos para girar la ruleta, recibir <strong id="blcWelcomeAmt">$15 en Dólares Bonita</strong> y activar tu barra hacia el Cofre Mayor.
+                Regístrate gratis en 15 segundos para usar tu <strong>giro gratuito</strong> por <strong>Joyas de Oro 10K</strong> o cupones inmediatos de <strong>$10 a $100 USD</strong>.
               </p>
 
               <div class="blc-field">
@@ -94,7 +95,7 @@
 
               <div class="blc-field-row">
                 <div class="blc-field">
-                  <label for="blcPhone">WhatsApp / Teléfono *</label>
+                  <label for="blcPhone">WhatsApp / Teléfono (EE. UU./PR) *</label>
                   <input id="blcPhone" type="tel" inputmode="tel" required maxlength="20" placeholder="(502) 555-1234">
                 </div>
                 <div class="blc-field">
@@ -103,59 +104,31 @@
                 </div>
               </div>
 
-              <div class="blc-field-row">
-                <div class="blc-field">
-                  <label for="blcBirthMonth">Mes de cumpleaños *</label>
-                  <select id="blcBirthMonth" required>
-                    <option value="">Mes *</option>
-                    <option value="1">Enero</option>
-                    <option value="2">Febrero</option>
-                    <option value="3">Marzo</option>
-                    <option value="4">Abril</option>
-                    <option value="5">Mayo</option>
-                    <option value="6">Junio</option>
-                    <option value="7">Julio</option>
-                    <option value="8">Agosto</option>
-                    <option value="9">Septiembre</option>
-                    <option value="10">Octubre</option>
-                    <option value="11">Noviembre</option>
-                    <option value="12">Diciembre</option>
-                  </select>
-                </div>
-                <div class="blc-field">
-                  <label for="blcBirthDay">Día de cumpleaños *</label>
-                  <select id="blcBirthDay" required>
-                    <option value="">Día *</option>
-                    {% for d in (1..31) %}
-                      <option value="{{ d }}">{{ d }}</option>
-                    {% endfor %}
-                  </select>
-                </div>
-              </div>
+              <input type="hidden" id="blcBirthMonth" value="">
+              <input type="hidden" id="blcBirthDay" value="">
 
               <div class="blc-field">
-                <label for="blcInterest">¿Qué joya te gustaría estrenar?</label>
+                <label for="blcInterest">¿Qué prenda de Oro 10K / 14K te gusta más? (opcional)</label>
                 <select id="blcInterest">
-                  <option value="">Selecciona tu favorita (opcional)</option>
-                  <option value="Cadenas Cubanas">Cadenas Cubanas</option>
-                  <option value="Anillos y Compromiso">Anillos &amp; Compromiso</option>
-                  <option value="Pulseras y Manillas">Pulseras &amp; Manillas</option>
-                  <option value="Aretes y Piercings">Aretes &amp; Piercings</option>
+                  <option value="">Todas las colecciones</option>
+                  <option value="Cadenas Cubanas">Cadenas</option>
+                  <option value="Anillos y Compromiso">Anillos</option>
+                  <option value="Aretes y Piercings">Aretes</option>
                   <option value="Dijes y Medallas">Dijes &amp; Medallas</option>
                 </select>
               </div>
 
               <label class="blc-consent-row">
                 <input type="checkbox" id="blcConsent" checked required>
-                <span>Autorizo recibir mi cupón, recordatorios y promociones exclusivas de La Bonita Jewelry por WhatsApp y correo electrónico.</span>
+                <span>Autorizo recibir mi premio, enlace de verificación y novedades de La Bonita Joyería por WhatsApp y correo (puedes cancelar suscripción en cualquier momento).</span>
               </label>
 
               <p id="blcWheelErr" class="blc-err" style="display:none;"></p>
 
               <button type="submit" id="blcSpinBtn" class="blc-btn-gold blc-btn-full">
-                ✦ GIRAR RULETA Y RECLAMAR BONO
+                ✦ GIRAR LA RULETA GRATIS AHORA
               </button>
-              <p class="blc-fineprint">Válido exclusivamente en labonitajewelry.com. No acumulable con 20% OFF &gt;$2,500.</p>
+              <p class="blc-fineprint">Sin compra necesaria para participar. Cupones con compra mínima proporcional, vigencia de 7 días y no acumulables.</p>
             </form>
 
             <!-- Result + Temu/Shein Viral Progress Chest -->
@@ -200,83 +173,63 @@
               </div>
 
               <div class="blc-welcome-pill" id="blcWelcomePill">
-                Saldo en tu billetera: <strong id="blcResultBalance">$15.00</strong> en Dólares Bonita (+3% a 5% cashback web).
+                Confirma el enlace enviado a tu WhatsApp/correo para validar tu cuenta. Revisa tus amigos y recompensas en <strong>Mi Progreso (3·6·10)</strong>.
               </div>
 
               <div class="blc-result-actions">
                 <a id="blcApplyUrl" href="/" class="blc-btn-navy blc-btn-full">Usar mi Premio en el Catálogo →</a>
-                <button type="button" id="blcGoWalletBtn" class="blc-btn-outline blc-btn-full">Ver Mis Dólares Bonita</button>
+                <button type="button" id="blcGoWalletBtn" class="blc-btn-outline blc-btn-full">Ver Mi Progreso y Amigos Registrados</button>
               </div>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- TAB 2: MIS DÓLARES BONITA -->
-      <div id="blcPanelWallet" class="blc-panel" style="display:none;">
-        <form id="blcLookupForm" class="blc-lookup-bar">
-          <input id="blcLookupInput" type="text" required placeholder="Ingresa tu correo o WhatsApp para ver tus Dólares Bonita">
-          <button type="submit" id="blcLookupBtn" class="blc-btn-navy">Consultar</button>
+      <!-- TAB 2: MI PROGRESO, ENLACE PERSONAL Y AMIGOS REGISTRADOS (0 / 3 / 6 / 10) -->
+      <div id="blcPanelProgress" class="blc-panel" style="display:none;">
+        <form id="blcProgressForm" class="blc-lookup-bar">
+          <input id="blcProgressInput" type="text" required placeholder="Ingresa tu correo o teléfono para ver tu enlace y amigos registrados">
+          <button type="submit" id="blcProgressBtn" class="blc-btn-navy">Ver Progreso</button>
         </form>
-        <p id="blcWalletErr" class="blc-err" style="display:none;"></p>
-
-        <div id="blcWalletEmpty" class="blc-wallet-intro">
-          <div class="blc-tiers-grid">
-            <div class="blc-tier-card">
-              <strong>Oro 10K</strong>
-              <span>3% Cashback</span>
-              <small>Desde tu 1.ª compra web</small>
-            </div>
-            <div class="blc-tier-card is-gold">
-              <strong>Oro 14K</strong>
-              <span>4% Cashback</span>
-              <small>Al acumular $1,500 web</small>
-            </div>
-            <div class="blc-tier-card is-vip">
-              <strong>Oro 18K VIP</strong>
-              <span>5% Cashback</span>
-              <small>Al acumular $4,000 web</small>
+        <p id="blcProgressErr" class="blc-err" style="display:none;"></p>
+        <div id="blcProgressBody" style="display:none;">
+          <div class="blc-code-box" style="text-align:left;">
+            <span class="blc-code-label">TU ENLACE PERSONALIZADO PARA INVITAR AMIGOS:</span>
+            <div class="blc-code-row" style="flex-wrap:wrap;">
+              <strong id="blcMyInviteLink" style="font-size:12px;word-break:break-all;">—</strong>
+              <button type="button" id="blcCopyInviteLinkBtn" class="blc-btn-gold blc-btn-sm">Copiar Enlace</button>
             </div>
           </div>
-          <p class="blc-wallet-hint">
-            Cada compra en <strong>labonitajewelry.com</strong> suma automáticamente <strong>Dólares Bonita</strong> ($1 = $1 USD) para canjear por descuentos web o regalos exclusivos.
-          </p>
+          <div id="blcMilestonesList" class="blc-mini-list" style="margin-bottom:12px;"></div>
+          <h4 class="blc-subhead">Amigos Registrados con tu Enlace (<span id="blcFriendsCount">0</span>)</h4>
+          <div id="blcFriendsList" class="blc-mini-list"></div>
         </div>
+      </div>
 
-        <div id="blcWalletBody" style="display:none;">
-          <div class="blc-balance-card">
-            <div>
-              <span class="blc-bal-kicker" id="blcMemberTier">NIVEL ORO 10K · 3% CASHBACK</span>
-              <div class="blc-bal-name" id="blcMemberName">Cliente VIP</div>
-              <div class="blc-bal-sub" id="blcMemberProgress"></div>
-            </div>
-            <div class="blc-bal-right">
-              <span>Saldo Disponible</span>
-              <strong id="blcMemberBalance">$0.00</strong>
-              <small>Dólares Bonita (solo web)</small>
-            </div>
+      <!-- TAB 3: VÍA GRATUITA EQUIVALENTE (AMOE) & REGLAS OFICIALES -->
+      <div id="blcPanelWallet" class="blc-panel" style="display:none;">
+        <div style="background:#fff;border:1px solid #e4decb;border-radius:14px;padding:14px 16px;margin-bottom:14px;font-size:12px;line-height:1.55;color:#2b3553;">
+          <strong style="color:#08195b;display:block;margin-bottom:6px;font-size:13px;">Condiciones Oficiales &amp; Vía Gratuita Equivalente (Sin Compra ni Invitación Necesaria)</strong>
+          <p style="margin:0 0 8px;">1. <strong>Elegibilidad:</strong> Residentes legales mayores de 18 años en Estados Unidos y Puerto Rico. Un registro único por persona, teléfono y correo verificado.</p>
+          <p style="margin:0 0 8px;">2. <strong>Premios y Cupones:</strong> Los cupones comerciales ($10, $20, $30, $50 y $100 USD) tienen vigencia estricta de 7 días, requieren compra mínima proporcional ($100 a $900 USD) y no son acumulables con otros descuentos. Los premios físicos de Oro 10K están sujetos al inventario mensual autorizado y requieren verificación de identidad antes de su entrega.</p>
+          <p style="margin:0;">3. <strong>Vía Gratuita Equivalente (AMOE):</strong> No es necesario comprar ni invitar amigos para obtener oportunidades adicionales en el sorteo de premios físicos. Todo participante con registro verificado puede solicitar abajo hasta 1 giro adicional gratuito por semana (máximo 2 en el ciclo de 30 días, equivalente a los giros de los hitos de 3 y 6 amigos).</p>
+        </div>
+        <form id="blcAmoeForm" class="blc-form" style="background:#fff;border:1px solid #d9d3c3;border-radius:14px;padding:14px 16px;">
+          <h4 class="blc-subhead">Solicitar Participación Gratuita Equivalente (AMOE)</h4>
+          <div class="blc-field">
+            <label for="blcAmoeIdent">Correo o teléfono con el que verificaste tu registro *</label>
+            <input id="blcAmoeIdent" type="text" required placeholder="tu@correo.com o (502) 555-1234">
           </div>
-
-          <div id="blcNewVoucherBox" class="blc-code-box" style="display:none; margin-bottom:14px;">
-            <span class="blc-code-label">✓ CANJE EXITOSO · CÓDIGO LISTO PARA USAR EN WEB:</span>
-            <div class="blc-code-row">
-              <strong id="blcNewVoucherCode">BONITA-XXXXXX</strong>
-              <a id="blcNewVoucherApply" href="/" class="blc-btn-gold blc-btn-sm">Aplicar Ahora</a>
-            </div>
-          </div>
-
-          <h4 class="blc-subhead">Canjear Dólares Bonita (Descuentos Web &amp; Regalos)</h4>
-          <div id="blcRedeemGrid" class="blc-redeem-grid"></div>
-
-          <div id="blcVouchersSection" style="display:none; margin-top:16px;">
-            <h4 class="blc-subhead">Tus Códigos Emitidos</h4>
-            <div id="blcVouchersList" class="blc-mini-list"></div>
-          </div>
-
-          <div id="blcHistorySection" style="display:none; margin-top:16px;">
-            <h4 class="blc-subhead">Movimientos Recientes</h4>
-            <div id="blcHistoryList" class="blc-mini-list"></div>
-          </div>
+          <label class="blc-consent-row">
+            <input type="checkbox" id="blcAmoeConfirm" required>
+            <span>Declaro ser mayor de 18 años, residente legal en EE. UU. o Puerto Rico, con cuenta única verificada, y solicito mi oportunidad gratuita semanal sin compra ni invitación.</span>
+          </label>
+          <p id="blcAmoeMsg" class="blc-err" style="display:none;"></p>
+          <button type="submit" id="blcAmoeBtn" class="blc-btn-navy blc-btn-full">Solicitar Giro Gratuito Equivalente (AMOE)</button>
+        </form>
+        <div style="display:none;">
+          <form id="blcLookupForm"><input id="blcLookupInput"><button id="blcLookupBtn"></button></form>
+          <p id="blcWalletErr"></p><div id="blcWalletEmpty"></div><div id="blcWalletBody"><span id="blcMemberTier"></span><div id="blcMemberName"></div><div id="blcMemberProgress"></div><strong id="blcMemberBalance"></strong><div id="blcNewVoucherBox"><strong id="blcNewVoucherCode"></strong><a id="blcNewVoucherApply"></a></div><div id="blcRedeemGrid"></div><div id="blcVouchersSection"><div id="blcVouchersList"></div></div><div id="blcHistorySection"><div id="blcHistoryList"></div></div></div>
         </div>
       </div>
     </div>
@@ -579,12 +532,14 @@
   ];
 
   var SLICES = [
-    { label: '$15 CASH', sub: 'Mín. $200', bg: '#08195B', fg: '#F6E2A1' },
-    { label: '$25 CASH', sub: 'Mín. $350', bg: '#D1B054', fg: '#050E36' },
-    { label: 'KIT + $20', sub: 'Mín. $250', bg: '#102B8A', fg: '#FAF7EF' },
-    { label: '$35 CASH', sub: 'Mín. $500', bg: '#B8892B', fg: '#FAF7EF' },
-    { label: '$50 CASH', sub: 'Mín. $700', bg: '#050E36', fg: '#F6E2A1' },
-    { label: '$100 VIP', sub: 'Premio Mayor', bg: '#E5C66D', fg: '#050E36' }
+    { label: '$10 OFF', sub: 'Mín. $100', bg: '#08195B', fg: '#F6E2A1' },
+    { label: '$20 OFF', sub: 'Mín. $180', bg: '#D1B054', fg: '#050E36' },
+    { label: '$30 OFF', sub: 'Mín. $270', bg: '#102B8A', fg: '#FAF7EF' },
+    { label: '$50 VIP', sub: 'Mín. $450', bg: '#B8892B', fg: '#FAF7EF' },
+    { label: '$100 VIP', sub: 'Mín. $900', bg: '#050E36', fg: '#F6E2A1' },
+    { label: 'ORO 10K ✦', sub: 'Joya Real', bg: '#E5C66D', fg: '#050E36' },
+    { label: 'ANILLO 10K', sub: 'Oro Sólido', bg: '#102B8A', fg: '#F6E2A1' },
+    { label: 'CADENA 10K', sub: 'Premio Mayor', bg: '#D1B054', fg: '#050E36' }
   ];
 
   var dynamicCfg = null;
@@ -765,15 +720,89 @@
     document.body.style.overflow = '';
   }
 
+  function renderProgressPanel(viral) {
+    if (!viral) return;
+    $('blcProgressBody').style.display = 'block';
+    $('blcMyInviteLink').textContent = viral.inviteUrl || '';
+    currentViralInviteUrl = viral.inviteUrl || currentViralInviteUrl;
+    var msWrap = $('blcMilestonesList');
+    msWrap.innerHTML = '';
+    (viral.milestones || []).forEach(function(ms) {
+      var row = document.createElement('div');
+      row.className = 'blc-mini-row';
+      row.innerHTML =
+        '<div><strong>' + ms.label + '</strong> · ' + ms.reward + '</div>' +
+        '<span style="font-weight:800;color:' + (ms.unlocked ? '#059669' : '#64748b') + ';">' +
+        (ms.unlocked ? '✓ Desbloqueado' : 'Pendiente') + '</span>';
+      msWrap.appendChild(row);
+    });
+    var friends = viral.friends || [];
+    $('blcFriendsCount').textContent = String(viral.verifiedInvitesCount || 0) + ' verificados / ' + String(friends.length) + ' registrados';
+    var fList = $('blcFriendsList');
+    fList.innerHTML = '';
+    if (!friends.length) {
+      fList.innerHTML = '<div class="blc-mini-row"><span>Aún no se han registrado amigos con tu enlace. ¡Compártelo por WhatsApp!</span></div>';
+    } else {
+      friends.forEach(function(f) {
+        var r = document.createElement('div');
+        r.className = 'blc-mini-row';
+        r.innerHTML =
+          '<span><strong>' + f.maskedName + '</strong> (' + f.joinedAt + ')</span>' +
+          '<span style="font-weight:700;color:' + (f.verified ? '#059669' : '#b45309') + ';">' +
+          (f.verified ? '✓ Verificado' : '⏳ Falta confirmar su enlace') + '</span>';
+        fList.appendChild(r);
+      });
+    }
+  }
+
+  function lookupParticipantProgress(identifier) {
+    var errEl = $('blcProgressErr');
+    var btn = $('blcProgressBtn');
+    errEl.style.display = 'none';
+    btn.disabled = true;
+    btn.textContent = '...';
+    fetch(API_BASE + '/wheel', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'status_lookup', identifier: identifier })
+    })
+      .then(function(r) { return r.json().then(function(j) { return { ok: r.ok, data: j }; }); })
+      .then(function(res) {
+        if (!res.ok || !res.data.ok) {
+          errEl.textContent = (res.data && res.data.error) || 'No encontramos tu registro.';
+          errEl.style.display = 'block';
+          return;
+        }
+        activeIdentifier = identifier;
+        try { localStorage.setItem(STORAGE_ID_KEY, identifier); } catch (e) {}
+        renderProgressPanel(res.data.viral);
+      })
+      .catch(function() {
+        errEl.textContent = 'Error de conexión.';
+        errEl.style.display = 'block';
+      })
+      .finally(function() {
+        btn.disabled = false;
+        btn.textContent = 'Ver Progreso';
+      });
+  }
+
   function switchTab(tab) {
-    var isWallet = tab === 'wallet';
-    $('blcTabWheel').classList.toggle('is-active', !isWallet);
-    $('blcTabWallet').classList.toggle('is-active', isWallet);
-    $('blcPanelWheel').style.display = isWallet ? 'none' : 'block';
-    $('blcPanelWallet').style.display = isWallet ? 'block' : 'none';
-    if (isWallet && activeIdentifier) {
-      $('blcLookupInput').value = activeIdentifier;
-      lookupWallet(activeIdentifier);
+    var isProgress = tab === 'progress';
+    var isAmoe = tab === 'wallet' || tab === 'amoe';
+    var isWheel = !isProgress && !isAmoe;
+    $('blcTabWheel').classList.toggle('is-active', isWheel);
+    if ($('blcTabProgress')) $('blcTabProgress').classList.toggle('is-active', isProgress);
+    $('blcTabWallet').classList.toggle('is-active', isAmoe);
+    $('blcPanelWheel').style.display = isWheel ? 'block' : 'none';
+    if ($('blcPanelProgress')) $('blcPanelProgress').style.display = isProgress ? 'block' : 'none';
+    $('blcPanelWallet').style.display = isAmoe ? 'block' : 'none';
+    if (isProgress && activeIdentifier) {
+      $('blcProgressInput').value = activeIdentifier;
+      lookupParticipantProgress(activeIdentifier);
+    }
+    if (isAmoe && activeIdentifier && $('blcAmoeIdent')) {
+      $('blcAmoeIdent').value = activeIdentifier;
     }
   }
 
@@ -791,27 +820,28 @@
     $('blcResultDetail').textContent = prize.detail || 'Válido exclusivamente en labonitajewelry.com';
     $('blcResultCode').textContent = prize.code || '';
     $('blcApplyUrl').href = prize.applyUrl || '/';
-    $('blcResultBalance').textContent = '$' + Number(member.balanceUsd || 0).toFixed(2);
+    if ($('blcResultBalance')) $('blcResultBalance').textContent = '$' + Number(member.balanceUsd || 0).toFixed(2);
 
     if (viral && viral.inviteUrl) {
       currentViralInviteUrl = viral.inviteUrl;
-      var pct = Number(viral.progressPct || 85);
-      var goalUsd = Number(viral.goalRewardUsd || 50);
-      var rem = Number(viral.invitesRemaining ?? 2);
-      $('blcViralPctLabel').textContent = pct + '%';
-      $('blcProgressFill').style.width = pct + '%';
+      renderProgressPanel(viral);
+      var pct = Number(viral.progressPct || 0);
+      var goalUsd = Number(viral.goalRewardUsd || 75);
+      var verCnt = Number(viral.verifiedInvitesCount || 0);
+      $('blcViralPctLabel').textContent = verCnt + '/10';
+      $('blcProgressFill').style.width = Math.max(8, pct) + '%';
 
-      if (viral.unlockedGoalBonusCode || pct >= 100) {
-        $('blcViralHeadline').textContent = '🎉 ¡Completaste el 100% de tu Cofre Mayor!';
-        $('blcViralSub').textContent = 'Sigue compartiendo tu enlace para ganar más Dólares Bonita y giros extra.';
+      if (viral.unlockedGoalBonusCode || verCnt >= 10) {
+        $('blcViralHeadline').textContent = '🎉 ¡Alcanzaste 10 amigos verificados!';
+        $('blcViralSub').textContent = 'Tu Cupón Especial Garantizado de $' + goalUsd + ' USD está listo abajo.';
         if (viral.unlockedGoalBonusCode) {
           $('blcChestUnlockedBox').style.display = 'block';
           $('blcChestCode').textContent = viral.unlockedGoalBonusCode;
         }
       } else {
-        $('blcViralHeadline').textContent = '⚡ ¡Barra VIP al ' + pct + '%! Desbloquea $' + goalUsd + ' Extra';
+        $('blcViralHeadline').textContent = '⚡ Invita amigos: 3 = +1 Giro · 6 = +1 Giro · 10 = $' + goalUsd + ' USD';
         $('blcViralSub').textContent =
-          'Te falta(n) solo ' + rem + ' amigo(s) que giren con tu link para llegar al 100% y abrir tu Cofre VIP de $' + goalUsd + ' USD.';
+          'Te faltan ' + Number(viral.invitesToNextMilestone || 3) + ' amigo(s) verificado(s) para desbloquear: ' + (viral.nextMilestoneRewardLabel || '+1 Giro Adicional') + '.';
       }
 
       var extraBtn = $('blcExtraSpinBtn');
@@ -1037,7 +1067,7 @@
           $('blcTeaser').style.display = 'none';
         }
 
-        if (dynamicCfg.welcomeBonusUsd !== undefined) {
+        if (dynamicCfg.welcomeBonusUsd !== undefined && $('blcWelcomeAmt')) {
           $('blcWelcomeAmt').textContent = '$' + dynamicCfg.welcomeBonusUsd + ' en Dólares Bonita';
         }
 
@@ -1089,8 +1119,66 @@
     $('blcOverlay').addEventListener('click', function(e) { if (e.target === $('blcOverlay')) closeModal(); });
     document.addEventListener('keydown', function(e) { if (e.key === 'Escape' && $('blcOverlay').style.display === 'flex') closeModal(); });
     $('blcTabWheel').addEventListener('click', function() { switchTab('wheel'); });
-    $('blcTabWallet').addEventListener('click', function() { switchTab('wallet'); });
-    $('blcGoWalletBtn').addEventListener('click', function() { switchTab('wallet'); });
+    if ($('blcTabProgress')) $('blcTabProgress').addEventListener('click', function() { switchTab('progress'); });
+    $('blcTabWallet').addEventListener('click', function() { switchTab('amoe'); });
+    $('blcGoWalletBtn').addEventListener('click', function() { switchTab('progress'); });
+    if ($('blcProgressForm')) {
+      $('blcProgressForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        var v = $('blcProgressInput').value.trim();
+        if (v) lookupParticipantProgress(v);
+      });
+    }
+    if ($('blcCopyInviteLinkBtn')) {
+      $('blcCopyInviteLinkBtn').addEventListener('click', function() {
+        var lnk = $('blcMyInviteLink').textContent || currentViralInviteUrl;
+        if (navigator.clipboard) navigator.clipboard.writeText(lnk);
+        $('blcCopyInviteLinkBtn').textContent = '✓ Copiado';
+        setTimeout(function() { $('blcCopyInviteLinkBtn').textContent = 'Copiar Enlace'; }, 1800);
+      });
+    }
+    if ($('blcAmoeForm')) {
+      $('blcAmoeForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        var msgEl = $('blcAmoeMsg');
+        var btn = $('blcAmoeBtn');
+        msgEl.style.display = 'none';
+        btn.disabled = true;
+        btn.textContent = 'Procesando...';
+        fetch(API_BASE + '/wheel', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'amoe_request',
+            identifier: $('blcAmoeIdent').value.trim(),
+            eligibilityConfirmed: $('blcAmoeConfirm').checked
+          })
+        })
+          .then(function(r) { return r.json().then(function(j) { return { ok: r.ok, data: j }; }); })
+          .then(function(res) {
+            msgEl.style.display = 'block';
+            if (!res.ok || !res.data.ok) {
+              msgEl.style.background = '#fef2f2';
+              msgEl.style.color = '#991b1b';
+              msgEl.textContent = (res.data && res.data.error) || 'No se pudo procesar.';
+              return;
+            }
+            msgEl.style.background = '#ecfdf5';
+            msgEl.style.borderColor = '#34d399';
+            msgEl.style.color = '#065f46';
+            msgEl.textContent = res.data.message || '¡Giro gratuito acreditado!';
+            if (res.data.viral) renderProgressPanel(res.data.viral);
+          })
+          .catch(function() {
+            msgEl.style.display = 'block';
+            msgEl.textContent = 'Error de conexión.';
+          })
+          .finally(function() {
+            btn.disabled = false;
+            btn.textContent = 'Solicitar Giro Gratuito Equivalente (AMOE)';
+          });
+      });
+    }
     $('blcTeaserBtn').addEventListener('click', function() { openModal('wheel'); });
     $('blcStickyInvite').addEventListener('click', function() { openModal('wheel'); });
     $('blcApplyUrl').addEventListener('click', function() { trackWheelEvent('apply_click'); });
@@ -1135,16 +1223,8 @@
     $('blcWheelForm').addEventListener('submit', function(e) {
       e.preventDefault();
       var errEl = $('blcWheelErr');
-      var bMonth = Number($('blcBirthMonth').value || 0);
-      var bDay = Number($('blcBirthDay').value || 0);
-      var maxDays = [0, 31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
-      if (!bMonth || !bDay || bMonth < 1 || bMonth > 12 || bDay < 1 || bDay > (maxDays[bMonth] || 31)) {
-        errEl.textContent = 'Selecciona tu mes y día de cumpleaños para desbloquear tu regalo.';
-        errEl.style.display = 'block';
-        return;
-      }
       if (!$('blcConsent').checked) {
-        errEl.textContent = 'Marca la casilla para enviarte tu cupón por WhatsApp y correo.';
+        errEl.textContent = 'Marca la casilla para enviarte tu premio y enlace de verificación.';
         errEl.style.display = 'block';
         return;
       }
@@ -1155,8 +1235,6 @@
         fullName: $('blcName').value.trim(),
         email: $('blcEmail').value.trim(),
         phone: $('blcPhone').value.trim(),
-        birthMonth: bMonth,
-        birthDay: bDay,
         interestCategory: $('blcInterest').value || null,
         marketingConsent: true,
         inviteCode: incomingInvite || null,

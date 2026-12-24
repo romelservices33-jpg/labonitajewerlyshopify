@@ -5,9 +5,10 @@
 
     <header class="brp-hero">
       <span class="brp-eyebrow">PROGRAMA OFICIAL DE COLABORADORES · SHOPIFY COLLABS</span>
-      <h1 class="brp-title">Colabora con <span>La Bonita Jewelry</span></h1>
+      <h1 class="brp-title">Gana hasta un <span>10% de comisión</span> por cada venta que generes con La Bonita Joyería</h1>
       <p class="brp-subtitle">
-        Genera ingresos compartiendo joyas reales de <strong>oro sólido 10K, 14K y 18K</strong> en Estados Unidos y Puerto Rico, sin invertir dinero ni encargarte de envíos. Todo funciona mediante <strong>Shopify Collabs</strong> de forma fácil, segura y transparente.
+        Recomienda joyas certificadas en <strong>oro sólido 10K, 14K y 18K</strong> en Estados Unidos y Puerto Rico, sin invertir dinero ni encargarte de envíos. Todo funciona mediante <strong>Shopify Collabs</strong> de forma fácil, segura y transparente.<br>
+        <small style="display:inline-block;margin-top:8px;opacity:0.9;font-size:0.86em;">* La comisión aplicable será del <strong>4% al 10%</strong>, según las condiciones correspondientes del programa.</small>
       </p>
 
       <!-- 3 Navigation Tabs: Solicitar · Guía Fácil · Kit Promocional -->
@@ -130,11 +131,15 @@
           <p>Sigue estos 4 pasos sencillos desde tu celular cuando te avisemos que enviamos tu invitación.</p>
         </div>
 
-        {% if section.settings.tutorial_video_url != blank %}
-          <div class="bc-video-box">
-            <video controls playsinline preload="metadata" class="bc-video-player">
-              <source src="{{ section.settings.tutorial_video_url }}" type="video/mp4">
-            </video>
+        {% assign collabs_video_src = section.settings.tutorial_video_url | default: 'https://cdn.shopify.com/videos/c/vp/00a4a4c318bc48a2a4a75bb5facec349/00a4a4c318bc48a2a4a75bb5facec349.SD-480p-0.9Mbps-106438693.mp4' %}
+        {% if collabs_video_src != blank %}
+          <div class="bc-video-wrap">
+            <div class="bc-video-caption-pill">📱 Video Tutorial Vertical (38 seg) — Paso a paso desde tu celular</div>
+            <div class="bc-video-box">
+              <video controls playsinline preload="metadata" class="bc-video-player">
+                <source src="{{ collabs_video_src }}" type="video/mp4">
+              </video>
+            </div>
           </div>
         {% endif %}
 
@@ -563,8 +568,18 @@
   }
   .bc-step-card h3 { margin: 0 0 6px; font-size: 15px; color: #08195B; }
   .bc-step-card p { margin: 0; font-size: 13px; color: #525866; line-height: 1.45; }
-  .bc-video-box { margin-bottom: 20px; border-radius: 16px; overflow: hidden; background: #08195B; }
-  .bc-video-player { width: 100%; max-height: 440px; display: block; }
+  .bc-video-wrap { display: flex; flex-direction: column; align-items: center; margin-bottom: 24px; }
+  .bc-video-caption-pill {
+    display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700;
+    color: #08195B; background: #FAF7EF; border: 1px solid #E2C275; border-radius: 999px;
+    padding: 6px 14px; margin-bottom: 10px; text-align: center;
+  }
+  .bc-video-box {
+    width: 100%; max-width: 320px; border-radius: 22px; overflow: hidden;
+    background: #08195B; border: 3px solid #E2C275;
+    box-shadow: 0 16px 36px rgba(8, 25, 91, 0.18);
+  }
+  .bc-video-player { width: 100%; aspect-ratio: 9 / 16; max-height: 560px; display: block; background: #08195B; }
   .bc-guide-steps { display: flex; flex-direction: column; gap: 14px; }
   .bc-guide-item {
     display: flex; gap: 14px; align-items: flex-start; padding: 16px;
