@@ -6,7 +6,7 @@
   "store_buyback_percentage": 93,
   "store_buyback_factor": 0.93,
   "updated_at_iso": "2026-12-24T13:45:00Z",
-  "synced_at_iso": "2026-12-25T01:09:24.393Z",
+  "synced_at_iso": "2026-12-25T19:14:17.333Z",
   "official_spot": {
     "bid_oz_usd": 3636.1,
     "ask_oz_usd": 3638.1,
@@ -14,8 +14,8 @@
     "gram_24k_usd": 116.9,
     "change_usd": 11.2,
     "change_percentage": 0.31,
-    "high_oz_usd": 3663.3,
-    "low_oz_usd": 3605.8
+    "high_oz_usd": 3637.8,
+    "low_oz_usd": 3635.8
   },
   "store_buyback_93": {
     "oz_24k_usd": 3381.57,
