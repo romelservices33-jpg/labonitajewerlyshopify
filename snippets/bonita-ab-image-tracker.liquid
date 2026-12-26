@@ -1,0 +1,189 @@
+<script>
+(function() {
+  var API_URL = 'https://la-bonita-crm.vercel.app/api/storefront/ab-event';
+  var SID_KEY = 'lbj_ab_sid_v1';
+  var EXP_CACHE_KEY = 'lbj_ab_exps_v1';
+  var UTM_KEY = 'lbj_utm_ctx_v1';
+  var SENT_KEY = 'lbj_ab_sent_v1';
+
+  var sid = '';
+  try {
+    sid = sessionStorage.getItem(SID_KEY) || '';
+    if (!sid) {
+      sid = 'ab_' + Math.random().toString(36).slice(2, 10) + '_' + Date.now().toString(36);
+      sessionStorage.setItem(SID_KEY, sid);
+    }
+  } catch (e) {
+    sid = 'ab_' + Date.now();
+  }
+
+  function hasSent(key) {
+    try {
+      var map = JSON.parse(sessionStorage.getItem(SENT_KEY) || '{}');
+      return Boolean(map[key]);
+    } catch (e) { return false; }
+  }
+
+  function markSent(key) {
+    try {
+      var map = JSON.parse(sessionStorage.getItem(SENT_KEY) || '{}');
+      map[key] = 1;
+      sessionStorage.setItem(SENT_KEY, JSON.stringify(map));
+    } catch (e) {}
+  }
+
+  function postPayload(payload) {
+    try {
+      fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        keepalive: true,
+        body: JSON.stringify(payload)
+      }).catch(function() {});
+    } catch (e) {}
+  }
+
+  // 1) Capture & attribute UTM campaigns across all pages
+  var utmCtx = null;
+  try {
+    var params = new URLSearchParams(window.location.search || '');
+    var uc = params.get('utm_campaign') || '';
+    if (uc) {
+      utmCtx = {
+        utmCampaign: uc,
+        utmSource: params.get('utm_source') || '',
+        utmMedium: params.get('utm_medium') || ''
+      };
+      sessionStorage.setItem(UTM_KEY, JSON.stringify(utmCtx));
+      if (!hasSent('utm_land:' + uc)) {
+        markSent('utm_land:' + uc);
+        postPayload({
+          action: 'track_utm',
+          sessionId: sid,
+          utmCampaign: utmCtx.utmCampaign,
+          utmSource: utmCtx.utmSource,
+          utmMedium: utmCtx.utmMedium,
+          utmEventType: 'landing_view'
+        });
+      }
+    } else {
+      var savedUtm = sessionStorage.getItem(UTM_KEY);
+      if (savedUtm) utmCtx = JSON.parse(savedUtm);
+    }
+  } catch (e) {}
+
+  function extractHandleFromHref(href) {
+    if (!href) return '';
+    var m = String(href).match(/\/products\/([a-zA-Z0-9_-]+)/);
+    return m && m[1] ? m[1].toLowerCase() : '';
+  }
+
+  function sendAbEvent(handle, eventType, valueUsd) {
+    if (!handle) return;
+    var dedupKey = eventType + ':' + handle;
+    if (eventType !== 'add_to_cart' && hasSent(dedupKey)) return;
+    markSent(dedupKey);
+    postPayload({
+      action: 'track_event',
+      handle: handle,
+      eventType: eventType,
+      sessionId: sid,
+      valueUsd: valueUsd || 0,
+      utmCampaign: utmCtx ? utmCtx.utmCampaign : undefined,
+      utmSource: utmCtx ? utmCtx.utmSource : undefined,
+      utmMedium: utmCtx ? utmCtx.utmMedium : undefined,
+      utmEventType: eventType === 'add_to_cart' ? 'add_to_cart' : undefined
+    });
+  }
+
+  function bindExperiments(exps) {
+    if (!exps || typeof exps !== 'object') return;
+    var currentHandle = extractHandleFromHref(window.location.pathname);
+
+    // Track PDP view & Add-to-Cart on product pages
+    if (currentHandle && exps[currentHandle]) {
+      sendAbEvent(currentHandle, 'pdp_view', 0);
+    }
+
+    document.addEventListener('submit', function(ev) {
+      var form = ev.target;
+      if (!form || !form.getAttribute) return;
+      var act = form.getAttribute('action') || '';
+      if (act.indexOf('/cart/add') !== -1) {
+        if (currentHandle && exps[currentHandle]) {
+          sendAbEvent(currentHandle, 'add_to_cart', 0);
+        } else if (utmCtx && utmCtx.utmCampaign) {
+          postPayload({
+            action: 'track_utm',
+            sessionId: sid,
+            utmCampaign: utmCtx.utmCampaign,
+            utmSource: utmCtx.utmSource,
+            utmMedium: utmCtx.utmMedium,
+            utmEventType: 'add_to_cart'
+          });
+        }
+      }
+    }, true);
+
+    // Track Product Card impressions & clicks on Home / Collections / Search
+    var links = document.querySelectorAll('a[href*="/products/"]');
+    var io = ('IntersectionObserver' in window)
+      ? new IntersectionObserver(function(entries) {
+          entries.forEach(function(entry) {
+            if (!entry.isIntersecting) return;
+            var h = entry.target.getAttribute('data-lbj-ab-handle');
+            if (h && exps[h]) {
+              sendAbEvent(h, 'card_impression', 0);
+              io.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.35 })
+      : null;
+
+    var seenCardEls = new Set();
+    links.forEach(function(a) {
+      var h = extractHandleFromHref(a.getAttribute('href'));
+      if (!h || !exps[h] || h === currentHandle) return;
+      var card = a.closest('.product-shop-card, .card-wrapper, .product-card, li, article') || a;
+      a.addEventListener('click', function() {
+        sendAbEvent(h, 'card_click', 0);
+      }, { passive: true });
+      if (!seenCardEls.has(card)) {
+        seenCardEls.add(card);
+        card.setAttribute('data-lbj-ab-handle', h);
+        if (io) io.observe(card);
+      }
+    });
+  }
+
+  function init() {
+    try {
+      var cached = sessionStorage.getItem(EXP_CACHE_KEY);
+      if (cached) {
+        var parsed = JSON.parse(cached);
+        if (parsed && parsed.ts && (Date.now() - parsed.ts < 600000) && parsed.exps) {
+          bindExperiments(parsed.exps);
+          return;
+        }
+      }
+    } catch (e) {}
+
+    fetch(API_URL, { method: 'GET' })
+      .then(function(r) { return r.json(); })
+      .then(function(data) {
+        if (!data || !data.ok || !data.experiments) return;
+        try {
+          sessionStorage.setItem(EXP_CACHE_KEY, JSON.stringify({ ts: Date.now(), exps: data.experiments }));
+        } catch (e) {}
+        bindExperiments(data.experiments);
+      })
+      .catch(function() {});
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+</script>

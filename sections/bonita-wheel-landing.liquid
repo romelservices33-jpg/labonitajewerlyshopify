@@ -44,6 +44,52 @@
       <span>✓ Envíos Asegurados a todo EE. UU. y Puerto Rico</span>
     </div>
 
+    <!-- Dynamic Daily Rotating 10K Gold Prize Showcase (Synced live with Store Inventory) -->
+    <div class="bwl-showcase-wrap" id="bwlDailyShowcaseWrap" style="display:none;">
+      <div class="bwl-showcase-head">
+        <span class="bwl-showcase-pill">🔄 ROTACIÓN DIARIA CONECTADA A INVENTARIO REAL</span>
+        <h2 class="bwl-showcase-title">Joyas de Oro Real 10K Disponibles Hoy en la Ruleta</h2>
+        <p class="bwl-showcase-sub">
+          Nuestra vitrina de premios rota todos los días con prendas reales disponibles en tienda. Si una joya se agota o se entrega, el sistema la sustituye automáticamente por una nueva pieza de Oro 10K.
+        </p>
+      </div>
+      <div class="bwl-showcase-grid" id="bwlDailyShowcaseGrid"></div>
+    </div>
+
+    <!-- Viral 9:16 Audiovisual Spot + 1-Tap Share -->
+    <div class="bwl-viral-card">
+      <div class="bwl-viral-copy">
+        <span class="bwl-ms-tag">🎰 DONDE TODO EL MUNDO GANA</span>
+        <h2 class="bwl-viral-h2">¡Gana Joyas de Oro Real de 10K Sin Costo!</h2>
+        <p>
+          💪 <strong>¡Solo tienes que probar tu suerte!</strong> Entra, gira la ruleta completamente gratis y participa por la oportunidad de ganar joyas auténticas de oro de 10K o cupones inmediatos para tu próxima prenda.
+        </p>
+        <div class="bwl-viral-btns">
+          <button type="button" onclick="window.BonitaLoyalty && window.BonitaLoyalty.open('wheel')" class="bwl-btn-gold">
+            🎰 Probar mi Suerte Gratis →
+          </button>
+          <a
+            href="https://wa.me/?text=%F0%9F%8E%B0%20%C2%A1GANA%20JOYAS%20DE%20ORO%20REAL%20DE%2010K%20SIN%20COSTO!%20%F0%9F%92%AA%20Solo%20tienes%20que%20probar%20tu%20suerte%20en%20La%20Bonita%20Joyer%C3%ADa%2C%20donde%20todo%20el%20mundo%20gana.%20Gira%20gratis%20aqu%C3%AD%20%F0%9F%91%89%20https%3A%2F%2Fwww.labonitajewelry.com%2Fpages%2Fruleta"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="bwl-btn-outline"
+          >
+            Compartir Ruleta por WhatsApp
+          </a>
+        </div>
+      </div>
+      <div class="bwl-viral-player-box">
+        <video
+          controls
+          playsinline
+          preload="metadata"
+          class="bwl-viral-video"
+        >
+          <source src="https://cdn.shopify.com/videos/c/vp/7266069d60d840e086fc684e36e2929d/7266069d60d840e086fc684e36e2929d.SD-480p-0.9Mbps-106760507.mp4" type="video/mp4">
+        </video>
+      </div>
+    </div>
+
     <!-- Official Sweepstakes Conditions & Free AMOE Entry Link -->
     <div class="bwl-legal-box">
       <strong>Condiciones de la Promoción y Participación Gratuita (Sin Compra Necesaria):</strong>
@@ -112,7 +158,88 @@
     background: none; border: none; padding: 0; margin-left: 4px;
     color: #f6e2a1; font-size: 11px; font-weight: 700; text-decoration: underline; cursor: pointer;
   }
+  .bwl-showcase-wrap {
+    margin: 10px 0 30px; padding: 24px 18px; border-radius: 20px;
+    background: rgba(255,255,255,0.05); border: 1px solid rgba(246,226,161,0.32);
+  }
+  .bwl-showcase-head { margin-bottom: 18px; }
+  .bwl-showcase-pill {
+    display: inline-block; font-size: 10px; font-weight: 800; letter-spacing: 0.14em;
+    color: #050e36; background: #f6e2a1; padding: 4px 12px; border-radius: 999px; margin-bottom: 8px;
+  }
+  .bwl-showcase-title { font-family: Georgia, serif; font-size: clamp(20px, 3.2vw, 26px); margin: 0 0 6px; color: #fff; }
+  .bwl-showcase-sub { font-size: 13px; color: rgba(250,247,239,0.82); margin: 0 auto; max-width: 620px; line-height: 1.5; }
+  .bwl-showcase-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; text-align: left;
+  }
+  @media (max-width: 760px) { .bwl-showcase-grid { grid-template-columns: repeat(2, 1fr); } }
+  .bwl-prize-card {
+    background: #ffffff; color: #08195b; border-radius: 14px; overflow: hidden;
+    border: 2px solid #e5c66d; display: flex; flex-direction: column;
+    box-shadow: 0 10px 24px rgba(0,0,0,0.22);
+  }
+  .bwl-prize-img-wrap { position: relative; aspect-ratio: 1 / 1; background: #faf7ef; overflow: hidden; }
+  .bwl-prize-img-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .bwl-prize-live-tag {
+    position: absolute; top: 8px; left: 8px; background: rgba(8,25,91,0.92); color: #f6e2a1;
+    font-size: 9.5px; font-weight: 800; padding: 3px 8px; border-radius: 999px; letter-spacing: 0.05em;
+  }
+  .bwl-prize-body { padding: 10px 11px 12px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
+  .bwl-prize-title {
+    font-size: 12px; font-weight: 700; color: #08195b; line-height: 1.35;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .bwl-prize-val { font-size: 11.5px; font-weight: 800; color: #9e761e; margin-top: auto; }
+  .bwl-viral-card {
+    display: grid; grid-template-columns: 1.3fr 0.7fr; gap: 22px; align-items: center;
+    background: rgba(8, 25, 91, 0.55); border: 1px solid rgba(246,226,161,0.35);
+    border-radius: 22px; padding: 24px; margin: 0 0 26px; text-align: left;
+  }
+  @media (max-width: 720px) {
+    .bwl-viral-card { grid-template-columns: 1fr; text-align: center; }
+  }
+  .bwl-viral-h2 { font-family: Georgia, serif; font-size: clamp(21px, 3.4vw, 28px); margin: 4px 0 10px; color: #fff; }
+  .bwl-viral-copy p { font-size: 14px; line-height: 1.55; color: rgba(250,247,239,0.9); margin: 0 0 16px; }
+  .bwl-viral-btns { display: flex; flex-wrap: wrap; gap: 10px; }
+  @media (max-width: 720px) { .bwl-viral-btns { justify-content: center; } }
+  .bwl-viral-btns a { text-decoration: none; display: inline-flex; align-items: center; }
+  .bwl-viral-player-box {
+    max-width: 240px; width: 100%; margin: 0 auto; border-radius: 18px; overflow: hidden;
+    border: 2.5px solid #e5c66d; background: #040b2c; box-shadow: 0 14px 30px rgba(0,0,0,0.35);
+  }
+  .bwl-viral-video { width: 100%; aspect-ratio: 9 / 16; display: block; background: #040b2c; }
 </style>
+
+<script>
+(function() {
+  var wrap = document.getElementById('bwlDailyShowcaseWrap');
+  var grid = document.getElementById('bwlDailyShowcaseGrid');
+  if (!wrap || !grid) return;
+  fetch('https://la-bonita-crm.vercel.app/api/loyalty/wheel', { method: 'GET' })
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+      if (!data || !data.ok || !Array.isArray(data.dailyShowcase) || data.dailyShowcase.length === 0) return;
+      grid.innerHTML = '';
+      data.dailyShowcase.slice(0, 4).forEach(function(item) {
+        var card = document.createElement('div');
+        card.className = 'bwl-prize-card';
+        var imgHtml = item.imageUrl
+          ? '<div class="bwl-prize-img-wrap"><img src="' + item.imageUrl.replace(/"/g, '&quot;') + '" alt="' + (item.title || 'Joya Oro 10K').replace(/"/g, '&quot;') + '" loading="lazy"><span class="bwl-prize-live-tag">' + (item.tierLabelEs || 'ORO 10K') + '</span></div>'
+          : '';
+        var weightTxt = item.weightGrams ? ' · ' + Number(item.weightGrams).toFixed(2) + 'g' : '';
+        var valTxt = item.retailUsd ? 'Valor tienda: $' + Math.round(Number(item.retailUsd)) + ' USD' + weightTxt : 'Oro Real 10K' + weightTxt;
+        card.innerHTML = imgHtml +
+          '<div class="bwl-prize-body">' +
+            '<div class="bwl-prize-title">' + (item.title || 'Joya Oro Sólido 10K') + '</div>' +
+            '<div class="bwl-prize-val">' + valTxt + '</div>' +
+          '</div>';
+        grid.appendChild(card);
+      });
+      wrap.style.display = 'block';
+    })
+    .catch(function() {});
+})();
+</script>
 
 {% schema %}
 {
