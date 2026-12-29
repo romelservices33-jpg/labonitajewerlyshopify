@@ -44,7 +44,7 @@
 
       <!-- Navy & Gold Header with Immediate Real-Photo 10K Prize Carousel -->
       <div class="blc-head">
-        <div class="blc-brand-kicker">LA BONITA JEWELRY · RECOMPENSAS &amp; COFRES VIP</div>
+        <div id="blcBrandKicker" class="blc-brand-kicker">LA BONITA JEWELRY · RECOMPENSAS &amp; COFRES VIP</div>
 
         <div class="blc-brand-lockup">
           <div class="blc-brand-row">
@@ -217,23 +217,23 @@
         <div class="blc-pillars" aria-label="Beneficios de la Ruleta Dorada">
           <div class="blc-pillar">
             <span class="blc-pillar-ico" aria-hidden="true">💎</span>
-            <strong>Joyas de Oro 10K</strong>
-            <small>Premios GRATIS sin compra</small>
+            <strong id="blcPillar1Title">Joyas de Oro 10K</strong>
+            <small id="blcPillar1Sub">Premios GRATIS sin compra</small>
           </div>
           <div class="blc-pillar">
             <span class="blc-pillar-ico" aria-hidden="true">🎁</span>
-            <strong>Premios Reales</strong>
-            <small>Conectados al inventario</small>
+            <strong id="blcPillar2Title">Premios Reales</strong>
+            <small id="blcPillar2Sub">Conectados al inventario</small>
           </div>
           <div class="blc-pillar">
             <span class="blc-pillar-ico" aria-hidden="true">🏷️</span>
-            <strong>Cupones Exclusivos</strong>
-            <small>$10–$100 · Compra mín.</small>
+            <strong id="blcPillar3Title">Cupones Exclusivos</strong>
+            <small id="blcPillar3Sub">$10–$100 · Compra mín.</small>
           </div>
           <div class="blc-pillar">
             <span class="blc-pillar-ico" aria-hidden="true">👥</span>
-            <strong>Invita Amigos</strong>
-            <small>Más giros para ganar oro</small>
+            <strong id="blcPillar4Title">Invita Amigos</strong>
+            <small id="blcPillar4Sub">Más giros para ganar oro</small>
           </div>
         </div>
       </div>
@@ -756,13 +756,38 @@
 
   function applyWheelCopy(copy) {
     if (!copy || typeof copy !== 'object') return;
-    if (copy.crimsonRibbon && $('blcCrimsonRibbon')) $('blcCrimsonRibbon').textContent = copy.crimsonRibbon;
-    if (copy.goldBanner && $('blcGoldBanner')) $('blcGoldBanner').textContent = copy.goldBanner;
-    if (copy.wheelHook && $('blcWheelHook')) $('blcWheelHook').innerHTML = renderRichInline(copy.wheelHook);
-    if (copy.formIntro && $('blcFormIntro')) $('blcFormIntro').innerHTML = renderRichInline(copy.formIntro);
-    if (copy.spinButtonText && $('blcSpinBtn')) $('blcSpinBtn').textContent = copy.spinButtonText;
-    if (copy.fineprint && $('blcFineprint')) $('blcFineprint').innerHTML = renderRichInline(copy.fineprint);
-    if (copy.teaserCopy && $('blcTeaserCopy')) $('blcTeaserCopy').innerHTML = renderRichInline(copy.teaserCopy);
+    var plainMap = {
+      brandKicker: 'blcBrandKicker',
+      crimsonRibbon: 'blcCrimsonRibbon',
+      goldBanner: 'blcGoldBanner',
+      tabWheel: 'blcTabWheel',
+      tabProgress: 'blcTabProgress',
+      tabRules: 'blcTabWallet',
+      spinButtonText: 'blcSpinBtn',
+      pillar1Title: 'blcPillar1Title',
+      pillar1Sub: 'blcPillar1Sub',
+      pillar2Title: 'blcPillar2Title',
+      pillar2Sub: 'blcPillar2Sub',
+      pillar3Title: 'blcPillar3Title',
+      pillar3Sub: 'blcPillar3Sub',
+      pillar4Title: 'blcPillar4Title',
+      pillar4Sub: 'blcPillar4Sub'
+    };
+    var richMap = {
+      inviteBanner: 'blcInviteBanner',
+      wheelHook: 'blcWheelHook',
+      formIntro: 'blcFormIntro',
+      fineprint: 'blcFineprint',
+      teaserCopy: 'blcTeaserCopy'
+    };
+    Object.keys(plainMap).forEach(function(k) {
+      var el = $(plainMap[k]);
+      if (copy[k] && el) el.textContent = copy[k];
+    });
+    Object.keys(richMap).forEach(function(k) {
+      var el = $(richMap[k]);
+      if (copy[k] && el) el.innerHTML = renderRichInline(copy[k]);
+    });
   }
 
   function formatShortTitle(item) {

@@ -1,6 +1,6 @@
 <section class="bwl-wrap" aria-label="Ruleta Dorada Oro 10K — La Bonita Joyería">
   <div class="bwl-inner">
-    <span class="bwl-kicker">♛ LA BONITA JOYERÍA · DONDE TODO EL MUNDO GANA</span>
+    <span id="bwlKicker" class="bwl-kicker">♛ LA BONITA JOYERÍA · DONDE TODO EL MUNDO GANA</span>
     <h1 id="bwlTitle" class="bwl-title"><span>Ruleta Dorada</span>: ¡Tu Próxima Joya de Oro 10K Podría Ser GRATIS!</h1>
     <p id="bwlSub" class="bwl-sub">
       <strong>Prueba tu suerte. ¡No te cuesta nada!</strong> Participa con tu <strong>giro 100% gratuito</strong> por <strong>joyas reales de Oro 10K sin compra necesaria</strong> (cadenas, anillos, aretes y dijes conectados en vivo a nuestro inventario) o gana cupones comerciales exclusivos de <strong>$10 a $100 USD</strong>.
@@ -10,7 +10,7 @@
     <div class="bwl-showcase-wrap" id="bwlDailyShowcaseWrap">
       <div class="bwl-showcase-head">
         <span class="bwl-showcase-pill">💎 PREMIOS FÍSICOS GRATIS EN ORO 10K REAL · INVENTARIO EN VIVO</span>
-        <h2 class="bwl-showcase-title">Joyas de Oro 10K Disponibles Hoy en la Ruleta</h2>
+        <h2 id="bwlShowcaseTitle" class="bwl-showcase-title">Joyas de Oro 10K Disponibles Hoy en la Ruleta</h2>
       </div>
       <div class="bwl-car-shell">
         <button type="button" id="bwlCarPrev" class="bwl-car-btn" aria-label="Premios anteriores">&#8249;</button>
@@ -19,7 +19,7 @@
         </div>
         <button type="button" id="bwlCarNext" class="bwl-car-btn" aria-label="Ver más joyas de Oro 10K">&#8250;</button>
       </div>
-      <p class="bwl-showcase-sub">
+      <p id="bwlShowcaseSub" class="bwl-showcase-sub">
         Cada joya mostrada pertenece a nuestro inventario real de Oro 10K con unidades reservadas para la Ruleta. Si una pieza se entrega o se agota, el sistema la sustituye automáticamente.
       </p>
     </div>
@@ -67,8 +67,8 @@
     <div class="bwl-viral-card">
       <div class="bwl-viral-copy">
         <span class="bwl-ms-tag">🎰 INVITA A TUS AMIGOS Y CONSIGUE MÁS OPORTUNIDADES DE GANAR ORO</span>
-        <h2 class="bwl-viral-h2">La Bonita Joyería, donde todo el mundo gana</h2>
-        <p>
+        <h2 id="bwlViralTitle" class="bwl-viral-h2">La Bonita Joyería, donde todo el mundo gana</h2>
+        <p id="bwlViralBody">
           Comparte la Ruleta Dorada con tus amigos y familiares por WhatsApp. Cada amigo real que registre y confirme su participación te acerca a nuevos giros gratis por joyas de Oro 10K y a tu Cupón Especial Garantizado de $75 USD.
         </p>
         <div class="bwl-viral-btns">
@@ -300,6 +300,12 @@
         var wc = data.config.wheelCopy;
         var tEl = document.getElementById('bwlTitle');
         var sEl = document.getElementById('bwlSub');
+        var setTxt = function(id, val) { var el = document.getElementById(id); if (val && el) el.textContent = val; };
+        setTxt('bwlKicker', wc.landingKicker);
+        setTxt('bwlShowcaseTitle', wc.landingShowcaseTitle);
+        setTxt('bwlShowcaseSub', wc.landingShowcaseSub);
+        setTxt('bwlViralTitle', wc.viralBannerTitle);
+        setTxt('bwlViralBody', wc.viralBannerBody);
         if (wc.landingTitle && tEl) {
           tEl.innerHTML = esc(wc.landingTitle).replace(/Ruleta Dorada/i, '<span>Ruleta Dorada</span>');
         }
