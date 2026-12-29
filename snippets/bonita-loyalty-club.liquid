@@ -6,51 +6,76 @@
 {%- endif -%}
 {%- unless blc_hide -%}
 <div id="bonitaLoyaltyRoot" class="blc-root" aria-live="polite">
-  <!-- Sticky Countdown Urgency Bar (Temu/Shein Style while coupon active) -->
+  <!-- Sticky Countdown Urgency Bar (Active while prize code valid) -->
   <div id="blcStickyCountdown" class="blc-sticky-bar" style="display:none;">
     <div class="blc-sticky-inner">
       <span class="blc-sticky-text">
-        ⏳ Tu premio <strong id="blcStickyLabel">$25</strong> (<code id="blcStickyCode">LBJ</code>) vence en <strong id="blcStickyTimer">47:59:59</strong>
+        ⏳ Tu premio <strong id="blcStickyLabel">$20 OFF</strong> (<code id="blcStickyCode">LBJ</code>) vence en <strong id="blcStickyTimer">47:59:59</strong>
       </span>
       <div class="blc-sticky-actions">
         <a id="blcStickyApply" href="/" class="blc-sticky-btn">Usar Premio →</a>
-        <button type="button" id="blcStickyInvite" class="blc-sticky-btn-alt">+ Ganar Cofre VIP</button>
+        <button type="button" id="blcStickyInvite" class="blc-sticky-btn-alt">+ Más Giros Oro 10K</button>
       </div>
     </div>
   </div>
 
-  <!-- Subtle Floating Trigger Pill (Bottom-Left) -->
-  <button type="button" id="blcLauncher" class="blc-launcher" aria-label="Abrir Club La Bonita: Ruleta Dorada y Dólares Bonita">
-    <span class="blc-launcher-gem" aria-hidden="true">✦</span>
+  <!-- Floating Trigger Pill (Bottom-Left) -->
+  <button type="button" id="blcLauncher" class="blc-launcher" aria-label="Abrir Ruleta Dorada — Joyas de Oro 10K Gratis y Cupones Exclusivos">
+    <span class="blc-launcher-gem" aria-hidden="true">♛</span>
     <span class="blc-launcher-copy">
-      <strong>Club Bonita</strong>
-      <small id="blcLauncherSub">Ruleta &amp; Cofres VIP</small>
+      <strong>Ruleta Dorada</strong>
+      <small id="blcLauncherSub">Gana Oro 10K Gratis</small>
     </span>
   </button>
 
-  <!-- Subtle One-Time Invite Bubble -->
-  <div id="blcTeaser" class="blc-teaser" role="dialog" aria-label="Invitación Ruleta Dorada" style="display:none;">
+  <!-- One-Time Invite Bubble -->
+  <div id="blcTeaser" class="blc-teaser" role="dialog" aria-label="Invitación Ruleta Dorada Oro 10K" style="display:none;">
     <button type="button" id="blcTeaserClose" class="blc-teaser-close" aria-label="Cerrar invitación">&times;</button>
-    <div class="blc-teaser-kicker">✦ RULETA VIP &amp; COFRES DE ORO</div>
-    <p class="blc-teaser-text" id="blcTeaserCopy">Gira la <strong>Ruleta Dorada</strong>, gana hasta <strong>$100 USD</strong> + desbloquea tu Cofre Extra invitando amigos.</p>
-    <button type="button" id="blcTeaserBtn" class="blc-btn-gold blc-btn-sm">Girar Gratis Ahora →</button>
+    <div class="blc-teaser-kicker">♛ LA BONITA JOYERÍA · DONDE TODO EL MUNDO GANA</div>
+    <p class="blc-teaser-text" id="blcTeaserCopy"><strong>¡Tu próxima joya podría ser GRATIS!</strong> Prueba tu suerte en la <strong>Ruleta Dorada</strong> por Joyas de <strong>Oro 10K</strong> o cupones exclusivos. ¡No te cuesta nada!</p>
+    <button type="button" id="blcTeaserBtn" class="blc-btn-gold blc-btn-sm">Probar mi Suerte Gratis →</button>
   </div>
 
   <!-- Luxury Modal Overlay -->
   <div id="blcOverlay" class="blc-overlay" role="dialog" aria-modal="true" aria-labelledby="blcModalTitle" style="display:none;">
     <div class="blc-modal">
       <canvas id="blcConfetti" class="blc-confetti" aria-hidden="true"></canvas>
-      <button type="button" id="blcCloseBtn" class="blc-close" aria-label="Cerrar Club La Bonita">&times;</button>
+      <button type="button" id="blcCloseBtn" class="blc-close" aria-label="Cerrar Ruleta Dorada">&times;</button>
 
-      <!-- Header -->
+      <!-- Navy & Gold Header with Immediate Real-Photo 10K Prize Carousel -->
       <div class="blc-head">
         <div class="blc-brand-kicker">LA BONITA JEWELRY · RECOMPENSAS &amp; COFRES VIP</div>
-        <h2 id="blcModalTitle" class="blc-title">Ruleta Dorada · <span>Gana &amp; Desbloquea</span></h2>
 
-        <!-- Live Social Proof Winner Ticker -->
+        <div class="blc-brand-lockup">
+          <div class="blc-brand-row">
+            <svg class="blc-diamond-svg" viewBox="0 0 32 28" fill="none" aria-hidden="true">
+              <path d="M7 2H25L30 10L16 26L2 10L7 2Z" stroke="#F6E2A1" stroke-width="2.1" stroke-linejoin="round"/>
+              <path d="M2 10H30M16 26L10.5 10L13 2M16 26L21.5 10L19 2" stroke="#D1B054" stroke-width="1.6" stroke-linejoin="round"/>
+            </svg>
+            <span class="blc-brand-script">La Bonita Joyería</span>
+          </div>
+          <div class="blc-crimson-ribbon">Donde todo el mundo gana</div>
+        </div>
+
+        <h2 id="blcModalTitle" class="blc-title">
+          <span class="blc-crown" aria-hidden="true">♛</span> Ruleta Dorada
+        </h2>
+        <div class="blc-gold-banner">¡Gana Joyas de Oro 10K y Cupones Exclusivos!</div>
+
+        <!-- DYNAMIC REAL-PHOTO 10K GOLD PRIZE CAROUSEL (Visible BEFORE registration, synced with live inventory) -->
+        <div class="blc-carousel-shell" id="blcHeroCarouselShell" aria-label="Premios reales de Oro 10K disponibles hoy">
+          <button type="button" id="blcCarPrev" class="blc-car-arrow is-prev" aria-label="Ver premios anteriores">&#8249;</button>
+          <div class="blc-car-viewport" id="blcCarViewport">
+            <div class="blc-car-track" id="blcCarTrack"></div>
+          </div>
+          <button type="button" id="blcCarNext" class="blc-car-arrow is-next" aria-label="Ver más premios de Oro 10K">&#8250;</button>
+        </div>
+        <div class="blc-car-dots" id="blcCarDots" aria-hidden="true"></div>
+
+        <!-- Live Winner Ticker (Strictly real recorded database adjudications ONLY — hidden when empty) -->
         <div id="blcTickerWrap" class="blc-ticker" style="display:none;">
           <span class="blc-ticker-dot"></span>
-          <span id="blcTickerText">Camila R. acaba de ganar $25 en Dólares Bonita</span>
+          <span id="blcTickerText"></span>
         </div>
 
         <div class="blc-tabs" role="tablist">
@@ -60,10 +85,10 @@
         </div>
       </div>
 
-      <!-- TAB 1: RULETA DORADA + TEMU/SHEIN VIRAL BAR -->
+      <!-- TAB 1: RULETA DORADA ORO 10K -->
       <div id="blcPanelWheel" class="blc-panel">
         <div id="blcInviteBanner" class="blc-invite-banner" style="display:none;">
-          🎁 <strong>¡Invitación VIP activada!</strong> Un amigo te compartió un giro con bono especial de bienvenida.
+          🎁 <strong>¡Invitación VIP activada!</strong> Gira gratis para participar por Joyas de Oro 10K sin costo o cupones exclusivos.
         </div>
 
         <div class="blc-wheel-grid">
@@ -71,26 +96,29 @@
             <div class="blc-wheel-stage">
               <div class="blc-pointer" aria-hidden="true">▼</div>
               <div id="blcWheelRotor" class="blc-wheel-rotor">
-                <canvas id="blcWheelCanvas" width="440" height="440"></canvas>
+                <canvas id="blcWheelCanvas" width="460" height="460"></canvas>
               </div>
-              <div class="blc-wheel-hub" aria-hidden="true">
+              <button type="button" id="blcCenterHubBtn" class="blc-wheel-hub" aria-label="Girar la Ruleta Dorada">
                 <span>LBJ</span>
-                <small>10K·14K</small>
-              </div>
+                <strong>GIRAR</strong>
+                <small aria-hidden="true">👆</small>
+              </button>
             </div>
-            <p class="blc-wheel-note">Premio 100% garantizado · Invita amigos para ganar giros extra y Cofre VIP</p>
+            <p class="blc-wheel-hook">
+              <strong>¡Tu próxima joya podría ser GRATIS!</strong> Prueba tu suerte. ¡No te cuesta nada!
+            </p>
           </div>
 
           <div class="blc-form-col">
-            <!-- Low-Friction Capture Form (Only 3 quick fields + consent) -->
+            <!-- Low-Friction Capture Form -->
             <form id="blcWheelForm" class="blc-form" autocomplete="on">
               <p class="blc-intro">
-                Regístrate gratis en 15 segundos para usar tu <strong>giro gratuito</strong> por <strong>Joyas de Oro 10K</strong> o cupones inmediatos de <strong>$10 a $100 USD</strong>.
+                Regístrate gratis en 15 segundos para usar tu <strong>giro gratuito</strong> por <strong>Joyas Reales de Oro 10K (GRATIS, sin compra)</strong> o cupones exclusivos de <strong>$10 a $100 USD</strong>.
               </p>
 
               <div class="blc-field">
                 <label for="blcName">Nombre y apellido *</label>
-                <input id="blcName" type="text" required maxlength="80" placeholder="Ej: Camila Rodríguez">
+                <input id="blcName" type="text" required maxlength="80" placeholder="Ej: María Fernández">
               </div>
 
               <div class="blc-field-row">
@@ -108,33 +136,35 @@
               <input type="hidden" id="blcBirthDay" value="">
 
               <div class="blc-field">
-                <label for="blcInterest">¿Qué prenda de Oro 10K / 14K te gusta más? (opcional)</label>
+                <label for="blcInterest">¿Qué joya de Oro 10K te gustaría ganar? (opcional)</label>
                 <select id="blcInterest">
-                  <option value="">Todas las colecciones</option>
-                  <option value="Cadenas Cubanas">Cadenas</option>
-                  <option value="Anillos y Compromiso">Anillos</option>
-                  <option value="Aretes y Piercings">Aretes</option>
-                  <option value="Dijes y Medallas">Dijes &amp; Medallas</option>
+                  <option value="">Todas las joyas de Oro 10K</option>
+                  <option value="Cadenas Oro 10K">Cadenas de Oro 10K</option>
+                  <option value="Anillos Oro 10K">Anillos de Oro 10K</option>
+                  <option value="Aretes Oro 10K">Aretes &amp; Argollas de Oro 10K</option>
+                  <option value="Dijes Oro 10K">Dijes &amp; Medallas de Oro 10K</option>
                 </select>
               </div>
 
               <label class="blc-consent-row">
                 <input type="checkbox" id="blcConsent" checked required>
-                <span>Autorizo recibir mi premio, enlace de verificación y novedades de La Bonita Joyería por WhatsApp y correo (puedes cancelar suscripción en cualquier momento).</span>
+                <span>Autorizo recibir mi premio, enlace de verificación y promociones de La Bonita Joyería por WhatsApp y correo (puedes darte de baja cuando quieras).</span>
               </label>
 
               <p id="blcWheelErr" class="blc-err" style="display:none;"></p>
 
-              <button type="submit" id="blcSpinBtn" class="blc-btn-gold blc-btn-full">
-                ✦ GIRAR LA RULETA GRATIS AHORA
+              <button type="submit" id="blcSpinBtn" class="blc-btn-gold blc-btn-full blc-btn-pulse">
+                ✦ PROBAR MI SUERTE · GIRAR GRATIS AHORA
               </button>
-              <p class="blc-fineprint">Sin compra necesaria para participar. Cupones con compra mínima proporcional, vigencia de 7 días y no acumulables.</p>
+              <p class="blc-fineprint">
+                <strong>Premios físicos Oro 10K:</strong> 100% gratis, sin compra necesaria. <strong>Cupones ($10–$100):</strong> sujetos a compra mínima proporcional, vigencia de 7 días y no acumulables.
+              </p>
             </form>
 
-            <!-- Result + Temu/Shein Viral Progress Chest -->
+            <!-- Result + Viral Invite Progress -->
             <div id="blcWheelResult" class="blc-result" style="display:none;">
               <div class="blc-result-badge" id="blcResultBadge">✦ ¡FELICIDADES, GANASTE!</div>
-              <h3 class="blc-result-prize" id="blcResultPrize">$25 en Dólares Bonita</h3>
+              <h3 class="blc-result-prize" id="blcResultPrize">Premio Ruleta Dorada</h3>
               <p class="blc-result-detail" id="blcResultDetail"></p>
 
               <div class="blc-code-box">
@@ -145,26 +175,25 @@
                 </div>
               </div>
 
-              <!-- TEMU / SHEIN VIRAL PROGRESS BAR -->
               <div id="blcViralCard" class="blc-viral-card">
                 <div class="blc-viral-top">
-                  <span class="blc-viral-title" id="blcViralHeadline">⚡ ¡Barra VIP al 85%! Desbloquea $50 Extra</span>
-                  <strong class="blc-viral-pct" id="blcViralPctLabel">85%</strong>
+                  <span class="blc-viral-title" id="blcViralHeadline">⚡ Invita a tus amigos y consigue más oportunidades de ganar oro</span>
+                  <strong class="blc-viral-pct" id="blcViralPctLabel">0/10</strong>
                 </div>
                 <div class="blc-progress-track">
-                  <div id="blcProgressFill" class="blc-progress-fill" style="width: 85%;"></div>
+                  <div id="blcProgressFill" class="blc-progress-fill" style="width: 8%;"></div>
                 </div>
                 <p id="blcViralSub" class="blc-viral-sub">
-                  Invita a 2 amigos a girar gratis con tu enlace para completar el 100% y abrir tu Cofre VIP de $50 USD + giros extra.
+                  3 amigos verificados = +1 Giro Gratis · 6 amigos = +1 Giro Gratis · 10 amigos = Cupón Garantizado de $75 USD.
                 </p>
 
                 <div id="blcChestUnlockedBox" class="blc-chest-unlocked" style="display:none;">
-                  🎉 ¡COFRE 100% DESBLOQUEADO! Código Mayor: <strong id="blcChestCode">COFRE-XXXX</strong>
+                  🎉 ¡META DE 10 AMIGOS COMPLETADA! Cupón Garantizado: <strong id="blcChestCode">VIP10-XXXX</strong>
                 </div>
 
                 <div class="blc-viral-buttons">
                   <button type="button" id="blcShareInviteBtn" class="blc-btn-gold blc-btn-full">
-                    📲 Compartir con Amigos por WhatsApp y Desbloquear →
+                    📲 Invitar Amigos por WhatsApp (+Giros Oro 10K) →
                   </button>
                   <button type="button" id="blcExtraSpinBtn" class="blc-btn-navy blc-btn-full" style="display:none;">
                     ✦ ¡TIENES GIRO EXTRA GRATIS! GIRAR AHORA
@@ -173,14 +202,38 @@
               </div>
 
               <div class="blc-welcome-pill" id="blcWelcomePill">
-                Confirma el enlace enviado a tu WhatsApp/correo para validar tu cuenta. Revisa tus amigos y recompensas en <strong>Mi Progreso (3·6·10)</strong>.
+                Confirma en 1 toque el enlace enviado a tu WhatsApp o correo para validar tu participación. Consulta tus amigos en <strong>Mi Progreso (3·6·10)</strong>.
               </div>
 
               <div class="blc-result-actions">
-                <a id="blcApplyUrl" href="/" class="blc-btn-navy blc-btn-full">Usar mi Premio en el Catálogo →</a>
+                <a id="blcApplyUrl" href="/" class="blc-btn-navy blc-btn-full">Ver Joyas de Oro 10K y Usar mi Premio →</a>
                 <button type="button" id="blcGoWalletBtn" class="blc-btn-outline blc-btn-full">Ver Mi Progreso y Amigos Registrados</button>
               </div>
             </div>
+          </div>
+        </div>
+
+        <!-- 4 Visual Pillars Strip (Clear distinction between Free 10K Gold Prizes & Min-Purchase Coupons) -->
+        <div class="blc-pillars" aria-label="Beneficios de la Ruleta Dorada">
+          <div class="blc-pillar">
+            <span class="blc-pillar-ico" aria-hidden="true">💎</span>
+            <strong>Joyas de Oro 10K</strong>
+            <small>Premios GRATIS sin compra</small>
+          </div>
+          <div class="blc-pillar">
+            <span class="blc-pillar-ico" aria-hidden="true">🎁</span>
+            <strong>Premios Reales</strong>
+            <small>Conectados al inventario</small>
+          </div>
+          <div class="blc-pillar">
+            <span class="blc-pillar-ico" aria-hidden="true">🏷️</span>
+            <strong>Cupones Exclusivos</strong>
+            <small>$10–$100 · Compra mín.</small>
+          </div>
+          <div class="blc-pillar">
+            <span class="blc-pillar-ico" aria-hidden="true">👥</span>
+            <strong>Invita Amigos</strong>
+            <small>Más giros para ganar oro</small>
           </div>
         </div>
       </div>
@@ -194,7 +247,7 @@
         <p id="blcProgressErr" class="blc-err" style="display:none;"></p>
         <div id="blcProgressBody" style="display:none;">
           <div class="blc-code-box" style="text-align:left;">
-            <span class="blc-code-label">TU ENLACE PERSONALIZADO PARA INVITAR AMIGOS:</span>
+            <span class="blc-code-label">TU ENLACE PERSONALIZADO PARA INVITAR AMIGOS Y GANAR MÁS GIROS DE ORO 10K:</span>
             <div class="blc-code-row" style="flex-wrap:wrap;">
               <strong id="blcMyInviteLink" style="font-size:12px;word-break:break-all;">—</strong>
               <button type="button" id="blcCopyInviteLinkBtn" class="blc-btn-gold blc-btn-sm">Copiar Enlace</button>
@@ -210,9 +263,9 @@
       <div id="blcPanelWallet" class="blc-panel" style="display:none;">
         <div style="background:#fff;border:1px solid #e4decb;border-radius:14px;padding:14px 16px;margin-bottom:14px;font-size:12px;line-height:1.55;color:#2b3553;">
           <strong style="color:#08195b;display:block;margin-bottom:6px;font-size:13px;">Condiciones de la Promoción &amp; Vía Gratuita Equivalente (Sin Compra ni Invitación Necesaria)</strong>
-          <p style="margin:0 0 8px;">1. <strong>Participación:</strong> Abierta a personas mayores de 18 años en Estados Unidos y Puerto Rico (con dirección de envío o recogida en tienda). Un registro único por persona, teléfono y correo confirmado.</p>
-          <p style="margin:0 0 8px;">2. <strong>Premios y Cupones:</strong> Los cupones comerciales ($10, $20, $30, $50 y $100 USD) tienen vigencia estricta de 7 días, requieren compra mínima proporcional ($100 a $900 USD) y no son acumulables con otros descuentos. Los premios físicos de Oro 10K están sujetos al inventario mensual autorizado y confirmación de contacto para coordinar la entrega.</p>
-          <p style="margin:0;">3. <strong>Vía Gratuita Equivalente (AMOE):</strong> No es necesario comprar ni invitar amigos para obtener oportunidades adicionales en el sorteo de premios físicos. Todo participante con registro verificado puede solicitar abajo hasta 1 giro adicional gratuito por semana (máximo 2 en el ciclo de 30 días, equivalente a los giros de los hitos de 3 y 6 amigos).</p>
+          <p style="margin:0 0 8px;">1. <strong>Participación:</strong> Abierta a personas mayores de 18 años en Estados Unidos y Puerto Rico (con dirección de envío o recogida en nuestra tienda en 5638 Bardstown Rd, Louisville, KY). Un registro único por persona, teléfono y correo confirmado.</p>
+          <p style="margin:0 0 8px;">2. <strong>Diferenciación de Premios Físicos Oro 10K vs. Cupones Comerciales:</strong> Las <strong>joyas físicas de Oro 10K</strong> son premios gratuitos sin requisito de compra, sujetos al presupuesto e inventario mensual reservado y a confirmación de datos de entrega. Los <strong>cupones comerciales ($10, $20, $30, $50 y $100 USD)</strong> son incentivos de descuento con vigencia estricta de 7 días, compra mínima proporcional ($100 a $900 USD) y no acumulables con otras ofertas.</p>
+          <p style="margin:0;">3. <strong>Vía Gratuita Equivalente (AMOE):</strong> No es necesario comprar ni invitar amigos para obtener oportunidades adicionales por premios físicos de Oro 10K. Todo participante con registro verificado puede solicitar abajo hasta 1 giro adicional gratuito por semana (máximo 2 en el ciclo de 30 días, equivalente a los hitos de 3 y 6 amigos).</p>
         </div>
         <form id="blcAmoeForm" class="blc-form" style="background:#fff;border:1px solid #d9d3c3;border-radius:14px;padding:14px 16px;">
           <h4 class="blc-subhead">Solicitar Participación Gratuita Equivalente (AMOE)</h4>
@@ -261,142 +314,249 @@
   .blc-launcher {
     position: fixed; left: 16px; bottom: 20px; z-index: 9990;
     display: inline-flex; align-items: center; gap: 9px; padding: 10px 15px;
-    border-radius: 999px; border: 1.5px solid rgba(213, 178, 84, 0.72);
+    border-radius: 999px; border: 1.5px solid rgba(213, 178, 84, 0.8);
     background: linear-gradient(135deg, #061242 0%, #0b2273 100%);
-    color: #faf7ef; box-shadow: 0 10px 28px rgba(5, 14, 54, 0.38);
+    color: #faf7ef; box-shadow: 0 10px 28px rgba(5, 14, 54, 0.42);
     cursor: pointer; transition: transform 0.18s ease, box-shadow 0.18s ease;
   }
-  .blc-launcher:hover { transform: translateY(-2px); box-shadow: 0 14px 34px rgba(5, 14, 54, 0.5); }
+  .blc-launcher:hover { transform: translateY(-2px); box-shadow: 0 14px 34px rgba(5, 14, 54, 0.55); }
   .blc-launcher-gem {
-    width: 28px; height: 28px; border-radius: 50%;
+    width: 30px; height: 30px; border-radius: 50%;
     display: inline-flex; align-items: center; justify-content: center;
     background: linear-gradient(135deg, #f6e2a1 0%, #c9a24d 100%);
-    color: #061242; font-size: 14px; font-weight: 800; flex-shrink: 0;
+    color: #061242; font-size: 15px; font-weight: 800; flex-shrink: 0;
   }
-  .blc-launcher-copy { display: flex; flex-direction: column; text-align: left; line-height: 1.1; }
-  .blc-launcher-copy strong { font-size: 12px; letter-spacing: 0.04em; color: #f6e2a1; }
-  .blc-launcher-copy small { font-size: 10px; color: rgba(250, 247, 239, 0.85); }
+  .blc-launcher-copy { display: flex; flex-direction: column; text-align: left; line-height: 1.12; }
+  .blc-launcher-copy strong { font-size: 12px; letter-spacing: 0.03em; color: #f6e2a1; }
+  .blc-launcher-copy small { font-size: 10px; color: rgba(250, 247, 239, 0.88); }
 
   .blc-teaser {
     position: fixed; left: 16px; bottom: 78px; z-index: 9991;
-    width: 284px; padding: 14px 16px; border-radius: 16px;
+    width: 294px; padding: 14px 16px; border-radius: 16px;
     background: #07164d; color: #faf7ef;
-    border: 1px solid rgba(213, 178, 84, 0.55);
-    box-shadow: 0 16px 38px rgba(5, 14, 54, 0.45);
+    border: 1.5px solid rgba(213, 178, 84, 0.65);
+    box-shadow: 0 16px 38px rgba(5, 14, 54, 0.48);
   }
   .blc-teaser-close {
     position: absolute; top: 8px; right: 10px; background: none; border: 0;
     color: rgba(255,255,255,0.65); font-size: 18px; cursor: pointer; line-height: 1;
   }
-  .blc-teaser-kicker { font-size: 9.5px; font-weight: 800; letter-spacing: 0.14em; color: #e5c66d; margin-bottom: 5px; }
+  .blc-teaser-kicker { font-size: 9px; font-weight: 800; letter-spacing: 0.12em; color: #f6e2a1; margin-bottom: 5px; }
   .blc-teaser-text { font-size: 12px; line-height: 1.45; margin: 0 0 10px; color: #f5eedc; }
 
   .blc-overlay {
     position: fixed; inset: 0; z-index: 100000;
-    background: rgba(3, 9, 34, 0.75);
+    background: rgba(3, 9, 34, 0.78);
     backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
     display: flex; align-items: center; justify-content: center;
-    padding: 14px; overflow-y: auto;
+    padding: 10px; overflow-y: auto;
   }
   .blc-modal {
-    position: relative; width: 100%; max-width: 850px; max-height: 92vh; overflow-y: auto;
-    border-radius: 22px; background: #faf7ef; color: #08195b;
-    border: 1.5px solid rgba(201, 162, 77, 0.55);
-    box-shadow: 0 28px 70px rgba(3, 9, 34, 0.55);
+    position: relative; width: 100%; max-width: 860px; max-height: 94vh; overflow-y: auto;
+    border-radius: 22px; background: #faf6eb; color: #08195b;
+    border: 2px solid #d4af37;
+    box-shadow: 0 28px 75px rgba(3, 9, 34, 0.62);
   }
   .blc-confetti { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 20; }
   .blc-close {
-    position: absolute; top: 12px; right: 14px; z-index: 15;
+    position: absolute; top: 11px; right: 12px; z-index: 15;
     width: 34px; height: 34px; border-radius: 50%;
-    border: 1px solid rgba(255,255,255,0.22); background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(246,226,161,0.35); background: rgba(255,255,255,0.12);
     color: #fff; font-size: 20px; line-height: 1; cursor: pointer;
   }
+
+  /* Navy & Gold Showcase Header (Matches Approved Mockup) */
   .blc-head {
-    background: linear-gradient(135deg, #050e36 0%, #08195b 65%, #112b86 100%);
-    padding: 18px 24px 15px; color: #faf7ef; text-align: center;
+    background: radial-gradient(ellipse at top, #102a83 0%, #061347 58%, #040c30 100%);
+    padding: 14px 18px 13px; color: #faf7ef; text-align: center;
+    border-bottom: 2px solid rgba(212, 175, 55, 0.55);
   }
-  .blc-brand-kicker { font-size: 10px; font-weight: 700; letter-spacing: 0.2em; color: #e5c66d; }
+  .blc-brand-kicker { font-size: 9.5px; font-weight: 700; letter-spacing: 0.18em; color: rgba(246,226,161,0.86); }
+  .blc-brand-lockup { display: flex; flex-direction: column; align-items: center; margin: 4px 0 3px; }
+  .blc-brand-row { display: inline-flex; align-items: center; gap: 7px; }
+  .blc-diamond-svg { width: 25px; height: 22px; flex-shrink: 0; }
+  .blc-brand-script {
+    font-family: Georgia, 'Playfair Display', serif; font-style: italic; font-weight: 700;
+    font-size: 21px; color: #f6e2a1; letter-spacing: 0.01em;
+    text-shadow: 0 2px 10px rgba(0,0,0,0.38);
+  }
+  .blc-crimson-ribbon {
+    display: inline-block; margin-top: 2px; padding: 2px 16px; border-radius: 999px;
+    background: linear-gradient(90deg, #7f1d1d 0%, #b91c1c 50%, #7f1d1d 100%);
+    border: 1px solid rgba(246, 226, 161, 0.65);
+    color: #fff8eb; font-family: Georgia, serif; font-style: italic;
+    font-size: 11.5px; font-weight: 700; letter-spacing: 0.02em;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.28);
+  }
   .blc-title {
-    margin: 5px 0 10px; font-family: Georgia, 'Playfair Display', serif;
-    font-size: 23px; font-weight: 700; color: #fff;
+    margin: 4px 0 4px; font-family: Georgia, 'Playfair Display', serif; font-style: italic;
+    font-size: clamp(23px, 3.8vw, 31px); font-weight: 700; color: #fff6d9; line-height: 1.08;
+    text-shadow: 0 3px 14px rgba(0,0,0,0.45);
   }
-  .blc-title span { color: #e5c66d; }
+  .blc-crown { color: #f6e2a1; font-style: normal; font-size: 0.85em; }
+  .blc-gold-banner {
+    display: inline-block; padding: 4px 16px; border-radius: 7px; margin-bottom: 10px;
+    background: linear-gradient(90deg, #c99e3b 0%, #f6e2a1 50%, #c99e3b 100%);
+    color: #050e36; font-size: 12px; font-weight: 800; letter-spacing: 0.01em;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.3);
+  }
+
+  /* Dynamic Horizontal Real-Photo 10K Prize Carousel Above Wheel */
+  .blc-carousel-shell {
+    position: relative; max-width: 660px; margin: 0 auto 6px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .blc-car-viewport {
+    flex: 1; overflow-x: auto; scroll-behavior: smooth;
+    scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch;
+    scrollbar-width: none; border-radius: 13px;
+  }
+  .blc-car-viewport::-webkit-scrollbar { display: none; }
+  .blc-car-track {
+    display: flex; gap: 9px; padding: 2px;
+  }
+  .blc-pcard {
+    flex: 0 0 calc((100% - 18px) / 3); min-width: 142px;
+    scroll-snap-align: start;
+    background: #ffffff; color: #061347; border-radius: 12px;
+    border: 1.5px solid #e5c66d; padding: 5px 5px 7px;
+    box-shadow: 0 8px 18px rgba(0,0,0,0.28);
+    display: flex; flex-direction: column; align-items: center; text-align: center;
+    text-decoration: none; transition: transform 0.16s ease;
+  }
+  .blc-pcard:hover { transform: translateY(-2px); }
+  .blc-pcard-img {
+    position: relative; width: 100%; height: 92px; border-radius: 8px;
+    overflow: hidden; background: #f8f5ec; margin-bottom: 5px;
+  }
+  .blc-pcard-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .blc-pcard-tag {
+    position: absolute; top: 4px; left: 4px;
+    background: rgba(5, 14, 54, 0.88); color: #f6e2a1;
+    font-size: 8.5px; font-weight: 800; letter-spacing: 0.05em;
+    padding: 2px 6px; border-radius: 999px; border: 1px solid rgba(246,226,161,0.45);
+  }
+  .blc-pcard-name {
+    font-size: 11.5px; font-weight: 800; color: #061347; line-height: 1.22;
+    display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical;
+    overflow: hidden; width: 100%; margin-bottom: 2px;
+  }
+  .blc-pcard-spec {
+    font-size: 9.5px; font-weight: 600; color: #55607d; margin-bottom: 4px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 100%;
+  }
+  .blc-pcard-val {
+    display: inline-block; padding: 2.5px 10px; border-radius: 999px;
+    background: linear-gradient(135deg, #f6e2a1 0%, #d4af37 65%, #b8892b 100%);
+    color: #050e36; font-size: 10.5px; font-weight: 900; letter-spacing: 0.02em;
+    margin-top: auto;
+  }
+  .blc-car-arrow {
+    width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid #fff3c4;
+    background: linear-gradient(135deg, #f6e2a1, #c9a24d); color: #050e36;
+    font-size: 19px; font-weight: 900; line-height: 1;
+    display: inline-flex; align-items: center; justify-content: center;
+    cursor: pointer; flex-shrink: 0; box-shadow: 0 4px 10px rgba(0,0,0,0.35);
+    padding: 0;
+  }
+  .blc-car-dots {
+    display: flex; justify-content: center; align-items: center; gap: 6px;
+    margin: 2px 0 8px;
+  }
+  .blc-car-dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: rgba(255,255,255,0.32); border: 0; padding: 0; cursor: pointer;
+    transition: all 0.18s ease;
+  }
+  .blc-car-dot.is-active { width: 18px; border-radius: 999px; background: #f6e2a1; }
+
   .blc-ticker {
     display: inline-flex; align-items: center; gap: 7px;
-    background: rgba(255,255,255,0.1); border: 1px solid rgba(229,198,109,0.32);
-    border-radius: 999px; padding: 4px 13px; font-size: 11.5px; color: #f6e2a1;
-    margin-bottom: 10px; max-width: 94%;
+    background: rgba(255,255,255,0.1); border: 1px solid rgba(229,198,109,0.35);
+    border-radius: 999px; padding: 3.5px 12px; font-size: 11px; color: #f6e2a1;
+    margin-bottom: 8px; max-width: 94%;
   }
   .blc-ticker-dot { width: 7px; height: 7px; border-radius: 50%; background: #34d399; flex-shrink: 0; }
+
   .blc-tabs {
-    display: inline-flex; gap: 6px; padding: 4px; border-radius: 999px;
-    background: rgba(255,255,255,0.08); border: 1px solid rgba(229,198,109,0.28);
+    display: inline-flex; flex-wrap: wrap; justify-content: center; gap: 4px; padding: 4px;
+    border-radius: 999px; background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(229,198,109,0.36); max-width: 100%;
   }
   .blc-tab {
-    border: 0; border-radius: 999px; padding: 8px 16px;
-    font-size: 12px; font-weight: 700; cursor: pointer;
-    background: transparent; color: rgba(255,255,255,0.8); transition: all 0.16s;
+    border: 0; border-radius: 999px; padding: 7px 14px;
+    font-size: 11.5px; font-weight: 800; cursor: pointer;
+    background: transparent; color: rgba(255,255,255,0.86); transition: all 0.16s;
   }
-  .blc-tab.is-active { background: linear-gradient(135deg, #f6e2a1, #c9a24d); color: #050e36; }
+  .blc-tab.is-active {
+    background: linear-gradient(135deg, #f6e2a1 0%, #d4af37 65%, #b8892b 100%);
+    color: #050e36; box-shadow: 0 3px 10px rgba(0,0,0,0.25);
+  }
 
-  .blc-panel { padding: 18px 22px 24px; }
+  .blc-panel { padding: 15px 20px 18px; }
   .blc-invite-banner {
     background: #fffbeb; border: 1px solid #f59e0b; color: #92400e;
-    border-radius: 12px; padding: 9px 14px; font-size: 12.5px; margin-bottom: 14px; text-align: center;
+    border-radius: 11px; padding: 8px 12px; font-size: 12px; margin-bottom: 12px; text-align: center;
   }
-  .blc-wheel-grid { display: grid; grid-template-columns: 0.95fr 1.1fr; gap: 22px; align-items: center; }
+  .blc-wheel-grid { display: grid; grid-template-columns: 0.92fr 1.08fr; gap: 18px; align-items: center; }
   .blc-wheel-col { display: flex; flex-direction: column; align-items: center; }
-  .blc-wheel-stage { position: relative; width: 275px; height: 275px; max-width: 100%; }
+  .blc-wheel-stage { position: relative; width: 274px; height: 274px; max-width: 100%; }
   .blc-pointer {
-    position: absolute; top: -12px; left: 50%; transform: translateX(-50%); z-index: 8;
-    font-size: 26px; color: #c9a24d; text-shadow: 0 3px 8px rgba(5,14,54,0.55); line-height: 1;
+    position: absolute; top: -13px; left: 50%; transform: translateX(-50%); z-index: 8;
+    font-size: 28px; color: #d4af37;
+    text-shadow: 0 3px 8px rgba(5,14,54,0.65); line-height: 1;
   }
   .blc-wheel-rotor {
     width: 100%; height: 100%; border-radius: 50%;
-    box-shadow: 0 14px 34px rgba(8,25,91,0.28), 0 0 0 6px #c9a24d;
+    box-shadow: 0 14px 34px rgba(8,25,91,0.32), 0 0 0 7px #d4af37, 0 0 22px rgba(246,226,161,0.55);
     transition: transform 4.8s cubic-bezier(0.14, 0.85, 0.22, 1);
   }
   #blcWheelCanvas { width: 100%; height: 100%; display: block; border-radius: 50%; }
   .blc-wheel-hub {
     position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 6;
-    width: 64px; height: 64px; border-radius: 50%;
-    border: 2.5px solid #fff3c4;
-    background: radial-gradient(circle at 30% 30%, #f6e2a1, #c9a24d 65%, #936c1c);
+    width: 72px; height: 72px; border-radius: 50%;
+    border: 2.5px solid #fff6d1;
+    background: radial-gradient(circle at 30% 30%, #fff1b8, #d4af37 62%, #936c1c);
     display: flex; flex-direction: column; align-items: center; justify-content: center;
-    color: #050e36; box-shadow: 0 4px 14px rgba(0,0,0,0.35);
+    color: #050e36; box-shadow: 0 5px 16px rgba(0,0,0,0.42);
+    cursor: pointer; padding: 0;
   }
-  .blc-wheel-hub span { font-weight: 900; font-size: 13px; letter-spacing: 0.08em; line-height: 1; }
-  .blc-wheel-hub small { font-size: 8.5px; font-weight: 700; opacity: 0.85; }
-  .blc-wheel-note { margin-top: 12px; font-size: 11px; color: #56607a; text-align: center; }
+  .blc-wheel-hub span { font-weight: 800; font-size: 9.5px; letter-spacing: 0.12em; line-height: 1; }
+  .blc-wheel-hub strong { font-weight: 900; font-size: 13px; letter-spacing: 0.05em; line-height: 1.15; }
+  .blc-wheel-hub small { font-size: 11px; line-height: 1; margin-top: 1px; }
+  .blc-wheel-hook {
+    margin: 11px 0 0; font-size: 11.5px; color: #08195b; text-align: center; line-height: 1.38;
+  }
 
-  .blc-intro { margin: 0 0 10px; font-size: 12.5px; line-height: 1.48; color: #2b3553; }
-  .blc-field { margin-bottom: 8px; }
-  .blc-field label { display: block; font-size: 11px; font-weight: 700; color: #08195b; margin-bottom: 3px; }
+  .blc-intro { margin: 0 0 8px; font-size: 12px; line-height: 1.44; color: #2b3553; }
+  .blc-field { margin-bottom: 7px; }
+  .blc-field label { display: block; font-size: 11px; font-weight: 700; color: #08195b; margin-bottom: 2.5px; }
   .blc-field input, .blc-field select {
-    width: 100%; box-sizing: border-box; padding: 9px 11px; border-radius: 10px;
+    width: 100%; box-sizing: border-box; padding: 8.5px 11px; border-radius: 10px;
     border: 1px solid #d9d3c3; background: #fff; color: #08195b; font-size: 13px; outline: none;
   }
   .blc-field input:focus, .blc-field select:focus { border-color: #08195b; }
-  .blc-field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .blc-field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
   .blc-consent-row {
-    display: flex; align-items: flex-start; gap: 8px; margin: 8px 0 10px;
-    font-size: 11px; line-height: 1.4; color: #475069; cursor: pointer;
+    display: flex; align-items: flex-start; gap: 7px; margin: 6px 0 8px;
+    font-size: 10.5px; line-height: 1.36; color: #475069; cursor: pointer;
   }
   .blc-consent-row input { margin-top: 2px; }
   .blc-err {
     margin: 6px 0 8px; padding: 8px 10px; border-radius: 10px;
     background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; font-size: 11.5px; font-weight: 600;
   }
-  .blc-fineprint { margin: 7px 0 0; font-size: 10.5px; color: #6c7388; text-align: center; }
+  .blc-fineprint { margin: 6px 0 0; font-size: 10px; line-height: 1.36; color: #5c6479; text-align: center; }
 
   .blc-btn-gold {
     display: inline-flex; align-items: center; justify-content: center; gap: 6px;
     border: 1px solid #e5c66d; border-radius: 11px; padding: 11px 16px;
-    background: linear-gradient(135deg, #f6e2a1 0%, #d1b054 55%, #b58c2b 100%);
-    color: #050e36; font-size: 12.5px; font-weight: 800; letter-spacing: 0.04em;
-    text-decoration: none; cursor: pointer; transition: filter 0.15s;
+    background: linear-gradient(135deg, #f6e2a1 0%, #d4af37 55%, #b58c2b 100%);
+    color: #050e36; font-size: 12.5px; font-weight: 900; letter-spacing: 0.03em;
+    text-decoration: none; cursor: pointer; transition: filter 0.15s, transform 0.15s;
+    box-shadow: 0 6px 18px rgba(181, 140, 43, 0.28);
   }
-  .blc-btn-gold:hover { filter: brightness(1.03); }
+  .blc-btn-gold:hover { filter: brightness(1.04); }
   .blc-btn-gold:disabled { opacity: 0.6; cursor: not-allowed; }
   .blc-btn-navy {
     display: inline-flex; align-items: center; justify-content: center;
@@ -412,12 +572,21 @@
   .blc-btn-sm { padding: 7px 12px; font-size: 11.5px; }
   .blc-btn-full { width: 100%; box-sizing: border-box; }
 
+  .blc-pillars {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+    margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(8, 25, 91, 0.11);
+  }
+  .blc-pillar { text-align: center; padding: 4px 6px; }
+  .blc-pillar-ico { display: block; font-size: 16px; line-height: 1.1; margin-bottom: 2px; }
+  .blc-pillar strong { display: block; font-size: 11px; font-weight: 800; color: #08195b; }
+  .blc-pillar small { display: block; font-size: 9.8px; color: #5b647d; }
+
   .blc-result { text-align: center; }
   .blc-result-badge {
     display: inline-block; padding: 4px 12px; border-radius: 999px;
     background: #08195b; color: #f6e2a1; font-size: 10px; font-weight: 800; letter-spacing: 0.12em;
   }
-  .blc-result-prize { margin: 8px 0 3px; font-family: Georgia, serif; font-size: 22px; color: #08195b; }
+  .blc-result-prize { margin: 8px 0 3px; font-family: Georgia, serif; font-size: 20px; color: #08195b; }
   .blc-result-detail { margin: 0 0 10px; font-size: 12px; color: #525c77; }
   .blc-code-box {
     padding: 10px 14px; border-radius: 13px; background: #fff;
@@ -430,13 +599,13 @@
   .blc-viral-card {
     text-align: left; background: linear-gradient(135deg, #061242 0%, #0e267d 100%);
     color: #faf7ef; border: 1.5px solid #e5c66d; border-radius: 15px;
-    padding: 13px 15px; margin-bottom: 10px;
+    padding: 12px 14px; margin-bottom: 10px;
   }
   .blc-viral-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 7px; }
-  .blc-viral-title { font-size: 12.5px; font-weight: 800; color: #f6e2a1; }
-  .blc-viral-pct { font-size: 14px; font-weight: 900; color: #34d399; }
+  .blc-viral-title { font-size: 12px; font-weight: 800; color: #f6e2a1; }
+  .blc-viral-pct { font-size: 13.5px; font-weight: 900; color: #34d399; }
   .blc-progress-track {
-    width: 100%; height: 11px; border-radius: 999px;
+    width: 100%; height: 10px; border-radius: 999px;
     background: rgba(255,255,255,0.16); overflow: hidden; margin-bottom: 8px;
   }
   .blc-progress-fill {
@@ -462,40 +631,7 @@
     flex: 1; padding: 10px 12px; border-radius: 10px;
     border: 1px solid #d9d3c3; background: #fff; color: #08195b; font-size: 13px;
   }
-  .blc-tiers-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 12px; }
-  .blc-tier-card {
-    padding: 12px; border-radius: 14px; background: #fff; border: 1px solid #e5dfd0; text-align: center;
-  }
-  .blc-tier-card.is-gold { border-color: #c9a24d; background: #fffdf6; }
-  .blc-tier-card.is-vip { background: #08195b; color: #faf7ef; border-color: #c9a24d; }
-  .blc-tier-card strong { display: block; font-size: 13px; }
-  .blc-tier-card span { display: block; font-size: 15px; font-weight: 800; color: #b58927; margin: 3px 0; }
-  .blc-tier-card.is-vip span { color: #f6e2a1; }
-  .blc-tier-card small { font-size: 10.5px; opacity: 0.78; }
-  .blc-wallet-hint { font-size: 12px; line-height: 1.55; color: #475069; text-align: center; margin: 0; }
-
-  .blc-balance-card {
-    display: flex; align-items: center; justify-content: space-between; gap: 14px;
-    padding: 16px 18px; border-radius: 16px;
-    background: linear-gradient(135deg, #061242 0%, #0d2478 100%);
-    color: #fff; border: 1px solid rgba(213,178,84,0.5); margin-bottom: 16px;
-  }
-  .blc-bal-kicker { font-size: 10px; font-weight: 800; letter-spacing: 0.14em; color: #e5c66d; }
-  .blc-bal-name { font-family: Georgia, serif; font-size: 20px; font-weight: 700; margin: 2px 0; }
-  .blc-bal-sub { font-size: 11px; color: rgba(255,255,255,0.75); }
-  .blc-bal-right { text-align: right; }
-  .blc-bal-right span { display: block; font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; color: #e5c66d; }
-  .blc-bal-right strong { display: block; font-size: 28px; line-height: 1.1; color: #fff; }
-  .blc-bal-right small { font-size: 10px; color: rgba(255,255,255,0.72); }
-
   .blc-subhead { margin: 0 0 8px; font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: #08195b; }
-  .blc-redeem-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; }
-  .blc-redeem-item {
-    display: flex; align-items: center; justify-content: space-between; gap: 10px;
-    padding: 11px 12px; border-radius: 13px; background: #fff; border: 1px solid #e4decb;
-  }
-  .blc-redeem-item strong { display: block; font-size: 12.5px; color: #08195b; }
-  .blc-redeem-item small { display: block; font-size: 10.5px; color: #646c80; margin-top: 2px; }
   .blc-mini-list { display: flex; flex-direction: column; gap: 6px; }
   .blc-mini-row {
     display: flex; align-items: center; justify-content: space-between; gap: 8px;
@@ -503,13 +639,25 @@
   }
 
   @media (max-width: 720px) {
-    .blc-wheel-grid { grid-template-columns: 1fr; }
-    .blc-wheel-stage { width: 230px; height: 230px; }
-    .blc-redeem-grid, .blc-tiers-grid, .blc-field-row { grid-template-columns: 1fr; }
+    .blc-overlay { padding: 6px; align-items: flex-start; }
+    .blc-modal { max-height: 96vh; border-radius: 18px; }
+    .blc-head { padding: 12px 10px 11px; }
+    .blc-brand-script { font-size: 18px; }
+    .blc-gold-banner { font-size: 11px; padding: 3.5px 11px; margin-bottom: 8px; }
+    .blc-pcard { flex: 0 0 calc((100% - 14px) / 2.35); min-width: 124px; padding: 4px 4px 6px; }
+    .blc-pcard-img { height: 78px; }
+    .blc-pcard-name { font-size: 10.8px; }
+    .blc-pcard-val { font-size: 10px; padding: 2px 8px; }
+    .blc-car-arrow { width: 25px; height: 25px; font-size: 16px; }
+    .blc-tab { padding: 6px 10px; font-size: 10.8px; }
+    .blc-panel { padding: 12px 13px 15px; }
+    .blc-wheel-grid { grid-template-columns: 1fr; gap: 12px; }
+    .blc-wheel-stage { width: 236px; height: 236px; }
+    .blc-wheel-hub { width: 64px; height: 64px; }
+    .blc-field-row { grid-template-columns: 1fr; gap: 6px; }
+    .blc-pillars { grid-template-columns: repeat(2, 1fr); gap: 6px; }
     .blc-launcher { left: 12px; bottom: 16px; padding: 9px 13px; }
     .blc-teaser { left: 12px; right: 12px; width: auto; bottom: 72px; }
-    .blc-balance-card { flex-direction: column; align-items: flex-start; }
-    .blc-bal-right { text-align: left; }
     .blc-sticky-bar { bottom: 68px; }
   }
 </style>
@@ -522,24 +670,44 @@
   var DISMISS_KEY = 'bonita_loyalty_teaser_dismissed_v1';
   var SESSION_KEY = 'bonita_wheel_sid_v2';
 
-  var PALETTE = [
-    { bg: '#08195B', fg: '#F6E2A1' },
-    { bg: '#D1B054', fg: '#050E36' },
-    { bg: '#102B8A', fg: '#FAF7EF' },
-    { bg: '#B8892B', fg: '#FAF7EF' },
-    { bg: '#050E36', fg: '#F6E2A1' },
-    { bg: '#E5C66D', fg: '#050E36' }
+  /* Preloaded verified live 10K Gold prizes for 0ms paint, immediately refreshed by /api/loyalty/wheel dailyShowcase */
+  var INITIAL_SHOWCASE = [
+    {
+      shortTitle: 'Cadena Soga 10K',
+      specsLabel: 'Oro 10K Real · 5.82g',
+      retailUsd: 871,
+      imageUrl: 'https://cdn.shopify.com/s/files/1/0621/5450/6336/files/lbj-4887-1.jpg?v=1796847648'
+    },
+    {
+      shortTitle: 'Argollas Abombadas 10K',
+      specsLabel: 'Oro 10K Real · 3.33g',
+      retailUsd: 498,
+      imageUrl: 'https://cdn.shopify.com/s/files/1/0621/5450/6336/files/1147-3.33_1.jpg?v=1793487576'
+    },
+    {
+      shortTitle: 'Anillo Solitario 10K',
+      specsLabel: 'Oro 10K Real · 2.20g',
+      retailUsd: 328,
+      imageUrl: 'https://cdn.shopify.com/s/files/1/0621/5450/6336/files/533_1.jpg?v=1795234159'
+    },
+    {
+      shortTitle: 'Dije Delfín Oro 10K',
+      specsLabel: 'Oro 10K Real · 1.24g',
+      retailUsd: 184,
+      imageUrl: 'https://cdn.shopify.com/s/files/1/0621/5450/6336/files/436_1_10k.jpg?v=1793131733'
+    }
   ];
 
+  /* Visually distinct slices: FREE 10K Gold Physical Prizes (metallic gold) vs Min-Purchase Coupons (royal navy) */
   var SLICES = [
-    { label: '$10 OFF', sub: 'Mín. $100', bg: '#08195B', fg: '#F6E2A1' },
-    { label: '$20 OFF', sub: 'Mín. $180', bg: '#D1B054', fg: '#050E36' },
-    { label: '$30 OFF', sub: 'Mín. $270', bg: '#102B8A', fg: '#FAF7EF' },
-    { label: '$50 VIP', sub: 'Mín. $450', bg: '#B8892B', fg: '#FAF7EF' },
-    { label: '$100 VIP', sub: 'Mín. $900', bg: '#050E36', fg: '#F6E2A1' },
-    { label: 'ORO 10K ✦', sub: 'Joya Real', bg: '#E5C66D', fg: '#050E36' },
-    { label: 'ANILLO 10K', sub: 'Oro Sólido', bg: '#102B8A', fg: '#F6E2A1' },
-    { label: 'CADENA 10K', sub: 'Premio Mayor', bg: '#D1B054', fg: '#050E36' }
+    { label: '$10 OFF', sub: 'Mín. $100', bg: '#08195B', fg: '#F6E2A1', isPhysical: false },
+    { label: '$20 OFF', sub: 'Mín. $180', bg: '#112B86', fg: '#FAF7EF', isPhysical: false },
+    { label: '$30 OFF', sub: 'Mín. $270', bg: '#08195B', fg: '#F6E2A1', isPhysical: false },
+    { label: '$50 VIP', sub: 'Mín. $450', bg: '#112B86', fg: '#FAF7EF', isPhysical: false },
+    { label: '$100 VIP', sub: 'Mín. $900', bg: '#050E36', fg: '#F6E2A1', isPhysical: false },
+    { label: 'ORO 10K ✦', sub: 'GRATIS · 10K', bg: '#F2D680', fg: '#050E36', isPhysical: true },
+    { label: 'ANILLO 10K', sub: 'GRATIS · 10K', bg: '#D4AF37', fg: '#050E36', isPhysical: true },
+    { label: 'CADENA 10K', sub: 'PREMIO GRATIS', bg: '#F6E2A1', fg: '#050E36', isPhysical: true }
   ];
 
   var dynamicCfg = null;
@@ -548,6 +716,8 @@
   var currentViralInviteUrl = 'https://www.labonitajewelry.com/pages/ruleta';
   var lastSubmittedPayload = null;
   var stickyInterval = null;
+  var carouselPageCount = 1;
+  var carouselCurrentPage = 0;
 
   var sid = '';
   try {
@@ -571,6 +741,93 @@
   }
 
   function $(id) { return document.getElementById(id); }
+
+  function escHtml(s) {
+    return String(s || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function formatShortTitle(item) {
+    if (item.shortTitle) return item.shortTitle;
+    var t = String(item.title || 'Joya Oro 10K')
+      .replace(/\([^)]*\)/g, '')
+      .replace(/\s*-\s*\d+(?:\.\d+)?\s*g\b/gi, '')
+      .replace(/\ben\s+oro\s+(amarillo|solido|sólido)?\s*10k\b/gi, '10K')
+      .replace(/\s+/g, ' ')
+      .trim();
+    if (t.length > 28) t = t.slice(0, 26).trim() + '…';
+    return t;
+  }
+
+  function renderHeroCarousel(items) {
+    var track = $('blcCarTrack');
+    var dots = $('blcCarDots');
+    var shell = $('blcHeroCarouselShell');
+    if (!track || !shell) return;
+    var valid = (items || []).filter(function(it) { return it && it.imageUrl; });
+    if (!valid.length) valid = INITIAL_SHOWCASE;
+
+    track.innerHTML = '';
+    valid.forEach(function(it) {
+      var card = document.createElement('div');
+      card.className = 'blc-pcard';
+      var shortName = formatShortTitle(it);
+      var specTxt = it.specsLabel
+        ? String(it.specsLabel).replace(' · Premio GRATIS', '')
+        : ('Oro 10K' + (it.weightGrams ? ' · ' + Number(it.weightGrams).toFixed(2) + 'g' : ' Real'));
+      var valNum = it.retailUsd ? Math.round(Number(it.retailUsd)) : 0;
+      var valLabel = valNum > 0 ? ('Valor: $' + valNum.toLocaleString('en-US')) : 'Premio Oro 10K';
+
+      card.innerHTML =
+        '<div class="blc-pcard-img">' +
+          '<img src="' + escHtml(it.imageUrl) + '" alt="' + escHtml(it.title || shortName) + '" loading="eager">' +
+          '<span class="blc-pcard-tag">GRATIS · 10K</span>' +
+        '</div>' +
+        '<div class="blc-pcard-name" title="' + escHtml(it.title || shortName) + '">' + escHtml(shortName) + '</div>' +
+        '<div class="blc-pcard-spec">' + escHtml(specTxt) + '</div>' +
+        '<span class="blc-pcard-val">' + escHtml(valLabel) + '</span>';
+      track.appendChild(card);
+    });
+
+    var perView = window.innerWidth <= 720 ? 2 : 3;
+    carouselPageCount = Math.max(1, Math.ceil(valid.length / perView));
+    carouselCurrentPage = 0;
+    if (dots) {
+      dots.innerHTML = '';
+      if (carouselPageCount > 1) {
+        for (var p = 0; p < carouselPageCount; p++) {
+          (function(pageIdx) {
+            var d = document.createElement('button');
+            d.type = 'button';
+            d.className = 'blc-car-dot' + (pageIdx === 0 ? ' is-active' : '');
+            d.addEventListener('click', function() { scrollCarouselToPage(pageIdx); });
+            dots.appendChild(d);
+          })(p);
+        }
+      }
+    }
+  }
+
+  function updateCarouselDots(pageIdx) {
+    carouselCurrentPage = pageIdx;
+    var dots = $('blcCarDots');
+    if (!dots) return;
+    var btns = dots.querySelectorAll('.blc-car-dot');
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].classList.toggle('is-active', i === pageIdx);
+    }
+  }
+
+  function scrollCarouselToPage(pageIdx) {
+    var vp = $('blcCarViewport');
+    if (!vp) return;
+    var clamped = ((pageIdx % carouselPageCount) + carouselPageCount) % carouselPageCount;
+    vp.scrollTo({ left: clamped * vp.clientWidth * 0.92, behavior: 'smooth' });
+    updateCarouselDots(clamped);
+  }
 
   function trackWheelEvent(evType) {
     try {
@@ -597,10 +854,11 @@
     var ctx = canvas.getContext('2d');
     var cx = canvas.width / 2;
     var cy = canvas.height / 2;
-    var r = cx - 8;
+    var r = cx - 12;
     var arc = (Math.PI * 2) / SLICES.length;
 
     ctx.clearRect(0, 0, canvas.width, canvas.height);
+
     for (var i = 0; i < SLICES.length; i++) {
       var start = -Math.PI / 2 + i * arc;
       var end = start + arc;
@@ -608,10 +866,19 @@
       ctx.moveTo(cx, cy);
       ctx.arc(cx, cy, r, start, end);
       ctx.closePath();
-      ctx.fillStyle = SLICES[i].bg;
+
+      if (SLICES[i].isPhysical) {
+        var grad = ctx.createRadialGradient(cx, cy, 30, cx, cy, r);
+        grad.addColorStop(0, '#FFF4C7');
+        grad.addColorStop(0.65, SLICES[i].bg);
+        grad.addColorStop(1, '#B8892B');
+        ctx.fillStyle = grad;
+      } else {
+        ctx.fillStyle = SLICES[i].bg;
+      }
       ctx.fill();
-      ctx.strokeStyle = 'rgba(246, 226, 161, 0.55)';
-      ctx.lineWidth = 2;
+      ctx.strokeStyle = 'rgba(246, 226, 161, 0.72)';
+      ctx.lineWidth = 2.2;
       ctx.stroke();
 
       ctx.save();
@@ -619,12 +886,24 @@
       ctx.rotate(start + arc / 2);
       ctx.textAlign = 'right';
       ctx.fillStyle = SLICES[i].fg;
-      ctx.font = '800 21px Plus Jakarta Sans, sans-serif';
-      ctx.fillText(SLICES[i].label, r - 22, 4);
-      ctx.font = '600 12.5px Plus Jakarta Sans, sans-serif';
-      ctx.globalAlpha = 0.88;
-      ctx.fillText(SLICES[i].sub, r - 22, 21);
+      ctx.font = '800 20px Plus Jakarta Sans, sans-serif';
+      ctx.fillText(SLICES[i].label, r - 22, 3);
+      ctx.font = '700 12.5px Plus Jakarta Sans, sans-serif';
+      ctx.globalAlpha = SLICES[i].isPhysical ? 0.96 : 0.88;
+      ctx.fillText(SLICES[i].sub, r - 22, 20);
       ctx.restore();
+    }
+
+    /* Decorative warm gold LED rim lights matching approved mockup */
+    var bulbs = 24;
+    for (var b = 0; b < bulbs; b++) {
+      var ang = (b / bulbs) * Math.PI * 2;
+      var bx = cx + Math.cos(ang) * (r + 5);
+      var by = cy + Math.sin(ang) * (r + 5);
+      ctx.beginPath();
+      ctx.arc(bx, by, 3, 0, Math.PI * 2);
+      ctx.fillStyle = b % 2 === 0 ? '#FFF9DB' : '#F6E2A1';
+      ctx.fill();
     }
   }
 
@@ -634,7 +913,7 @@
     canvas.width = canvas.offsetWidth || 600;
     canvas.height = canvas.offsetHeight || 400;
     var ctx = canvas.getContext('2d');
-    var colors = ['#F6E2A1', '#D1B054', '#08195B', '#FFFFFF', '#34D399'];
+    var colors = ['#F6E2A1', '#D4AF37', '#08195B', '#FFFFFF', '#34D399'];
     var pieces = [];
     for (var i = 0; i < 70; i++) {
       pieces.push({
@@ -731,7 +1010,7 @@
       var row = document.createElement('div');
       row.className = 'blc-mini-row';
       row.innerHTML =
-        '<div><strong>' + ms.label + '</strong> · ' + ms.reward + '</div>' +
+        '<div><strong>' + escHtml(ms.label) + '</strong> · ' + escHtml(ms.reward) + '</div>' +
         '<span style="font-weight:800;color:' + (ms.unlocked ? '#059669' : '#64748b') + ';">' +
         (ms.unlocked ? '✓ Desbloqueado' : 'Pendiente') + '</span>';
       msWrap.appendChild(row);
@@ -741,13 +1020,13 @@
     var fList = $('blcFriendsList');
     fList.innerHTML = '';
     if (!friends.length) {
-      fList.innerHTML = '<div class="blc-mini-row"><span>Aún no se han registrado amigos con tu enlace. ¡Compártelo por WhatsApp!</span></div>';
+      fList.innerHTML = '<div class="blc-mini-row"><span>Aún no se han registrado amigos con tu enlace. ¡Compártelo por WhatsApp para ganar más giros de Oro 10K!</span></div>';
     } else {
       friends.forEach(function(f) {
         var r = document.createElement('div');
         r.className = 'blc-mini-row';
         r.innerHTML =
-          '<span><strong>' + f.maskedName + '</strong> (' + f.joinedAt + ')</span>' +
+          '<span><strong>' + escHtml(f.maskedName) + '</strong> (' + escHtml(f.joinedAt) + ')</span>' +
           '<span style="font-weight:700;color:' + (f.verified ? '#059669' : '#b45309') + ';">' +
           (f.verified ? '✓ Verificado' : '⏳ Falta confirmar su enlace') + '</span>';
         fList.appendChild(r);
@@ -815,12 +1094,14 @@
     $('blcWheelResult').style.display = 'block';
     $('blcResultBadge').textContent = data.alreadySpun
       ? '✦ TU PREMIO ESTÁ ACTIVO'
-      : (data.usedExtraSpin ? '✦ ¡PREMIO DE TU GIRO EXTRA!' : '✦ ¡FELICIDADES, GANASTE!');
-    $('blcResultPrize').textContent = prize.label || 'Premio Club La Bonita';
+      : (prize.kind === 'physical' ? '🏆 ¡GANASTE UNA JOYA REAL DE ORO 10K GRATIS!' : (data.usedExtraSpin ? '✦ ¡PREMIO DE TU GIRO EXTRA!' : '✦ ¡FELICIDADES, GANASTE!'));
+    $('blcResultPrize').textContent = prize.label || 'Premio Ruleta Dorada';
     $('blcResultDetail').textContent = prize.detail || 'Válido exclusivamente en labonitajewelry.com';
     $('blcResultCode').textContent = prize.code || '';
     $('blcApplyUrl').href = prize.applyUrl || '/';
-    if ($('blcResultBalance')) $('blcResultBalance').textContent = '$' + Number(member.balanceUsd || 0).toFixed(2);
+    $('blcApplyUrl').textContent = prize.kind === 'physical'
+      ? 'Coordinar Entrega de mi Joya Oro 10K con Martha →'
+      : 'Usar mi Cupón en Joyas de Oro 10K →';
 
     if (viral && viral.inviteUrl) {
       currentViralInviteUrl = viral.inviteUrl;
@@ -839,7 +1120,7 @@
           $('blcChestCode').textContent = viral.unlockedGoalBonusCode;
         }
       } else {
-        $('blcViralHeadline').textContent = '⚡ Invita amigos: 3 = +1 Giro · 6 = +1 Giro · 10 = $' + goalUsd + ' USD';
+        $('blcViralHeadline').textContent = '⚡ Invita amigos y gana más giros por Oro 10K';
         $('blcViralSub').textContent =
           'Te faltan ' + Number(viral.invitesToNextMilestone || 3) + ' amigo(s) verificado(s) para desbloquear: ' + (viral.nextMilestoneRewardLabel || '+1 Giro Adicional') + '.';
       }
@@ -854,7 +1135,7 @@
     }
 
     if (prize.code) {
-      var exp = prize.expiresAt || new Date(Date.now() + 48 * 3600 * 1000).toISOString();
+      var exp = prize.expiresAt || new Date(Date.now() + 168 * 3600 * 1000).toISOString();
       try {
         localStorage.setItem(
           COUPON_CACHE_KEY,
@@ -874,139 +1155,6 @@
       activeIdentifier = member.email;
       try { localStorage.setItem(STORAGE_ID_KEY, member.email); } catch (e) {}
     }
-    $('blcLauncherSub').textContent = '$' + Number(member.balanceUsd || 0).toFixed(0) + ' Bonita Cash';
-  }
-
-  function renderWallet(data) {
-    var m = data.member || {};
-    var tierInfo = m.tierInfo || {};
-    $('blcWalletEmpty').style.display = 'none';
-    $('blcWalletBody').style.display = 'block';
-    $('blcMemberTier').textContent = 'NIVEL ' + String(tierInfo.label || 'Oro 10K').toUpperCase() + ' · ' + (tierInfo.cashbackPct || 3) + '% CASHBACK';
-    $('blcMemberName').textContent = m.fullName || m.email;
-    $('blcMemberBalance').textContent = '$' + Number(m.balanceUsd || 0).toFixed(2);
-    $('blcLauncherSub').textContent = '$' + Number(m.balanceUsd || 0).toFixed(0) + ' Bonita Cash';
-
-    if (tierInfo.nextTierLabel && tierInfo.nextSpendUsd) {
-      var left = Math.max(0, Number(tierInfo.nextSpendUsd) - Number(m.lifetimeSpendUsd || 0));
-      $('blcMemberProgress').textContent = 'Te faltan $' + left.toFixed(0) + ' en compras web para subir a ' + tierInfo.nextTierLabel;
-    } else {
-      $('blcMemberProgress').textContent = '¡Nivel máximo alcanzado! Disfrutas 5% en Dólares Bonita.';
-    }
-
-    var grid = $('blcRedeemGrid');
-    grid.innerHTML = '';
-    var bal = Number(m.balanceUsd || 0);
-    (data.options || []).forEach(function(opt) {
-      var canAfford = bal >= opt.costUsd;
-      var card = document.createElement('div');
-      card.className = 'blc-redeem-item';
-      card.innerHTML =
-        '<div><strong>' + opt.title + '</strong><small>' + opt.subtitle + '</small></div>' +
-        '<button type="button" class="' + (canAfford ? 'blc-btn-gold' : 'blc-btn-outline') + ' blc-btn-sm"' +
-        (canAfford ? '' : ' disabled style="opacity:0.45;"') + '>Canjear $' + opt.costUsd + '</button>';
-      if (canAfford) {
-        card.querySelector('button').addEventListener('click', function() {
-          redeemOption(opt.id, card.querySelector('button'));
-        });
-      }
-      grid.appendChild(card);
-    });
-
-    var vouchers = data.redemptions || [];
-    $('blcVouchersSection').style.display = vouchers.length ? 'block' : 'none';
-    var vList = $('blcVouchersList');
-    vList.innerHTML = '';
-    vouchers.slice(0, 5).forEach(function(v) {
-      var row = document.createElement('div');
-      row.className = 'blc-mini-row';
-      row.innerHTML =
-        '<div><strong style="font-family:monospace;">' + v.shopify_discount_code + '</strong> · ' + v.title + '</div>' +
-        (v.status === 'active'
-          ? '<a href="' + v.applyUrl + '" class="blc-btn-navy blc-btn-sm">Usar</a>'
-          : '<span style="color:#059669;font-weight:700;">' + v.status + '</span>');
-      vList.appendChild(row);
-    });
-
-    var hist = data.ledger || [];
-    $('blcHistorySection').style.display = hist.length ? 'block' : 'none';
-    var hList = $('blcHistoryList');
-    hList.innerHTML = '';
-    hist.slice(0, 6).forEach(function(h) {
-      var amt = Number(h.amount_usd || 0);
-      var row = document.createElement('div');
-      row.className = 'blc-mini-row';
-      row.innerHTML =
-        '<span>' + h.description + '</span>' +
-        '<strong style="color:' + (amt >= 0 ? '#059669' : '#b45309') + ';">' +
-        (amt === 0 ? 'Cupón' : (amt > 0 ? '+$' : '-$') + Math.abs(amt).toFixed(2)) + '</strong>';
-      hList.appendChild(row);
-    });
-  }
-
-  function lookupWallet(identifier) {
-    var errEl = $('blcWalletErr');
-    var btn = $('blcLookupBtn');
-    errEl.style.display = 'none';
-    btn.disabled = true;
-    btn.textContent = '...';
-    fetch(API_BASE + '/account', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ action: 'lookup', identifier: identifier })
-    })
-      .then(function(r) { return r.json().then(function(j) { return { ok: r.ok, data: j }; }); })
-      .then(function(res) {
-        if (!res.ok || !res.data.ok) {
-          errEl.textContent = (res.data && res.data.error) || 'No encontramos tu cuenta.';
-          errEl.style.display = 'block';
-          return;
-        }
-        activeIdentifier = identifier;
-        try { localStorage.setItem(STORAGE_ID_KEY, identifier); } catch (e) {}
-        renderWallet(res.data);
-      })
-      .catch(function() {
-        errEl.textContent = 'Error de conexión. Intenta nuevamente.';
-        errEl.style.display = 'block';
-      })
-      .finally(function() {
-        btn.disabled = false;
-        btn.textContent = 'Consultar';
-      });
-  }
-
-  function redeemOption(optionId, btn) {
-    if (!activeIdentifier) return;
-    var errEl = $('blcWalletErr');
-    errEl.style.display = 'none';
-    btn.disabled = true;
-    btn.textContent = 'Generando...';
-    fetch(API_BASE + '/account', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ action: 'redeem', identifier: activeIdentifier, optionId: optionId })
-    })
-      .then(function(r) { return r.json().then(function(j) { return { ok: r.ok, data: j }; }); })
-      .then(function(res) {
-        if (!res.ok || !res.data.ok) {
-          errEl.textContent = (res.data && res.data.error) || 'No se pudo completar el canje.';
-          errEl.style.display = 'block';
-          return;
-        }
-        renderWallet(res.data);
-        var latest = (res.data.redemptions || [])[0];
-        if (latest) {
-          $('blcNewVoucherBox').style.display = 'block';
-          $('blcNewVoucherCode').textContent = latest.shopify_discount_code;
-          $('blcNewVoucherApply').href = latest.applyUrl;
-          burstConfetti();
-        }
-      })
-      .catch(function() {
-        errEl.textContent = 'Error de conexión al canjear.';
-        errEl.style.display = 'block';
-      });
   }
 
   function executeSpin(payload) {
@@ -1014,7 +1162,7 @@
     var btn = $('blcSpinBtn');
     errEl.style.display = 'none';
     btn.disabled = true;
-    btn.textContent = '✦ GIRANDO RULETA...';
+    btn.textContent = '✦ GIRANDO LA RULETA DORADA...';
 
     fetch(API_BASE + '/wheel', {
       method: 'POST',
@@ -1027,7 +1175,7 @@
           errEl.textContent = (res.data && res.data.error) || 'No se pudo girar la ruleta.';
           errEl.style.display = 'block';
           btn.disabled = false;
-          btn.textContent = '✦ GIRAR RULETA Y RECLAMAR BONO';
+          btn.textContent = '✦ PROBAR MI SUERTE · GIRAR GRATIS AHORA';
           return;
         }
         var idx = Number(res.data.prize && res.data.prize.index !== undefined ? res.data.prize.index : 0);
@@ -1041,14 +1189,14 @@
           showWheelResult(res.data);
           burstConfetti();
           btn.disabled = false;
-          btn.textContent = '✦ GIRAR RULETA Y RECLAMAR BONO';
+          btn.textContent = '✦ PROBAR MI SUERTE · GIRAR GRATIS AHORA';
         }, res.data.alreadySpun ? 600 : 4900);
       })
       .catch(function() {
         errEl.textContent = 'Error de conexión. Intenta nuevamente.';
         errEl.style.display = 'block';
         btn.disabled = false;
-        btn.textContent = '✦ GIRAR RULETA Y RECLAMAR BONO';
+        btn.textContent = '✦ PROBAR MI SUERTE · GIRAR GRATIS AHORA';
       });
   }
 
@@ -1067,33 +1215,48 @@
           $('blcTeaser').style.display = 'none';
         }
 
-        if (dynamicCfg.welcomeBonusUsd !== undefined && $('blcWelcomeAmt')) {
-          $('blcWelcomeAmt').textContent = '$' + dynamicCfg.welcomeBonusUsd + ' en Dólares Bonita';
+        /* Hydrate real-photo 10K Gold Prize Carousel from live inventory rotation */
+        if (Array.isArray(res.dailyShowcase) && res.dailyShowcase.length > 0) {
+          renderHeroCarousel(res.dailyShowcase);
         }
 
         if (Array.isArray(dynamicCfg.prizes) && dynamicCfg.prizes.length >= 4) {
-          SLICES = dynamicCfg.prizes.map(function(p, idx) {
-            var pal = PALETTE[idx % PALETTE.length];
+          var navyToggle = 0;
+          var goldShades = ['#F2D680', '#D4AF37', '#F6E2A1'];
+          var goldIdx = 0;
+          SLICES = dynamicCfg.prizes.map(function(p) {
+            var isPhys = p.kind === 'physical' || !p.minPurchaseUsd || Number(p.minPurchaseUsd) <= 0;
+            var bg = isPhys
+              ? goldShades[(goldIdx++) % goldShades.length]
+              : ((navyToggle++) % 2 === 0 ? '#08195B' : '#112B86');
+            var fg = isPhys ? '#050E36' : '#F6E2A1';
+            var subLabel = isPhys ? 'GRATIS · Oro 10K' : ('Mín. $' + p.minPurchaseUsd);
             return {
               label: p.shortLabel || ('$' + p.amountUsd),
-              sub: p.minPurchaseUsd ? ('Mín. $' + p.minPurchaseUsd) : 'Premio VIP',
-              bg: pal.bg,
-              fg: pal.fg
+              sub: subLabel,
+              bg: bg,
+              fg: fg,
+              isPhysical: isPhys
             };
           });
           drawWheel();
         }
 
+        /* Strictly real database adjudications ONLY (remains hidden if 0 real winners recorded) */
         if (dynamicCfg.showLiveTicker && Array.isArray(res.ticker) && res.ticker.length > 0) {
           var tWrap = $('blcTickerWrap');
           var tText = $('blcTickerText');
           tWrap.style.display = 'inline-flex';
           var tIdx = 0;
           tText.textContent = res.ticker[0];
-          setInterval(function() {
-            tIdx = (tIdx + 1) % res.ticker.length;
-            tText.textContent = res.ticker[tIdx];
-          }, 4200);
+          if (res.ticker.length > 1) {
+            setInterval(function() {
+              tIdx = (tIdx + 1) % res.ticker.length;
+              tText.textContent = res.ticker[tIdx];
+            }, 4500);
+          }
+        } else {
+          $('blcTickerWrap').style.display = 'none';
         }
 
         startStickyCountdown();
@@ -1105,6 +1268,36 @@
     try { activeIdentifier = localStorage.getItem(STORAGE_ID_KEY) || ''; } catch (e) {}
 
     window.BonitaLoyalty = { open: openModal, close: closeModal };
+
+    /* Paint 10K real-photo prize carousel immediately on millisecond 0 before API returns */
+    renderHeroCarousel(INITIAL_SHOWCASE);
+    drawWheel();
+
+    if ($('blcCarPrev')) {
+      $('blcCarPrev').addEventListener('click', function() {
+        scrollCarouselToPage(carouselCurrentPage - 1);
+      });
+    }
+    if ($('blcCarNext')) {
+      $('blcCarNext').addEventListener('click', function() {
+        scrollCarouselToPage(carouselCurrentPage + 1);
+      });
+    }
+    if ($('blcCenterHubBtn')) {
+      $('blcCenterHubBtn').addEventListener('click', function() {
+        if ($('blcExtraSpinBtn') && $('blcExtraSpinBtn').style.display !== 'none') {
+          $('blcExtraSpinBtn').click();
+          return;
+        }
+        if ($('blcWheelForm') && $('blcWheelForm').style.display !== 'none') {
+          if ($('blcName') && !$('blcName').value.trim()) {
+            $('blcName').focus();
+          } else if ($('blcSpinBtn')) {
+            $('blcSpinBtn').click();
+          }
+        }
+      });
+    }
 
     if (incomingInvite) {
       $('blcInviteBanner').style.display = 'block';
@@ -1197,11 +1390,10 @@
 
     $('blcShareInviteBtn').addEventListener('click', function() {
       trackWheelEvent('share_click');
-      var goalAmt = (dynamicCfg && dynamicCfg.goalRewardUsd) ? dynamicCfg.goalRewardUsd : 50;
-      var shareText = '🎁 ¡Acabo de ganar Dólares Bonita en la Ruleta Dorada de La Bonita Jewelry! Gira gratis con mi invitación VIP y ayúdame a abrir mi Cofre de $' + goalAmt + ' USD en joyas de oro sólido 👉 ' + currentViralInviteUrl;
+      var shareText = '🎰 ¡Tu próxima joya de Oro 10K podría ser GRATIS! Prueba tu suerte en la Ruleta Dorada de La Bonita Joyería (donde todo el mundo gana, ¡no te cuesta nada!). Gira gratis con mi enlace 👉 ' + currentViralInviteUrl;
       if (navigator.share) {
         navigator.share({
-          title: 'Ruleta Dorada VIP — La Bonita Jewelry',
+          title: 'Ruleta Dorada Oro 10K — La Bonita Joyería',
           text: shareText,
           url: currentViralInviteUrl
         }).catch(function() {});
@@ -1246,13 +1438,6 @@
       executeSpin(payload);
     });
 
-    $('blcLookupForm').addEventListener('submit', function(e) {
-      e.preventDefault();
-      var val = $('blcLookupInput').value.trim();
-      if (val) lookupWallet(val);
-    });
-
-    // Auto-open on dedicated landing page /pages/ruleta or when invited via ?invite=
     var isLanding = window.location.pathname.indexOf('/pages/ruleta') !== -1;
     if (isLanding || incomingInvite || urlParams.get('open_wheel') === '1') {
       trackWheelEvent('view');
@@ -1260,7 +1445,6 @@
       return;
     }
 
-    // Subtle teaser for new organic visitors after 16s
     var dismissed = false;
     try { dismissed = sessionStorage.getItem(DISMISS_KEY) === '1'; } catch (e) {}
     if (!activeIdentifier && !dismissed && window.location.pathname.indexOf('/cart') === -1) {
