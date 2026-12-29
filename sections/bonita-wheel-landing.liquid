@@ -1,8 +1,8 @@
 <section class="bwl-wrap" aria-label="Ruleta Dorada Oro 10K — La Bonita Joyería">
   <div class="bwl-inner">
     <span class="bwl-kicker">♛ LA BONITA JOYERÍA · DONDE TODO EL MUNDO GANA</span>
-    <h1 class="bwl-title"><span>Ruleta Dorada</span>: ¡Tu Próxima Joya de Oro 10K Podría Ser GRATIS!</h1>
-    <p class="bwl-sub">
+    <h1 id="bwlTitle" class="bwl-title"><span>Ruleta Dorada</span>: ¡Tu Próxima Joya de Oro 10K Podría Ser GRATIS!</h1>
+    <p id="bwlSub" class="bwl-sub">
       <strong>Prueba tu suerte. ¡No te cuesta nada!</strong> Participa con tu <strong>giro 100% gratuito</strong> por <strong>joyas reales de Oro 10K sin compra necesaria</strong> (cadenas, anillos, aretes y dijes conectados en vivo a nuestro inventario) o gana cupones comerciales exclusivos de <strong>$10 a $100 USD</strong>.
     </p>
 
@@ -293,9 +293,20 @@
   if (prevBtn && vp) prevBtn.addEventListener('click', function() { vp.scrollBy({ left: -vp.clientWidth * 0.85, behavior: 'smooth' }); });
   if (nextBtn && vp) nextBtn.addEventListener('click', function() { vp.scrollBy({ left: vp.clientWidth * 0.85, behavior: 'smooth' }); });
 
-  fetch('https://la-bonita-crm.vercel.app/api/loyalty/wheel', { method: 'GET' })
+  fetch('https://la-bonita-crm.vercel.app/api/loyalty/wheel', { method: 'GET', cache: 'no-store' })
     .then(function(r) { return r.json(); })
     .then(function(data) {
+      if (data && data.ok && data.config && data.config.wheelCopy) {
+        var wc = data.config.wheelCopy;
+        var tEl = document.getElementById('bwlTitle');
+        var sEl = document.getElementById('bwlSub');
+        if (wc.landingTitle && tEl) {
+          tEl.innerHTML = esc(wc.landingTitle).replace(/Ruleta Dorada/i, '<span>Ruleta Dorada</span>');
+        }
+        if (wc.landingSub && sEl) {
+          sEl.innerHTML = esc(wc.landingSub).replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+        }
+      }
       if (data && data.ok && Array.isArray(data.dailyShowcase) && data.dailyShowcase.length > 0) {
         paint(data.dailyShowcase);
       }

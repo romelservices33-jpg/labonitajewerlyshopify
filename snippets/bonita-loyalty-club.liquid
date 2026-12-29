@@ -54,13 +54,13 @@
             </svg>
             <span class="blc-brand-script">La Bonita Joyería</span>
           </div>
-          <div class="blc-crimson-ribbon">Donde todo el mundo gana</div>
+          <div id="blcCrimsonRibbon" class="blc-crimson-ribbon">Donde todo el mundo gana</div>
         </div>
 
         <h2 id="blcModalTitle" class="blc-title">
           <span class="blc-crown" aria-hidden="true">♛</span> Ruleta Dorada
         </h2>
-        <div class="blc-gold-banner">¡Gana Joyas de Oro 10K y Cupones Exclusivos!</div>
+        <div id="blcGoldBanner" class="blc-gold-banner">¡Gana Joyas de Oro 10K y Cupones Exclusivos!</div>
 
         <!-- DYNAMIC REAL-PHOTO 10K GOLD PRIZE CAROUSEL (Visible BEFORE registration, synced with live inventory) -->
         <div class="blc-carousel-shell" id="blcHeroCarouselShell" aria-label="Premios reales de Oro 10K disponibles hoy">
@@ -104,7 +104,7 @@
                 <small aria-hidden="true">👆</small>
               </button>
             </div>
-            <p class="blc-wheel-hook">
+            <p id="blcWheelHook" class="blc-wheel-hook">
               <strong>¡Tu próxima joya podría ser GRATIS!</strong> Prueba tu suerte. ¡No te cuesta nada!
             </p>
           </div>
@@ -112,7 +112,7 @@
           <div class="blc-form-col">
             <!-- Low-Friction Capture Form -->
             <form id="blcWheelForm" class="blc-form" autocomplete="on">
-              <p class="blc-intro">
+              <p id="blcFormIntro" class="blc-intro">
                 Regístrate gratis en 15 segundos para usar tu <strong>giro gratuito</strong> por <strong>Joyas Reales de Oro 10K (GRATIS, sin compra)</strong> o cupones exclusivos de <strong>$10 a $100 USD</strong>.
               </p>
 
@@ -156,7 +156,7 @@
               <button type="submit" id="blcSpinBtn" class="blc-btn-gold blc-btn-full blc-btn-pulse">
                 ✦ PROBAR MI SUERTE · GIRAR GRATIS AHORA
               </button>
-              <p class="blc-fineprint">
+              <p id="blcFineprint" class="blc-fineprint">
                 <strong>Premios físicos Oro 10K:</strong> 100% gratis, sin compra necesaria. <strong>Cupones ($10–$100):</strong> sujetos a compra mínima proporcional, vigencia de 7 días y no acumulables.
               </p>
             </form>
@@ -750,6 +750,21 @@
       .replace(/"/g, '&quot;');
   }
 
+  function renderRichInline(s) {
+    return escHtml(s).replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+  }
+
+  function applyWheelCopy(copy) {
+    if (!copy || typeof copy !== 'object') return;
+    if (copy.crimsonRibbon && $('blcCrimsonRibbon')) $('blcCrimsonRibbon').textContent = copy.crimsonRibbon;
+    if (copy.goldBanner && $('blcGoldBanner')) $('blcGoldBanner').textContent = copy.goldBanner;
+    if (copy.wheelHook && $('blcWheelHook')) $('blcWheelHook').innerHTML = renderRichInline(copy.wheelHook);
+    if (copy.formIntro && $('blcFormIntro')) $('blcFormIntro').innerHTML = renderRichInline(copy.formIntro);
+    if (copy.spinButtonText && $('blcSpinBtn')) $('blcSpinBtn').textContent = copy.spinButtonText;
+    if (copy.fineprint && $('blcFineprint')) $('blcFineprint').innerHTML = renderRichInline(copy.fineprint);
+    if (copy.teaserCopy && $('blcTeaserCopy')) $('blcTeaserCopy').innerHTML = renderRichInline(copy.teaserCopy);
+  }
+
   function formatShortTitle(item) {
     if (item.shortTitle) return item.shortTitle;
     var t = String(item.title || 'Joya Oro 10K')
@@ -1201,11 +1216,15 @@
   }
 
   function loadLiveConfig() {
-    fetch(API_BASE + '/wheel')
+    fetch(API_BASE + '/wheel', { cache: 'no-store' })
       .then(function(r) { return r.json(); })
       .then(function(res) {
         if (!res || !res.ok || !res.config) return;
         dynamicCfg = res.config;
+
+        if (dynamicCfg.wheelCopy) {
+          applyWheelCopy(dynamicCfg.wheelCopy);
+        }
 
         if (!dynamicCfg.enabled) {
           $('bonitaLoyaltyRoot').style.display = 'none';
