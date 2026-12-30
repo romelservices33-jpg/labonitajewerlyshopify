@@ -72,6 +72,12 @@
         </div>
         <div class="blc-car-dots" id="blcCarDots" aria-hidden="true"></div>
 
+        <!-- Direct Public Actions (No registration required to browse catalog or share Roulette) -->
+        <div class="blc-public-actions" aria-label="Accesos rápidos de tienda y compartir">
+          <a href="/collections/all" class="blc-pub-btn is-gold">🛍️ Ver Catálogo Completo</a>
+          <button type="button" id="blcPublicShareBtn" class="blc-pub-btn is-ghost">📲 Compartir Ruleta</button>
+        </div>
+
         <!-- Live Winner Ticker (Strictly real recorded database adjudications ONLY — hidden when empty) -->
         <div id="blcTickerWrap" class="blc-ticker" style="display:none;">
           <span class="blc-ticker-dot"></span>
@@ -451,6 +457,32 @@
     color: #050e36; font-size: 10.5px; font-weight: 900; letter-spacing: 0.02em;
     margin-top: auto;
   }
+  .blc-pcard-buy {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 100%; margin-top: 5px; padding: 4px 6px; border-radius: 7px;
+    background: #08195b; color: #f6e2a1; border: 1px solid rgba(209,176,84,0.45);
+    font-size: 9.5px; font-weight: 800; text-decoration: none; letter-spacing: 0.02em;
+    transition: background 0.16s ease, transform 0.14s ease;
+  }
+  .blc-pcard-buy:hover { background: #102a85; transform: translateY(-1px); }
+  .blc-public-actions {
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 7px;
+    margin: 4px 0 9px;
+  }
+  .blc-pub-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    padding: 6px 13px; border-radius: 999px; font-size: 11px; font-weight: 800;
+    text-decoration: none; cursor: pointer; transition: all 0.16s ease;
+  }
+  .blc-pub-btn.is-gold {
+    background: linear-gradient(135deg, #f6e2a1 0%, #d4af37 100%);
+    color: #050e36; border: 1px solid #fff3c4;
+  }
+  .blc-pub-btn.is-ghost {
+    background: rgba(255,255,255,0.1); color: #faf7ef;
+    border: 1px solid rgba(246,226,161,0.5);
+  }
+  .blc-pub-btn:hover { transform: translateY(-1px); }
   .blc-car-arrow {
     width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid #fff3c4;
     background: linear-gradient(135deg, #f6e2a1, #c9a24d); color: #050e36;
@@ -676,7 +708,7 @@
       shortTitle: 'Cadena Soga 10K',
       specsLabel: 'Oro 10K Real · 5.82g',
       retailUsd: 871,
-      imageUrl: 'https://cdn.shopify.com/s/files/1/0621/5450/6336/files/lbj-4887-1.jpg?v=1796847648'
+      imageUrl: 'https://cdn.shopify.com/s/files/1/0621/5450/6336/files/lbj-4887-1-clean.jpg?v=1798597812'
     },
     {
       shortTitle: 'Argollas Abombadas 10K',
@@ -821,6 +853,7 @@
       var valNum = it.retailUsd ? Math.round(Number(it.retailUsd)) : 0;
       var valLabel = valNum > 0 ? ('Valor: $' + valNum.toLocaleString('en-US')) : 'Premio Oro 10K';
 
+      var buyHref = (it.productUrl && /^https?:\/\//i.test(String(it.productUrl))) ? String(it.productUrl) : '/collections/all';
       card.innerHTML =
         '<div class="blc-pcard-img">' +
           '<img src="' + escHtml(it.imageUrl) + '" alt="' + escHtml(it.title || shortName) + '" loading="eager">' +
@@ -828,7 +861,8 @@
         '</div>' +
         '<div class="blc-pcard-name" title="' + escHtml(it.title || shortName) + '">' + escHtml(shortName) + '</div>' +
         '<div class="blc-pcard-spec">' + escHtml(specTxt) + '</div>' +
-        '<span class="blc-pcard-val">' + escHtml(valLabel) + '</span>';
+        '<span class="blc-pcard-val">' + escHtml(valLabel) + '</span>' +
+        '<a class="blc-pcard-buy" href="' + escHtml(buyHref) + '">Comprar ahora →</a>';
       track.appendChild(card);
     });
 
@@ -1445,6 +1479,32 @@
         window.open('https://wa.me/?text=' + encodeURIComponent(shareText), '_blank');
       }
     });
+
+    if ($('blcPublicShareBtn')) {
+      $('blcPublicShareBtn').addEventListener('click', function() {
+        trackWheelEvent('share_click');
+        var btn = $('blcPublicShareBtn');
+        var pubUrl = 'https://www.labonitajewelry.com/pages/ruleta';
+        var pubText = '🎰 ¡Tu próxima joya de Oro 10K podría ser GRATIS! Prueba tu suerte en la Ruleta Dorada de La Bonita Joyería:';
+        if (navigator.share) {
+          navigator.share({
+            title: 'Ruleta Dorada Oro 10K — La Bonita Joyería',
+            text: pubText,
+            url: pubUrl
+          }).catch(function() {});
+        } else if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(pubUrl).then(function() {
+            var prev = btn.textContent;
+            btn.textContent = '✓ ¡Enlace copiado!';
+            setTimeout(function() { btn.textContent = prev; }, 2200);
+          }).catch(function() {
+            window.open('https://wa.me/?text=' + encodeURIComponent(pubText + ' ' + pubUrl), '_blank', 'noopener');
+          });
+        } else {
+          window.open('https://wa.me/?text=' + encodeURIComponent(pubText + ' ' + pubUrl), '_blank', 'noopener');
+        }
+      });
+    }
 
     $('blcExtraSpinBtn').addEventListener('click', function() {
       if (lastSubmittedPayload) {

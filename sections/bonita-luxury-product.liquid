@@ -884,7 +884,14 @@
 {%- endunless -%}
 {%- assign pdp_type_low = product.type | downcase -%}
 {%- assign pdp_is_ring = false -%}
-{%- unless pdp_tags_str contains 'interno-servicio' or pdp_tags_str contains 'cat:combos' or pdp_title_low contains 'combo' or product.handle == 'servicio-ajuste-talla-anillo' -%}
+{%- assign pdp_resizing_disabled = false -%}
+{%- if pdp_tags_str contains 'sin-ajuste-talla' or pdp_tags_str contains 'no-resizing' or pdp_tags_str contains 'sin ajuste' -%}
+  {%- assign pdp_resizing_disabled = true -%}
+{%- endif -%}
+{%- if product.metafields.custom.ring_resizing_enabled == false or product.metafields.custom.ring_resizing_enabled.value == false -%}
+  {%- assign pdp_resizing_disabled = true -%}
+{%- endif -%}
+{%- unless pdp_resizing_disabled or pdp_tags_str contains 'interno-servicio' or pdp_tags_str contains 'cat:combos' or pdp_title_low contains 'combo' or product.handle == 'servicio-ajuste-talla-anillo' -%}
   {%- if pdp_tags_str contains 'cat:anillos' or pdp_type_low contains 'anillo' or pdp_title_low contains 'anillo' or pdp_title_low contains 'alianza' -%}
     {%- assign pdp_is_ring = true -%}
   {%- endif -%}
@@ -1112,14 +1119,12 @@
             </table>
 
             {%- if pdp_is_ring -%}
-              <!-- Ring Resizing Selector (<= $250: Achicar $35 / Agrandar $45 | > $250: GRATIS) -->
-              <div class="pdp-ring-sizing-box" id="pdpRingSizingBox" data-unit-price-cents="{{ selected_variant.price | default: 0 }}">
+              <!-- 9-Size Shared-Inventory Workshop Resizing Selector (-2.0 to +2.0 in 0.5 steps; zero oversell) -->
+              <div class="pdp-ring-sizing-box" id="pdpRingSizingBox" data-unit-price-cents="{{ selected_variant.price | default: 0 }}" data-compare-price-cents="{{ selected_variant.compare_at_price | default: 0 }}">
                 <div class="pdp-rs-header">
                   <div class="pdp-rs-header-left">
-                    <span class="pdp-rs-title"><span>✦</span> ¿Necesitas ajustar la talla?</span>
-                    <span class="pdp-rs-badge {% if selected_variant.price > 25000 %}is-free{% else %}is-paid{% endif %}" id="pdpRsBadge">
-                      {%- if selected_variant.price > 25000 -%}✦ GRATIS (Compra > $250){%- else -%}Achicar $35 · Agrandar $45{%- endif -%}
-                    </span>
+                    <span class="pdp-rs-title"><span>✦</span> Selecciona tu talla (9 opciones)</span>
+                    <span class="pdp-rs-badge is-free" id="pdpRsBadge">Original · $0 extra</span>
                   </div>
                   {%- capture wa_rs_init_msg -%}Hola La Bonita Joyería, quiero consultar sobre el ajuste de talla de este anillo: {{ product.title | strip }} (SKU: {{ selected_variant.sku | default: product.id }}) — {{ shop.url }}/products/{{ product.handle }}{%- endcapture -%}
                   <a id="pdpRsWaBtn" href="https://wa.me/15026980759?text={{ wa_rs_init_msg | url_encode }}" target="_blank" rel="noopener noreferrer" class="pdp-rs-wa-btn" aria-label="Consultar ajuste de talla por WhatsApp">
@@ -1127,33 +1132,44 @@
                     <span>WhatsApp</span>
                   </a>
                 </div>
-                <div class="pdp-rs-pills" role="group" aria-label="Opciones de ajuste de talla">
+                <div class="pdp-rs-grid-9" id="pdpRsGrid9" role="group" aria-label="9 tallas disponibles con ajuste en taller"></div>
+                <div class="pdp-rs-pills" id="pdpRsLegacyPills" style="display:none;" role="group" aria-label="Opciones de ajuste de talla">
                   <button type="button" class="pdp-rs-pill active" data-rs-action="none" onclick="setPdpRingResize('none', this)">
                     Original
                     <small id="pdpRsOrigHint">$0</small>
                   </button>
                   <button type="button" class="pdp-rs-pill" data-rs-action="achicar" onclick="setPdpRingResize('achicar', this)">
                     Achicar
-                    <small id="pdpRsAchicarHint">{% if selected_variant.price > 25000 %}GRATIS{% else %}+$35 c/u{% endif %}</small>
+                    <small id="pdpRsAchicarHint">+$20–$25</small>
                   </button>
                   <button type="button" class="pdp-rs-pill" data-rs-action="agrandar" onclick="setPdpRingResize('agrandar', this)">
                     Agrandar
-                    <small id="pdpRsAgrandarHint">{% if selected_variant.price > 25000 %}GRATIS{% else %}+$45 c/u{% endif %}</small>
+                    <small id="pdpRsAgrandarHint">+$20–$50</small>
                   </button>
                 </div>
-                <div class="pdp-rs-select-wrap" id="pdpRsSelectWrap">
+                <div class="pdp-rs-select-wrap" id="pdpRsSelectWrap" style="display:none;">
                   <label class="pdp-rs-select-label" for="pdpRsTargetSelect" id="pdpRsSelectLabel">Selecciona tu talla deseada:</label>
                   <select id="pdpRsTargetSelect" class="pdp-rs-select" onchange="updatePdpRsWaLink()"></select>
                 </div>
                 <div class="pdp-rs-note" id="pdpRsNote">
-                  {%- if selected_variant.price > 25000 -%}
-                    <span style="color:#047857;font-weight:700;">✓ Tu compra excede $250 USD:</span> el ajuste de talla califica <strong>GRATIS</strong>.
-                  {%- else -%}
-                    En compras que no superan <strong>$250 USD</strong>: achicar <strong>$35 c/u</strong> o agrandar <strong>$45 c/u</strong>. <span style="color:#047857;font-weight:700;">¡Supera $250 USD y te sale GRATIS!</span>
-                  {%- endif -%}
+                  Inventario físico compartido: elige tu talla exacta y nuestro taller la adapta a tu medida.
                 </div>
-                <div class="pdp-rs-disclaimer">Sujeto a evaluación técnica del diseño en taller; si el modelo no permite ajuste te contactamos antes de enviarlo.</div>
+                <div class="pdp-rs-disclaimer" id="pdpRsLeadTime">Envío hoy en la talla original. Las modificaciones de taller requieren <strong>1 a 3 días hábiles adicionales</strong> de preparación y están sujetas a validación técnica.</div>
               </div>
+              <style>
+                .pdp-rs-grid-9 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 8px; }
+                .pdp-rs-sz-btn {
+                  display: flex; flex-direction: column; align-items: center; justify-content: center;
+                  padding: 7px 4px; border-radius: 9px; border: 1.5px solid #cbd5e1;
+                  background: #fff; color: #08195b; font-size: 0.78rem; font-weight: 800;
+                  cursor: pointer; transition: all 0.15s ease; line-height: 1.15;
+                }
+                .pdp-rs-sz-btn small { font-size: 0.63rem; font-weight: 700; color: #64748b; margin-top: 2px; }
+                .pdp-rs-sz-btn.is-orig { border-color: #d1b054; background: #fffdf5; }
+                .pdp-rs-sz-btn:hover { border-color: #08195b; transform: translateY(-1px); }
+                .pdp-rs-sz-btn.active { background: #08195b; border-color: #08195b; color: #f6e2a1; box-shadow: 0 3px 10px rgba(8,25,91,0.22); }
+                .pdp-rs-sz-btn.active small { color: #fef3c7; }
+              </style>
             {%- endif -%}
 
             <!-- Actions Row -->
@@ -1624,13 +1640,52 @@
 
   var pdpRingResizeAction = 'none';
   var pdpRingBaseSize = null;
+  var pdpSelectedSteppedOpt = null;
   var pdpCartMerchCentsCache = 0;
 
   function refreshPdpRingCartCache() {
     if (!window.BonitaRingSizing) return;
-    window.BonitaRingSizing.getCartMerchandiseCents(false).then(function(cents) {
-      pdpCartMerchCentsCache = Number(cents || 0);
+    window.BonitaRingSizing.loadLiveConfig().then(function() {
+      renderPdpRingGrid9();
       updatePdpRingSizingUI();
+    });
+  }
+
+  function renderPdpRingGrid9() {
+    var grid = document.getElementById('pdpRsGrid9');
+    var leg = document.getElementById('pdpRsLegacyPills');
+    var box = document.getElementById('pdpRingSizingBox');
+    if (!grid || !box || !window.BonitaRingSizing) return;
+    var baseCents = Number(box.getAttribute('data-unit-price-cents') || 0);
+    var opts = window.BonitaRingSizing.getSteppedSizeOptions(pdpRingBaseSize);
+    if (!opts || opts.length === 0) {
+      grid.style.display = 'none';
+      if (leg) leg.style.display = 'flex';
+      return;
+    }
+    grid.style.display = 'grid';
+    if (leg) leg.style.display = 'none';
+    if (!pdpSelectedSteppedOpt) {
+      pdpSelectedSteppedOpt = opts.find(function(o) { return o.isOriginal; }) || opts[0];
+    } else {
+      var match = opts.find(function(o) { return o.deltaKey === pdpSelectedSteppedOpt.deltaKey; });
+      pdpSelectedSteppedOpt = match || opts.find(function(o) { return o.isOriginal; }) || opts[0];
+    }
+    grid.innerHTML = '';
+    opts.forEach(function(opt) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      var isActive = pdpSelectedSteppedOpt && pdpSelectedSteppedOpt.deltaKey === opt.deltaKey;
+      btn.className = 'pdp-rs-sz-btn' + (opt.isOriginal ? ' is-orig' : '') + (isActive ? ' active' : '');
+      var subTxt = opt.isOriginal ? 'Original ($0)' : ('+$' + opt.feeUsd + ' USD');
+      btn.innerHTML = '<span>Talla ' + opt.targetSize + '</span><small>' + subTxt + '</small>';
+      btn.addEventListener('click', function() {
+        pdpSelectedSteppedOpt = opt;
+        pdpRingResizeAction = opt.action;
+        renderPdpRingGrid9();
+        updatePdpRingSizingUI();
+      });
+      grid.appendChild(btn);
     });
   }
 
@@ -1643,11 +1698,9 @@
     var skuPart = skuVal ? (' (SKU: ' + skuVal + ')') : '';
     var origPart = pdpRingBaseSize ? (' · Talla original ' + pdpRingBaseSize) : '';
     var prodUrl = window.location.origin + '/products/' + {{ product.handle | json }};
-    var selEl = document.getElementById('pdpRsTargetSelect');
-    var targetSz = selEl ? selEl.value : '';
     var msg;
-    if ((pdpRingResizeAction === 'achicar' || pdpRingResizeAction === 'agrandar') && targetSz) {
-      msg = 'Hola La Bonita Joyería, quiero consultar si se puede ' + pdpRingResizeAction + ' a Talla ' + targetSz + ' este anillo: ' + title + skuPart + origPart + ' — ' + prodUrl;
+    if (pdpSelectedSteppedOpt && !pdpSelectedSteppedOpt.isOriginal) {
+      msg = 'Hola La Bonita Joyería, quiero consultar sobre ajustar a Talla ' + pdpSelectedSteppedOpt.targetSize + ' (+$' + pdpSelectedSteppedOpt.feeUsd + ' en taller) este anillo: ' + title + skuPart + origPart + ' — ' + prodUrl;
     } else {
       msg = 'Hola La Bonita Joyería, quiero consultar sobre el ajuste de talla de este anillo: ' + title + skuPart + origPart + ' — ' + prodUrl;
     }
@@ -1659,37 +1712,51 @@
     if (!box) return;
     updatePdpRsWaLink();
     var unitCents = Number(box.getAttribute('data-unit-price-cents') || 0);
-    var qtyEl = document.getElementById('pdpQuantityInput');
-    var qty = qtyEl ? (parseInt(qtyEl.value, 10) || 1) : 1;
-    var predictedMerchCents = pdpCartMerchCentsCache + (unitCents * qty);
-    var isFree = predictedMerchCents > 25000;
-
-    var badge = document.getElementById('pdpRsBadge');
-    var origHint = document.getElementById('pdpRsOrigHint');
-    var achHint = document.getElementById('pdpRsAchicarHint');
-    var agrHint = document.getElementById('pdpRsAgrandarHint');
-    var note = document.getElementById('pdpRsNote');
-
-    if (origHint) origHint.textContent = pdpRingBaseSize ? ('Talla ' + pdpRingBaseSize) : '$0';
-    if (achHint) achHint.textContent = isFree ? 'GRATIS' : '+$35 c/u';
-    if (agrHint) agrHint.textContent = isFree ? 'GRATIS' : '+$45 c/u';
-
-    if (badge) {
-      badge.classList.toggle('is-free', isFree);
-      badge.classList.toggle('is-paid', !isFree);
-      badge.textContent = isFree ? '✦ GRATIS (Compra > $250)' : 'Achicar $35 · Agrandar $45';
+    var feeUsd = (pdpSelectedSteppedOpt && !pdpSelectedSteppedOpt.isOriginal) ? Number(pdpSelectedSteppedOpt.feeUsd || 0) : 0;
+    var finalCents = unitCents + (feeUsd * 100);
+    var pEl = document.getElementById('pdpPriceNow');
+    if (pEl && unitCents > 0) {
+      pEl.textContent = '$' + (finalCents / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' USD';
+    }
+    var affEl = document.getElementById('pdpAffirmMonthly');
+    if (affEl && finalCents > 0) {
+      affEl.textContent = '$' + Math.max(35, Math.round(finalCents / 1200)) + '/mes';
     }
 
-    if (note) {
-      if (isFree) {
-        note.innerHTML = '<span style="color:#047857;font-weight:700;">✓ Tu compra excede $250 USD:</span> el ajuste de talla califica <strong>GRATIS</strong>.';
-      } else if (pdpRingResizeAction === 'achicar' || pdpRingResizeAction === 'agrandar') {
-        var feeEach = pdpRingResizeAction === 'achicar' ? 35 : 45;
-        var totalFee = feeEach * qty;
-        var missing = Math.max(0.01, (25001 - predictedMerchCents) / 100);
-        note.innerHTML = '<strong>Tarifa de taller: +$' + totalFee + ' USD</strong> ($' + feeEach + ' c/u, se agrega automáticamente al carrito). <span style="color:#047857;font-weight:700;">Agrega $' + missing.toFixed(2) + ' más en joyas y te sale GRATIS.</span>';
-      } else {
-        note.innerHTML = 'En compras que no superan <strong>$250 USD</strong>: achicar <strong>$35 c/u</strong> o agrandar <strong>$45 c/u</strong>. <span style="color:#047857;font-weight:700;">¡Supera $250 USD y te sale GRATIS!</span>';
+    var badge = document.getElementById('pdpRsBadge');
+    var note = document.getElementById('pdpRsNote');
+    var lead = document.getElementById('pdpRsLeadTime');
+    var stockText = document.getElementById('pdpStockText');
+    var leadLbl = (window.BonitaRingSizing && window.BonitaRingSizing.getLiveConfig().leadTimeLabel)
+      ? window.BonitaRingSizing.getLiveConfig().leadTimeLabel
+      : '1 a 3 días hábiles adicionales de preparación en taller';
+
+    if (feeUsd === 0) {
+      if (badge) {
+        badge.classList.add('is-free');
+        badge.classList.remove('is-paid');
+        badge.textContent = pdpRingBaseSize ? ('Talla ' + pdpRingBaseSize + ' Original · $0 extra') : 'Original · $0 extra';
+      }
+      if (note) {
+        note.innerHTML = '<span style="color:#047857;font-weight:700;">✓ Talla original disponible:</span> sin cargo adicional ni espera extra de taller.';
+      }
+      if (stockText && stockText.textContent.indexOf('Sin Existencias') === -1) {
+        stockText.textContent = 'En Stock · Envío Hoy';
+      }
+    } else {
+      if (badge) {
+        badge.classList.remove('is-free');
+        badge.classList.add('is-paid');
+        badge.textContent = 'Ajuste taller: +$' + feeUsd + ' USD';
+      }
+      if (note) {
+        note.innerHTML = '<strong>$' + (unitCents / 100).toFixed(2) + '</strong> joya + <strong>$' + feeUsd + '</strong> ajuste en taller (Talla ' + pdpSelectedSteppedOpt.baseSize + ' → <strong>Talla ' + pdpSelectedSteppedOpt.targetSize + '</strong>). Se suma automáticamente al carrito.';
+      }
+      if (lead) {
+        lead.innerHTML = '<strong>Preparación en taller:</strong> requiere <strong>' + leadLbl + '</strong>. Inventario compartido con tienda física.';
+      }
+      if (stockText && stockText.textContent.indexOf('Sin Existencias') === -1) {
+        stockText.textContent = 'En Stock · Ajuste en Taller';
       }
     }
   }
@@ -1757,12 +1824,17 @@
     }
 
     var rsBox = document.getElementById('pdpRingSizingBox');
-    if (rsBox && (pdpRingResizeAction === 'achicar' || pdpRingResizeAction === 'agrandar') && window.BonitaRingSizing) {
-      var selEl = document.getElementById('pdpRsTargetSelect');
-      var targetSz = selEl ? selEl.value : '';
-      var unitCents = Number(rsBox.getAttribute('data-unit-price-cents') || 0);
-      var predCents = pdpCartMerchCentsCache + (unitCents * qty);
-      var rsProps = window.BonitaRingSizing.buildLineProperties(pdpRingResizeAction, pdpRingBaseSize, targetSz, predCents);
+    if (rsBox && window.BonitaRingSizing) {
+      var rsProps = null;
+      if (pdpSelectedSteppedOpt && !pdpSelectedSteppedOpt.isOriginal && pdpSelectedSteppedOpt.feeUsd > 0) {
+        rsProps = window.BonitaRingSizing.buildSteppedLineProperties(pdpSelectedSteppedOpt);
+      } else if (pdpRingResizeAction === 'achicar' || pdpRingResizeAction === 'agrandar') {
+        var selEl = document.getElementById('pdpRsTargetSelect');
+        var targetSz = selEl ? selEl.value : '';
+        if (targetSz) {
+          rsProps = window.BonitaRingSizing.buildLineProperties(pdpRingResizeAction, pdpRingBaseSize, targetSz);
+        }
+      }
       if (rsProps) {
         for (var rk in rsProps) {
           if (Object.prototype.hasOwnProperty.call(rsProps, rk)) mergedProps[rk] = rsProps[rk];
@@ -1967,8 +2039,12 @@
       }
       updatePdpRingSizingUI();
       if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', refreshPdpRingCartCache);
+        document.addEventListener('DOMContentLoaded', function() {
+          renderPdpRingGrid9();
+          refreshPdpRingCartCache();
+        });
       } else {
+        renderPdpRingGrid9();
         refreshPdpRingCartCache();
       }
     }

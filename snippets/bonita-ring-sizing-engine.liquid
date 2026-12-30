@@ -1,33 +1,81 @@
 {% comment %}
-  La Bonita Jewelry — Motor Centralizado de Ajuste de Talla de Anillos
-  Regla oficial:
-    - Compras de joyería <= $250 USD: Achicar $35 USD c/u | Agrandar $45 USD c/u
-    - Compras de joyería >  $250 USD: Ajuste / arreglo GRATIS (sujeto a diseño en taller)
-  Sincroniza automáticamente el producto interno oculto (servicio-ajuste-talla-anillo)
-  con el carrito, Cart Drawer, página /cart y checkout.
+  La Bonita Jewelry — Motor Centralizado de Ajuste de Talla de Anillos v2 (9 Tallas · Inventario Compartido)
+  - 1 solo SKU físico en Shopify + POS => 9 tallas seleccionables (-2.0 a +2.0 en pasos de 0.5) SIN sobreventa.
+  - Mismas fotografías, precio actualizado en vivo según tarifa de taller centralizada desde el CRM:
+      https://la-bonita-crm.vercel.app/api/storefront/ring-sizing-config
+  - Tarifas por defecto (editables centralmente en integration_configs.ring_resizing):
+      -2.0: $25 | -1.5: $25 | -1.0: $20 | -0.5: $20 | 0 (Original): $0
+      +0.5: $20 | +1.0: $30 | +1.5: $40 | +2.0: $50
+  - Sincroniza automáticamente los cargos con variantes ocultas (`SERV-TALLA-20/25/30/40/50`) en carrito y checkout.
+  - Mantiene compatibilidad total con carritos previos ($35/$45).
 {% endcomment %}
 <script>
 (function() {
-  if (window.BonitaRingSizing && window.BonitaRingSizing.__v === 1) return;
+  if (window.BonitaRingSizing && window.BonitaRingSizing.__v === 2) return;
 
-  var THRESHOLD_CENTS = 25000; // $250.00 USD exact boundary (<= $250 paga, > $250 gratis)
-  var VARIANT_ACHICAR_ID = 68033078460512; // $35.00 USD
-  var VARIANT_AGRANDAR_ID = 68033078493280; // $45.00 USD
+  var CONFIG_ENDPOINT = 'https://la-bonita-crm.vercel.app/api/storefront/ring-sizing-config';
   var SERVICE_HANDLE = 'servicio-ajuste-talla-anillo';
-  var FULL_SIZES = [4, 4.5, 5, 5.5, 6, 6.5, 7, 7.5, 8, 8.5, 9, 9.5, 10, 10.5, 11, 11.5, 12, 12.5, 13, 13.5];
+  var LEGACY_ACHICAR_ID = 68033078460512; // $35
+  var LEGACY_AGRANDAR_ID = 68033078493280; // $45
+  var FULL_SIZES = [3.5, 4, 4.5, 5, 5.5, 6, 6.5, 7, 7.5, 8, 8.5, 9, 9.5, 10, 10.5, 11, 11.5, 12, 12.5, 13, 13.5, 14];
+  var DEFAULT_OFFSETS = [-2, -1.5, -1, -0.5, 0, 0.5, 1, 1.5, 2];
 
+  var liveConfig = {
+    mode: 'stepped_workshop_v2',
+    defaultEnabled: true,
+    leadTimeLabel: '1 a 3 días hábiles adicionales de preparación en taller',
+    feesUsd: {
+      '-2.0': 25,
+      '-1.5': 25,
+      '-1.0': 20,
+      '-0.5': 20,
+      '0': 0,
+      '+0.5': 20,
+      '+1.0': 30,
+      '+1.5': 40,
+      '+2.0': 50
+    },
+    feeVariantMap: {
+      '20': 68122068353120,
+      '25': 68122068385888,
+      '30': 68122068418656,
+      '35': 68033078460512,
+      '40': 68122068451424,
+      '45': 68033078493280,
+      '50': 68122068484192
+    }
+  };
+
+  var _configLoaded = false;
+  var _configPromise = null;
   var _syncQueue = Promise.resolve();
   var _isInternalFetch = false;
-  var _cachedMerchCents = null;
-  var _cachedAt = 0;
+
+  function offsetKey(delta) {
+    var d = Math.round(Number(delta) * 2) / 2;
+    if (d === 0) return '0';
+    return (d > 0 ? '+' : '') + d.toFixed(1);
+  }
+
+  function allServiceVariantIds() {
+    var set = {};
+    set[LEGACY_ACHICAR_ID] = true;
+    set[LEGACY_AGRANDAR_ID] = true;
+    for (var k in liveConfig.feeVariantMap) {
+      if (Object.prototype.hasOwnProperty.call(liveConfig.feeVariantMap, k)) {
+        set[Number(liveConfig.feeVariantMap[k])] = true;
+      }
+    }
+    return set;
+  }
 
   function isServiceItem(it) {
     if (!it) return false;
     var vid = Number(it.variant_id || it.id || 0);
-    if (vid === VARIANT_ACHICAR_ID || vid === VARIANT_AGRANDAR_ID) return true;
+    if (allServiceVariantIds()[vid]) return true;
     if (it.handle === SERVICE_HANDLE) return true;
     var sku = String(it.sku || '').toUpperCase();
-    return sku === 'SERV-ACHICAR-ANILLO' || sku === 'SERV-AGRANDAR-ANILLO';
+    return sku.indexOf('SERV-TALLA-') === 0 || sku === 'SERV-ACHICAR-ANILLO' || sku === 'SERV-AGRANDAR-ANILLO';
   }
 
   function formatMoneyUsd(cents) {
@@ -40,7 +88,6 @@
     for (var s = 0; s < sources.length; s++) {
       var txt = sources[s];
       if (!txt) continue;
-      // Ignore dual-size sets like "Tallas 7 y 10" so user can pick freely
       if (/tallas\s+\d+(?:\.\d+)?\s*(?:y|&|,|-)\s*\d+/i.test(txt)) {
         return null;
       }
@@ -48,6 +95,11 @@
       if (m) {
         var n = parseFloat(m[1]);
         if (!isNaN(n) && n >= 3.5 && n <= 14.5) return n;
+      }
+      var mSize = txt.match(/\bsize\s*(\d+(?:\.\d+)?)\b/i);
+      if (mSize) {
+        var ns = parseFloat(mSize[1]);
+        if (!isNaN(ns) && ns >= 3.5 && ns <= 14.5) return ns;
       }
       if (s === 0) {
         var m2 = txt.trim().match(/^(\d+(?:\.\d+)?)$/);
@@ -60,44 +112,97 @@
     return null;
   }
 
+  function getFeeForDelta(delta) {
+    var key = offsetKey(delta);
+    if (key === '0') return 0;
+    var val = Number(liveConfig.feesUsd[key]);
+    if (isFinite(val) && val >= 0) return Math.round(val);
+    return delta < 0 ? 25 : 40;
+  }
+
+  function getSteppedSizeOptions(baseSize) {
+    if (baseSize === null || isNaN(baseSize)) return [];
+    var out = [];
+    for (var i = 0; i < DEFAULT_OFFSETS.length; i++) {
+      var d = DEFAULT_OFFSETS[i];
+      var target = Math.round((Number(baseSize) + d) * 2) / 2;
+      if (target < 3 || target > 15) continue;
+      var feeUsd = getFeeForDelta(d);
+      var key = offsetKey(d);
+      out.push({
+        targetSize: target,
+        baseSize: Number(baseSize),
+        delta: d,
+        deltaKey: key,
+        isOriginal: d === 0,
+        action: d === 0 ? 'none' : (d < 0 ? 'achicar' : 'agrandar'),
+        feeUsd: feeUsd,
+        feeVariantId: feeUsd > 0 ? Number(liveConfig.feeVariantMap[String(feeUsd)] || 0) : 0
+      });
+    }
+    return out;
+  }
+
   function getSizeOptions(action, baseSize) {
     if (action === 'achicar') {
       if (baseSize !== null && !isNaN(baseSize)) {
-        var smaller = FULL_SIZES.filter(function(sz) { return sz < baseSize; }).reverse();
-        if (smaller.length > 0) return smaller;
+        return FULL_SIZES.filter(function(sz) { return sz < baseSize && sz >= baseSize - 2; }).reverse();
       }
-      return [9.5, 9, 8.5, 8, 7.5, 7, 6.5, 6, 5.5, 5, 4.5, 4];
+      return [6.5, 6, 5.5, 5];
     }
     if (action === 'agrandar') {
       if (baseSize !== null && !isNaN(baseSize)) {
-        var larger = FULL_SIZES.filter(function(sz) { return sz > baseSize; });
-        if (larger.length > 0) return larger;
+        return FULL_SIZES.filter(function(sz) { return sz > baseSize && sz <= baseSize + 2; });
       }
-      return [6, 6.5, 7, 7.5, 8, 8.5, 9, 9.5, 10, 10.5, 11, 11.5, 12, 12.5, 13, 13.5];
+      return [7.5, 8, 8.5, 9];
     }
     return [];
   }
 
-  function formatTariffLabel(action, isFree) {
-    if (isFree) return 'GRATIS (Compra > $250 USD)';
-    return action === 'achicar'
-      ? '$35 USD c/u (Compra ≤ $250 USD)'
-      : '$45 USD c/u (Compra ≤ $250 USD)';
+  function resolveFeeVariantId(feeUsd) {
+    var f = Math.round(Number(feeUsd || 0));
+    if (f <= 0) return 0;
+    if (liveConfig.feeVariantMap[String(f)]) return Number(liveConfig.feeVariantMap[String(f)]);
+    // Fallback to nearest available tariff variant
+    var keys = Object.keys(liveConfig.feeVariantMap).map(Number).filter(function(n) { return n > 0; }).sort(function(a, b) { return Math.abs(a - f) - Math.abs(b - f); });
+    return keys.length > 0 ? Number(liveConfig.feeVariantMap[String(keys[0])]) : 0;
   }
 
-  function buildLineProperties(action, origSize, targetSize, predictedMerchCents) {
-    if (action !== 'achicar' && action !== 'agrandar') return null;
-    if (!targetSize) return null;
-    var isFree = Number(predictedMerchCents || 0) > THRESHOLD_CENTS;
-    var verb = action === 'achicar' ? 'Achicar' : 'Agrandar';
-    var routeTxt = origSize ? ('Talla ' + origSize + ' → Talla ' + targetSize) : ('Talla ' + targetSize);
+  function buildSteppedLineProperties(opt) {
+    if (!opt || opt.isOriginal || opt.feeUsd <= 0) return null;
+    var verb = opt.delta < 0 ? 'Achicar' : 'Agrandar';
     return {
-      'Ajuste de Talla': verb + ': ' + routeTxt,
-      'Tarifa de Ajuste': formatTariffLabel(action, isFree),
-      '_ring_resize_type': action,
-      '_ring_orig_size': origSize ? String(origSize) : '',
-      '_ring_target_size': String(targetSize)
+      'Talla Seleccionada': 'Talla ' + opt.targetSize + ' (Original: ' + opt.baseSize + ')',
+      'Ajuste de Taller': verb + ' ' + opt.deltaKey + ' talla (+$' + opt.feeUsd + ' USD)',
+      'Preparación Estimada': liveConfig.leadTimeLabel,
+      '_ring_resize_type': opt.action,
+      '_ring_orig_size': String(opt.baseSize),
+      '_ring_target_size': String(opt.targetSize),
+      '_ring_resize_delta': opt.deltaKey,
+      '_ring_resize_fee_usd': String(opt.feeUsd),
+      '_ring_workshop_required': 'true'
     };
+  }
+
+  function loadLiveConfig() {
+    if (_configLoaded) return Promise.resolve(liveConfig);
+    if (_configPromise) return _configPromise;
+    _configPromise = internalFetch(CONFIG_ENDPOINT, { cache: 'no-store' })
+      .then(function(r) { return r.json(); })
+      .then(function(data) {
+        if (data && data.ok && data.config) {
+          if (data.config.feesUsd) liveConfig.feesUsd = data.config.feesUsd;
+          if (data.config.feeVariantMap) liveConfig.feeVariantMap = data.config.feeVariantMap;
+          if (data.config.leadTimeLabel) liveConfig.leadTimeLabel = data.config.leadTimeLabel;
+          if (typeof data.config.defaultEnabled === 'boolean') liveConfig.defaultEnabled = data.config.defaultEnabled;
+        }
+        _configLoaded = true;
+        return liveConfig;
+      })
+      .catch(function() {
+        return liveConfig;
+      });
+    return _configPromise;
   }
 
   function internalFetch(url, opts) {
@@ -126,18 +231,8 @@
     return total;
   }
 
-  function getCartMerchandiseCents(forceRefresh) {
-    var now = Date.now();
-    if (!forceRefresh && _cachedMerchCents !== null && (now - _cachedAt) < 4000) {
-      return Promise.resolve(_cachedMerchCents);
-    }
-    return fetchCartRaw().then(function(cart) {
-      _cachedMerchCents = computeMerchCents(cart);
-      _cachedAt = Date.now();
-      return _cachedMerchCents;
-    }).catch(function() {
-      return _cachedMerchCents || 0;
-    });
+  function getCartMerchandiseCents() {
+    return fetchCartRaw().then(computeMerchCents).catch(function() { return 0; });
   }
 
   function refreshCartDrawerDom() {
@@ -154,19 +249,7 @@
         var curFooter = document.querySelector('.cart-drawer__footer');
         if (newFooter && curFooter) curFooter.innerHTML = newFooter.innerHTML;
         var newDrawer = doc.querySelector('cart-drawer');
-        if (newDrawer) {
-          drawer.classList.toggle('is-empty', newDrawer.classList.contains('is-empty'));
-        }
-        var newCheckoutBtn = doc.querySelector('#CartDrawer-Checkout');
-        var curCheckoutBtn = document.querySelector('#CartDrawer-Checkout');
-        if (newCheckoutBtn && curCheckoutBtn) {
-          curCheckoutBtn.disabled = newCheckoutBtn.disabled;
-        }
-        var newBdayBox = doc.querySelector('#CartDrawer-BdayBox');
-        var curBdayBox = document.querySelector('#CartDrawer-BdayBox');
-        if (newBdayBox && curBdayBox) {
-          curBdayBox.style.display = newBdayBox.style.display;
-        }
+        if (newDrawer) drawer.classList.toggle('is-empty', newDrawer.classList.contains('is-empty'));
       })
       .catch(function() {});
   }
@@ -181,71 +264,70 @@
 
   function doSyncCart(options) {
     options = options || {};
-    return fetchCartRaw().then(function(cart) {
+    return loadLiveConfig().then(fetchCartRaw).then(function(cart) {
       var items = Array.isArray(cart.items) ? cart.items : [];
-      var merchCents = computeMerchCents(cart);
-      _cachedMerchCents = merchCents;
-      _cachedAt = Date.now();
-
-      var neededAchicar = 0;
-      var neededAgrandar = 0;
-      var curAchicar = 0;
-      var curAgrandar = 0;
-      var achicarKeys = [];
-      var agrandarKeys = [];
-      var ringLabelUpdates = [];
-
-      var isFree = merchCents > THRESHOLD_CENTS;
+      var neededByVid = {};
+      var currentByVid = {};
+      var keysByVid = {};
+      var hasAnyWorkshopRing = false;
 
       for (var i = 0; i < items.length; i++) {
         var it = items[i];
         var vid = Number(it.variant_id || 0);
-        if (vid === VARIANT_ACHICAR_ID) {
-          curAchicar += Number(it.quantity || 0);
-          achicarKeys.push(it.key);
-        } else if (vid === VARIANT_AGRANDAR_ID) {
-          curAgrandar += Number(it.quantity || 0);
-          agrandarKeys.push(it.key);
-        } else if (it.properties && it.properties._ring_resize_type) {
-          var rType = String(it.properties._ring_resize_type).toLowerCase();
-          if (rType === 'achicar') neededAchicar += Number(it.quantity || 1);
-          else if (rType === 'agrandar') neededAgrandar += Number(it.quantity || 1);
-
-          if (rType === 'achicar' || rType === 'agrandar') {
-            var expectedLabel = formatTariffLabel(rType, isFree);
-            if (it.properties['Tarifa de Ajuste'] !== expectedLabel) {
-              var nextProps = {};
-              for (var pk in it.properties) {
-                if (Object.prototype.hasOwnProperty.call(it.properties, pk)) {
-                  nextProps[pk] = it.properties[pk];
-                }
-              }
-              nextProps['Tarifa de Ajuste'] = expectedLabel;
-              ringLabelUpdates.push({ key: it.key, quantity: it.quantity, properties: nextProps });
-            }
+        if (isServiceItem(it)) {
+          currentByVid[vid] = (currentByVid[vid] || 0) + Number(it.quantity || 0);
+          if (!keysByVid[vid]) keysByVid[vid] = [];
+          keysByVid[vid].push(it.key);
+          continue;
+        }
+        var props = it.properties || {};
+        if (props._ring_resize_fee_usd && Number(props._ring_resize_fee_usd) > 0) {
+          var feeVid = resolveFeeVariantId(Number(props._ring_resize_fee_usd));
+          if (feeVid > 0) {
+            neededByVid[feeVid] = (neededByVid[feeVid] || 0) + Number(it.quantity || 1);
+            hasAnyWorkshopRing = true;
+          }
+        } else if (props._ring_resize_type === 'achicar' || props._ring_resize_type === 'agrandar') {
+          // Legacy fallback
+          var merchCents = computeMerchCents(cart);
+          if (merchCents <= 25000) {
+            var legVid = props._ring_resize_type === 'achicar' ? LEGACY_ACHICAR_ID : LEGACY_AGRANDAR_ID;
+            neededByVid[legVid] = (neededByVid[legVid] || 0) + Number(it.quantity || 1);
+            hasAnyWorkshopRing = true;
           }
         }
       }
 
-      var targetAchicar = isFree ? 0 : neededAchicar;
-      var targetAgrandar = isFree ? 0 : neededAgrandar;
+      var allVids = {};
+      Object.keys(neededByVid).forEach(function(k) { allVids[k] = true; });
+      Object.keys(currentByVid).forEach(function(k) { allVids[k] = true; });
 
-      var changed = false;
-      var chain = Promise.resolve();
-
-      // 1) Update or remove existing service line keys cleanly
       var updatesObj = {};
       var hasUpdates = false;
-      if (curAchicar !== targetAchicar && achicarKeys.length > 0) {
-        updatesObj[achicarKeys[0]] = targetAchicar;
-        for (var a = 1; a < achicarKeys.length; a++) updatesObj[achicarKeys[a]] = 0;
-        hasUpdates = true;
-      }
-      if (curAgrandar !== targetAgrandar && agrandarKeys.length > 0) {
-        updatesObj[agrandarKeys[0]] = targetAgrandar;
-        for (var g = 1; g < agrandarKeys.length; g++) updatesObj[agrandarKeys[g]] = 0;
-        hasUpdates = true;
-      }
+      var itemsToAdd = [];
+
+      Object.keys(allVids).forEach(function(vk) {
+        var vid = Number(vk);
+        var need = neededByVid[vid] || 0;
+        var cur = currentByVid[vid] || 0;
+        var keys = keysByVid[vid] || [];
+        if (cur !== need) {
+          if (keys.length > 0) {
+            updatesObj[keys[0]] = need;
+            for (var x = 1; x < keys.length; x++) updatesObj[keys[x]] = 0;
+            hasUpdates = true;
+          } else if (need > 0) {
+            itemsToAdd.push({
+              id: vid,
+              quantity: need,
+              properties: { 'Servicio': 'Modificación de talla en taller · La Bonita Joyería' }
+            });
+          }
+        }
+      });
+
+      var chain = Promise.resolve();
+      var changed = false;
 
       if (hasUpdates) {
         changed = true;
@@ -254,25 +336,11 @@
             method: 'POST',
             credentials: 'same-origin',
             headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-            body: JSON.stringify({ updates: updatesObj })
+            body: JSON.stringify({
+              updates: updatesObj,
+              attributes: { 'taller_ajuste_talla': hasAnyWorkshopRing ? 'SI' : 'NO' }
+            })
           }).then(function(r) { return r.json(); });
-        });
-      }
-
-      // 2) Add any missing service lines (0 -> >0)
-      var itemsToAdd = [];
-      if (targetAchicar > 0 && achicarKeys.length === 0) {
-        itemsToAdd.push({
-          id: VARIANT_ACHICAR_ID,
-          quantity: targetAchicar,
-          properties: { 'Detalle': 'Tarifa automática · Compra ≤ $250 USD ($35 c/u)' }
-        });
-      }
-      if (targetAgrandar > 0 && agrandarKeys.length === 0) {
-        itemsToAdd.push({
-          id: VARIANT_AGRANDAR_ID,
-          quantity: targetAgrandar,
-          properties: { 'Detalle': 'Tarifa automática · Compra ≤ $250 USD ($45 c/u)' }
         });
       }
       if (itemsToAdd.length > 0) {
@@ -284,99 +352,36 @@
             headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
             body: JSON.stringify({ items: itemsToAdd })
           }).then(function(r) { return r.json(); });
-        });
-      }
-
-      // 3) Sync visible ring line-item tariff labels if free/paid eligibility changed
-      ringLabelUpdates.forEach(function(upd) {
-        changed = true;
-        chain = chain.then(function() {
-          return internalFetch('/cart/change.js', {
+        }).then(function() {
+          return internalFetch('/cart/update.js', {
             method: 'POST',
             credentials: 'same-origin',
             headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-            body: JSON.stringify({ id: upd.key, quantity: upd.quantity, properties: upd.properties })
+            body: JSON.stringify({ attributes: { 'taller_ajuste_talla': hasAnyWorkshopRing ? 'SI' : 'NO' } })
           }).then(function(r) { return r.json(); });
         });
-      });
+      }
 
       return chain.then(function() {
-        if (!changed) {
-          return {
-            changed: false,
-            cart: cart,
-            merchCents: merchCents,
-            isFree: isFree,
-            targetAchicar: targetAchicar,
-            targetAgrandar: targetAgrandar
-          };
-        }
+        if (!changed) return { changed: false, cart: cart };
         return fetchCartRaw().then(function(freshCart) {
-          _cachedMerchCents = computeMerchCents(freshCart);
-          _cachedAt = Date.now();
           updateHeaderBadges(freshCart);
-          var postWork = options.skipDrawerRefresh ? Promise.resolve() : refreshCartDrawerDom();
-          return postWork.then(function() {
-            return {
-              changed: true,
-              cart: freshCart,
-              merchCents: _cachedMerchCents,
-              isFree: _cachedMerchCents > THRESHOLD_CENTS,
-              targetAchicar: targetAchicar,
-              targetAgrandar: targetAgrandar
-            };
-          });
+          var post = options.skipDrawerRefresh ? Promise.resolve() : refreshCartDrawerDom();
+          return post.then(function() { return { changed: true, cart: freshCart }; });
         });
       });
     });
   }
 
   function syncCart(options) {
-    var next = _syncQueue.then(function() {
-      return doSyncCart(options);
-    }).catch(function(err) {
-      console.warn('BonitaRingSizing sync error:', err);
+    var next = _syncQueue.then(function() { return doSyncCart(options); }).catch(function(err) {
+      console.warn('BonitaRingSizing v2 sync error:', err);
       return { changed: false, error: err };
     });
     _syncQueue = next.then(function() {}, function() {});
     return next;
   }
 
-  function removeResizeTypeFromRings(resizeType) {
-    return fetchCartRaw().then(function(cart) {
-      var items = Array.isArray(cart.items) ? cart.items : [];
-      var chain = Promise.resolve();
-      items.forEach(function(it) {
-        if (isServiceItem(it)) return;
-        if (!it.properties || !it.properties._ring_resize_type) return;
-        var t = String(it.properties._ring_resize_type).toLowerCase();
-        if (resizeType && t !== resizeType) return;
-        var cleanProps = {
-          'Ajuste de Talla': '',
-          'Tarifa de Ajuste': '',
-          '_ring_resize_type': '',
-          '_ring_orig_size': '',
-          '_ring_target_size': ''
-        };
-        for (var k in it.properties) {
-          if (!Object.prototype.hasOwnProperty.call(it.properties, k)) continue;
-          if (k === 'Ajuste de Talla' || k === 'Tarifa de Ajuste' || k === '_ring_resize_type' || k === '_ring_orig_size' || k === '_ring_target_size') continue;
-          cleanProps[k] = it.properties[k];
-        }
-        chain = chain.then(function() {
-          return internalFetch('/cart/change.js', {
-            method: 'POST',
-            credentials: 'same-origin',
-            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-            body: JSON.stringify({ id: it.key, quantity: it.quantity, properties: cleanProps })
-          }).then(function(r) { return r.json(); });
-        });
-      });
-      return chain.then(function() { return syncCart(); });
-    });
-  }
-
-  // Intercept external /cart/change or /cart/update (e.g. Dawn cart drawer +/- or remove)
   if (typeof window.fetch === 'function' && !window.__lbRingFetchWrapped) {
     window.__lbRingFetchWrapped = true;
     var origFetch = window.fetch.bind(window);
@@ -403,7 +408,6 @@
     };
   }
 
-  // Auto-sync on /cart page load so totals are always exact
   if (window.location.pathname.indexOf('/cart') !== -1) {
     var runCartPageCheck = function() {
       syncCart({ skipDrawerRefresh: true }).then(function(res) {
@@ -415,20 +419,32 @@
   }
 
   window.BonitaRingSizing = {
-    __v: 1,
-    THRESHOLD_CENTS: THRESHOLD_CENTS,
-    VARIANT_ACHICAR_ID: VARIANT_ACHICAR_ID,
-    VARIANT_AGRANDAR_ID: VARIANT_AGRANDAR_ID,
+    __v: 2,
     SERVICE_HANDLE: SERVICE_HANDLE,
+    getLiveConfig: function() { return liveConfig; },
+    loadLiveConfig: loadLiveConfig,
     isServiceItem: isServiceItem,
     formatMoneyUsd: formatMoneyUsd,
     parseRingBaseSize: parseRingBaseSize,
+    getFeeForDelta: getFeeForDelta,
+    getSteppedSizeOptions: getSteppedSizeOptions,
     getSizeOptions: getSizeOptions,
-    formatTariffLabel: formatTariffLabel,
-    buildLineProperties: buildLineProperties,
+    buildSteppedLineProperties: buildSteppedLineProperties,
+    buildLineProperties: function(action, origSize, targetSize) {
+      var delta = (origSize && targetSize) ? (Number(targetSize) - Number(origSize)) : (action === 'achicar' ? -1 : 1);
+      var feeUsd = getFeeForDelta(delta);
+      return buildSteppedLineProperties({
+        targetSize: targetSize,
+        baseSize: origSize || targetSize,
+        delta: delta,
+        deltaKey: offsetKey(delta),
+        isOriginal: false,
+        action: action,
+        feeUsd: feeUsd
+      });
+    },
     getCartMerchandiseCents: getCartMerchandiseCents,
     syncCart: syncCart,
-    removeResizeTypeFromRings: removeResizeTypeFromRings,
     refreshCartDrawerDom: refreshCartDrawerDom
   };
 })();

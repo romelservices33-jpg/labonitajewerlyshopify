@@ -28,8 +28,14 @@
       <button type="button" onclick="window.BonitaLoyalty && window.BonitaLoyalty.open('wheel')" class="bwl-btn-gold">
         ♛ Probar mi Suerte · Girar Gratis Ahora →
       </button>
+      <a href="/collections/all" class="bwl-btn-outline">
+        🛍️ Ver Catálogo Completo
+      </a>
+      <button type="button" id="bwlPublicShareBtn" class="bwl-btn-outline">
+        📲 Compartir Ruleta
+      </button>
       <button type="button" onclick="window.BonitaLoyalty && window.BonitaLoyalty.open('progress')" class="bwl-btn-outline">
-        Ver mi Progreso y Amigos Registrados
+        Ver mi Progreso
       </button>
     </div>
 
@@ -168,6 +174,14 @@
     background: linear-gradient(135deg, #f6e2a1 0%, #d4af37 65%, #b8892b 100%);
     color: #050e36; font-size: 12px; font-weight: 900; margin-top: auto;
   }
+  .bwl-prize-buy {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 100%; margin-top: 7px; padding: 7px 10px; border-radius: 9px;
+    background: #08195b; color: #f6e2a1; border: 1px solid rgba(209,176,84,0.5);
+    font-size: 11.5px; font-weight: 800; text-decoration: none;
+    transition: background 0.16s ease, transform 0.14s ease;
+  }
+  .bwl-prize-buy:hover { background: #102a85; transform: translateY(-1px); }
   .bwl-showcase-sub { font-size: 12px; color: rgba(250,247,239,0.8); margin: 10px auto 0; max-width: 650px; line-height: 1.45; }
 
   .bwl-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-bottom: 24px; }
@@ -239,7 +253,7 @@
       shortTitle: 'Cadena Soga 10K',
       specsLabel: 'Oro 10K Real · 5.82g',
       retailUsd: 871,
-      imageUrl: 'https://cdn.shopify.com/s/files/1/0621/5450/6336/files/lbj-4887-1.jpg?v=1796847648'
+      imageUrl: 'https://cdn.shopify.com/s/files/1/0621/5450/6336/files/lbj-4887-1-clean.jpg?v=1798597812'
     },
     {
       shortTitle: 'Argollas Abombadas 10K',
@@ -277,6 +291,7 @@
         ? String(item.specsLabel).replace(' · Premio GRATIS', '')
         : ('Oro 10K Real' + (item.weightGrams ? ' · ' + Number(item.weightGrams).toFixed(2) + 'g' : ''));
       var valTxt = item.retailUsd ? ('Valor: $' + Math.round(Number(item.retailUsd)).toLocaleString('en-US')) : 'Premio Oro 10K';
+      var buyUrl = (item.productUrl && /^https?:\/\//i.test(String(item.productUrl))) ? String(item.productUrl) : '/collections/all';
       card.innerHTML =
         '<div class="bwl-prize-img-wrap">' +
           '<img src="' + esc(item.imageUrl) + '" alt="' + esc(item.title || shortName) + '" loading="eager">' +
@@ -284,7 +299,8 @@
         '</div>' +
         '<div class="bwl-prize-title">' + esc(shortName) + '</div>' +
         '<div class="bwl-prize-spec">' + esc(specTxt) + '</div>' +
-        '<div class="bwl-prize-val">' + esc(valTxt) + '</div>';
+        '<div class="bwl-prize-val">' + esc(valTxt) + '</div>' +
+        '<a class="bwl-prize-buy" href="' + esc(buyUrl) + '">Comprar ahora →</a>';
       grid.appendChild(card);
     });
   }
@@ -292,6 +308,27 @@
   paint(fallbackItems);
   if (prevBtn && vp) prevBtn.addEventListener('click', function() { vp.scrollBy({ left: -vp.clientWidth * 0.85, behavior: 'smooth' }); });
   if (nextBtn && vp) nextBtn.addEventListener('click', function() { vp.scrollBy({ left: vp.clientWidth * 0.85, behavior: 'smooth' }); });
+  var pubShare = document.getElementById('bwlPublicShareBtn');
+  if (pubShare) {
+    pubShare.addEventListener('click', function() {
+      var shareUrl = 'https://www.labonitajewelry.com/pages/ruleta';
+      var shareTitle = 'Ruleta Dorada Oro 10K — La Bonita Joyería';
+      var shareText = '🎰 ¡Tu próxima joya de Oro 10K podría ser GRATIS! Prueba tu suerte en la Ruleta Dorada de La Bonita Joyería:';
+      if (navigator.share) {
+        navigator.share({ title: shareTitle, text: shareText, url: shareUrl }).catch(function() {});
+      } else if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(shareUrl).then(function() {
+          var prev = pubShare.textContent;
+          pubShare.textContent = '✓ ¡Enlace copiado!';
+          setTimeout(function() { pubShare.textContent = prev; }, 2200);
+        }).catch(function() {
+          window.open('https://wa.me/?text=' + encodeURIComponent(shareText + ' ' + shareUrl), '_blank', 'noopener');
+        });
+      } else {
+        window.open('https://wa.me/?text=' + encodeURIComponent(shareText + ' ' + shareUrl), '_blank', 'noopener');
+      }
+    });
+  }
 
   fetch('https://la-bonita-crm.vercel.app/api/loyalty/wheel', { method: 'GET', cache: 'no-store' })
     .then(function(r) { return r.json(); })
