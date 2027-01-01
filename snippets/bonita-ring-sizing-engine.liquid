@@ -105,7 +105,7 @@
     for (var s = 0; s < sources.length; s++) {
       var txt = sources[s];
       if (!txt) continue;
-      if (/tallas\s+\d+(?:\.\d+)?\s*(?:y|&|,|-|\/)\s*\d+/i.test(txt)) return null;
+      if (/\btallas\s+\d+(?:\.\d+)?\s*(?:y|&|,|\/)\s*\d+/i.test(txt)) return null;
       var m = txt.match(/\b(?:talla|size)\s*(\d+(?:\.\d+)?)\b/i);
       if (m) {
         var n = parseFloat(m[1]);
