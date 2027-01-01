@@ -537,8 +537,9 @@
       </div>
       <div class="modal-header-meta">
         <span class="modal-category-tag" id="modalCategoryTag">COLECCIÓN LA BONITA</span>
-        <span style="font-size:0.75rem; color:#059669; font-weight:700; display:inline-flex; align-items:center; gap:4px;">
-          <span style="width:6px; height:6px; background:#059669; border-radius:50%; display:inline-block;"></span> En Stock · Envío Hoy
+        <span id="modalTopStockWrap" style="font-size:0.75rem; color:#059669; font-weight:700; display:inline-flex; align-items:center; gap:4px;">
+          <span id="modalTopStockDot" style="width:6px; height:6px; background:#059669; border-radius:50%; display:inline-block;"></span>
+          <span id="modalTopStockText">En Stock · Envío en 1 a 3 días hábiles</span>
         </span>
       </div>
 
@@ -595,8 +596,12 @@
             <td class="spec-val" id="modalSpecWeight">Oro Genuino Certificado</td>
           </tr>
           <tr>
-            <td class="spec-name">Medida / Dimensión</td>
+            <td class="spec-name" id="modalSpecSizeLabel">Medida / Dimensión</td>
             <td class="spec-val" id="modalSpecSize">Estándar</td>
+          </tr>
+          <tr id="modalShippingSpecRow" style="display:none;">
+            <td class="spec-name">Plazo Estimado de Envío</td>
+            <td class="spec-val" id="modalSpecShipping" style="color:#059669; font-weight:700;">1 a 3 días hábiles</td>
           </tr>
           <tr id="modalFreeEngravingRow" style="display:none;">
             <td class="spec-name">Personalización</td>
@@ -608,40 +613,6 @@
           </tr>
         </tbody>
       </table>
-
-      <!-- Ring Resizing Selector (shown only for Rings) -->
-      <div class="modal-rs-box" id="modalRingSizingBox">
-        <div class="modal-rs-head">
-          <div class="modal-rs-head-left">
-            <span class="modal-rs-title">✦ ¿Necesitas ajustar la talla?</span>
-            <span class="modal-rs-badge is-paid" id="modalRsBadge">Achicar $35 · Agrandar $45</span>
-          </div>
-          <a id="modalRsWaBtn" href="https://wa.me/15026980759" target="_blank" rel="noopener noreferrer" class="modal-rs-wa-btn" aria-label="Consultar ajuste de talla por WhatsApp" onclick="event.stopPropagation();">
-            <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M12.031 2C6.502 2 2.004 6.498 2.004 12.027c0 1.766.462 3.49 1.339 5.01L2 22l5.086-1.333a9.978 9.978 0 0 0 4.945 1.307h.004c5.528 0 10.026-4.499 10.026-10.027 0-2.679-1.044-5.197-2.94-7.093A9.96 9.96 0 0 0 12.031 2zm5.847 14.236c-.248.698-1.448 1.335-2.008 1.416-.527.077-1.196.109-1.93-.123-.444-.141-1.015-.33-1.744-.645-3.068-1.324-5.072-4.41-5.225-4.614-.152-.203-1.246-1.658-1.246-3.163 0-1.505.788-2.244 1.068-2.55.28-.306.611-.383.815-.383.204 0 .408.002.586.011.188.009.44-.071.688.526.255.612.866 2.115.943 2.268.076.153.127.331.025.535-.102.204-.153.331-.306.51-.153.178-.321.398-.458.535-.153.153-.312.319-.134.625.178.306.792 1.307 1.701 2.118 1.169 1.042 2.154 1.365 2.46 1.518.306.153.484.128.662-.076.178-.204.764-.892.968-1.198.204-.306.408-.255.688-.153.28.102 1.784.841 2.09.994.306.153.51.229.586.357.076.127.076.739-.172 1.437z"/></svg>
-            <span>WhatsApp</span>
-          </a>
-        </div>
-        <div class="modal-rs-pills" role="group" aria-label="Opciones de ajuste de talla">
-          <button type="button" class="modal-rs-pill active" data-mrs-action="none" onclick="setModalRingResize('none')">
-            Original
-            <small id="modalRsOrigHint">$0</small>
-          </button>
-          <button type="button" class="modal-rs-pill" data-mrs-action="achicar" onclick="setModalRingResize('achicar')">
-            Achicar
-            <small id="modalRsAchicarHint">+$35 c/u</small>
-          </button>
-          <button type="button" class="modal-rs-pill" data-mrs-action="agrandar" onclick="setModalRingResize('agrandar')">
-            Agrandar
-            <small id="modalRsAgrandarHint">+$45 c/u</small>
-          </button>
-        </div>
-        <div class="modal-rs-select-wrap" id="modalRsSelectWrap">
-          <label for="modalRsTargetSelect" id="modalRsSelectLabel" style="display:block;font-size:0.69rem;font-weight:700;color:#08195B;">Selecciona tu talla deseada:</label>
-          <select id="modalRsTargetSelect" class="modal-rs-select" onchange="updateModalRsWaLink()"></select>
-        </div>
-        <div class="modal-rs-note" id="modalRsNote"></div>
-        <div class="modal-rs-disclaimer">Sujeto a evaluación técnica del diseño en taller; si el modelo no permite ajuste te contactamos antes de enviarlo.</div>
-      </div>
 
       <!-- Actions -->
       <div class="modal-actions-row">
@@ -1249,23 +1220,31 @@
     var qtyInput = document.getElementById('modalQtyInput');
     if (qtyInput) qtyInput.value = '1';
 
-    // Ring Resizing Selector setup (only for Rings, never combos/services)
-    var isRingModal = (p.category === 'anillos' || /\b(anillo|alianza)\b/i.test(p.title || '')) && !/\bcombo\b/i.test(p.title || '') && (p.url || '').indexOf('servicio-ajuste-talla-anillo') === -1;
+    // Native 9-Size Ring Selector in Quick View Modal (fetches /products/<handle>.js, zero workshop mention)
+    var isRingModal = ((p.category && p.category.indexOf('anillo') !== -1) || /\b(anillos?|alianzas?|sortijas?)\b/i.test(p.title || '')) && !/\b(manillas?|pulseras?|combos?)\b/i.test(p.title || '') && (p.url || '').indexOf('servicio-ajuste-talla-anillo') === -1;
     modalRingIsActive = isRingModal;
-    modalRingResizeAction = 'none';
-    modalRingBaseSize = (isRingModal && window.BonitaRingSizing)
-      ? window.BonitaRingSizing.parseRingBaseSize(p.selectedSize, p.title)
-      : null;
-    var mrsBox = document.getElementById('modalRingSizingBox');
-    if (mrsBox) mrsBox.style.display = isRingModal ? 'block' : 'none';
-    if (isRingModal) {
-      setModalRingResize('none');
-      if (window.BonitaRingSizing) {
-        window.BonitaRingSizing.getCartMerchandiseCents(false).then(function(cents) {
-          modalCartMerchCentsCache = Number(cents || 0);
-          updateModalRingSizingUI();
+    modalSelectedRingVariant = null;
+    modalRingModel = null;
+    var shipRow = document.getElementById('modalShippingSpecRow');
+    var specSizeLbl = document.getElementById('modalSpecSizeLabel');
+    var topStockTxt = document.getElementById('modalTopStockText');
+    if (specSizeLbl) specSizeLbl.textContent = isRingModal ? 'Talla' : 'Medida / Dimensión';
+    if (shipRow) shipRow.style.display = isRingModal ? 'table-row' : 'none';
+    if (topStockTxt) topStockTxt.textContent = 'En Stock · Envío en 1 a 3 días hábiles';
+    if (isRingModal && p.url && window.BonitaRingSizing) {
+      var reqUrl = p.url;
+      window.BonitaRingSizing.fetchProductJson(reqUrl).then(function(prodJson) {
+        if (!prodJson || !currentModalProduct || currentModalProduct.url !== reqUrl) return;
+        currentModalProduct.productId = prodJson.id;
+        modalRingModel = window.BonitaRingSizing.extractNativeRingModel({
+          productId: prodJson.id,
+          variants: prodJson.variants || [],
+          tags: prodJson.tags || [],
+          title: prodJson.title || p.title
         });
-      }
+        modalSelectedRingVariant = modalRingModel.defaultVariant;
+        renderModalRingPills();
+      });
     }
 
     // Reset Share Btn
@@ -1306,100 +1285,98 @@
   }
 
   var modalRingIsActive = false;
-  var modalRingResizeAction = 'none';
-  var modalRingBaseSize = null;
-  var modalCartMerchCentsCache = 0;
+  var modalRingModel = null;
+  var modalSelectedRingVariant = null;
 
-  function updateModalRsWaLink() {
-    var waBtn = document.getElementById('modalRsWaBtn');
-    if (!waBtn || !currentModalProduct) return;
-    var p = currentModalProduct;
-    var title = (p.title || 'Anillo').trim();
-    var skuPart = p.sku ? (' (SKU: ' + p.sku + ')') : '';
-    var origPart = modalRingBaseSize ? (' · Talla original ' + modalRingBaseSize) : '';
-    var prodUrl = p.url ? (p.url.indexOf('http') === 0 ? p.url : (window.location.origin + p.url)) : window.location.href;
-    var selEl = document.getElementById('modalRsTargetSelect');
-    var targetSz = selEl ? selEl.value : '';
-    var msg;
-    if ((modalRingResizeAction === 'achicar' || modalRingResizeAction === 'agrandar') && targetSz) {
-      msg = 'Hola La Bonita Joyería, quiero consultar si se puede ' + modalRingResizeAction + ' a Talla ' + targetSz + ' este anillo: ' + title + skuPart + origPart + ' — ' + prodUrl;
-    } else {
-      msg = 'Hola La Bonita Joyería, quiero consultar sobre el ajuste de talla de este anillo: ' + title + skuPart + origPart + ' — ' + prodUrl;
-    }
-    waBtn.href = 'https://wa.me/15026980759?text=' + encodeURIComponent(msg);
+  function renderModalRingPills() {
+    if (!modalRingIsActive || !modalRingModel || !currentModalProduct) return;
+    var pillsWrap = document.getElementById('modalSizePills');
+    var sizeLabel = document.getElementById('modalSizeLabel');
+    if (sizeLabel) sizeLabel.textContent = 'Selecciona tu Talla';
+    if (!pillsWrap) return;
+
+    pillsWrap.innerHTML = '';
+    var variants = modalRingModel.variants || [];
+    variants.forEach(function(rv) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      var isAct = modalSelectedRingVariant && modalSelectedRingVariant.id === rv.id;
+      btn.className = 'pdp-variant-pill' + (isAct ? ' active' : '');
+      var cleanLbl = String(rv.sizeLabel).replace(/^talla\s*/i, '');
+      btn.textContent = variants.length === 1 && /^\d+(?:\.\d+)?$/.test(cleanLbl) ? ('Talla ' + cleanLbl) : cleanLbl;
+      if (!rv.available) {
+        btn.disabled = true;
+        btn.style.opacity = '0.45';
+        btn.style.textDecoration = 'line-through';
+      }
+      btn.onclick = function() {
+        modalSelectedRingVariant = rv;
+        renderModalRingPills();
+        updateModalRingSizingUI();
+      };
+      pillsWrap.appendChild(btn);
+    });
+    updateModalRingSizingUI();
   }
 
   function updateModalRingSizingUI() {
-    if (!modalRingIsActive || !currentModalProduct) return;
-    updateModalRsWaLink();
-    var unitCents = Math.round(Number(currentModalProduct.basePrice || 0) * 100);
-    var qtyEl = document.getElementById('modalQtyInput');
-    var qty = qtyEl ? (parseInt(qtyEl.value, 10) || 1) : 1;
-    var predictedMerchCents = modalCartMerchCentsCache + (unitCents * qty);
-    var isFree = predictedMerchCents > 25000;
+    if (!modalRingIsActive || !modalSelectedRingVariant || !currentModalProduct) return;
+    var rv = modalSelectedRingVariant;
+    currentModalProduct.variantId = String(rv.id);
+    currentModalProduct.activePrice = rv.priceCents / 100;
 
-    var badge = document.getElementById('modalRsBadge');
-    var origHint = document.getElementById('modalRsOrigHint');
-    var achHint = document.getElementById('modalRsAchicarHint');
-    var agrHint = document.getElementById('modalRsAgrandarHint');
-    var note = document.getElementById('modalRsNote');
+    var cleanSz = String(rv.sizeLabel).replace(/^talla\s*/i, '');
+    var displaySz = /^\d+(?:\.\d+)?$/.test(cleanSz) ? ('Talla ' + cleanSz) : cleanSz;
+    currentModalProduct.selectedSize = displaySz;
 
-    if (origHint) origHint.textContent = modalRingBaseSize ? ('Talla ' + modalRingBaseSize) : '$0';
-    if (achHint) achHint.textContent = isFree ? 'GRATIS' : '+$35 c/u';
-    if (agrHint) agrHint.textContent = isFree ? 'GRATIS' : '+$45 c/u';
-    if (badge) {
-      badge.classList.toggle('is-free', isFree);
-      badge.classList.toggle('is-paid', !isFree);
-      badge.textContent = isFree ? '✦ GRATIS (Compra > $250)' : 'Achicar $35 · Agrandar $45';
+    var szTxt = document.getElementById('modalSelectedSizeText');
+    if (szTxt) szTxt.textContent = displaySz;
+    var specSz = document.getElementById('modalSpecSize');
+    if (specSz) specSz.textContent = displaySz;
+
+    var priceCur = document.getElementById('modalPriceCurrent');
+    if (priceCur && rv.priceCents > 0) {
+      priceCur.textContent = '$' + (rv.priceCents / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' USD';
     }
-    if (note) {
-      if (isFree) {
-        note.innerHTML = '<span style="color:#047857;font-weight:700;">✓ Tu compra excede $250 USD:</span> el ajuste de talla califica <strong>GRATIS</strong>.';
-      } else if (modalRingResizeAction === 'achicar' || modalRingResizeAction === 'agrandar') {
-        var feeEach = modalRingResizeAction === 'achicar' ? 35 : 45;
-        var totalFee = feeEach * qty;
-        var missing = Math.max(0.01, (25001 - predictedMerchCents) / 100);
-        note.innerHTML = '<strong>Tarifa de taller: +$' + totalFee + ' USD</strong> ($' + feeEach + ' c/u, se agrega automáticamente al carrito). <span style="color:#047857;font-weight:700;">Agrega $' + missing.toFixed(2) + ' más en joyas y te sale GRATIS.</span>';
+    var priceOld = document.getElementById('modalPriceOld');
+    if (priceOld) {
+      if (rv.compareAtCents > rv.priceCents) {
+        var pct = Math.round(((rv.compareAtCents - rv.priceCents) / rv.compareAtCents) * 100);
+        priceOld.innerHTML = '<span style="text-decoration:line-through;color:#94A3B8;font-size:0.95rem;">$' + (rv.compareAtCents / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '</span> <span style="display:inline-block;background:linear-gradient(135deg,#DC2626,#991B1B);color:#FFFFFF;font-size:0.7rem;font-weight:800;padding:2px 8px;border-radius:999px;margin-left:6px;">-' + pct + '% OFF</span>';
+        priceOld.style.display = 'inline-flex';
       } else {
-        note.innerHTML = 'En compras que no superan <strong>$250 USD</strong>: achicar <strong>$35 c/u</strong> o agrandar <strong>$45 c/u</strong>. <span style="color:#047857;font-weight:700;">¡Supera $250 USD y te sale GRATIS!</span>';
+        priceOld.innerHTML = '';
+        priceOld.style.display = 'none';
       }
     }
-  }
+    var affMo = document.getElementById('modalAffirmMo');
+    if (affMo && rv.priceCents > 0) {
+      affMo.textContent = '$' + Math.max(35, Math.round(rv.priceCents / 1200)) + '/mes';
+    }
 
-  function setModalRingResize(action) {
-    modalRingResizeAction = action || 'none';
-    var box = document.getElementById('modalRingSizingBox');
-    if (box) {
-      box.querySelectorAll('.modal-rs-pill').forEach(function(b) {
-        b.classList.toggle('active', b.getAttribute('data-mrs-action') === modalRingResizeAction);
-      });
-    }
-    var selWrap = document.getElementById('modalRsSelectWrap');
-    var selEl = document.getElementById('modalRsTargetSelect');
-    var selLabel = document.getElementById('modalRsSelectLabel');
-    if (modalRingResizeAction === 'none') {
-      if (selWrap) selWrap.style.display = 'none';
+    var shipLbl = window.BonitaRingSizing
+      ? window.BonitaRingSizing.getShippingLabel(rv.isOriginal)
+      : (rv.isOriginal ? '1 a 3 días hábiles' : 'aproximadamente 7 días');
+    var specShip = document.getElementById('modalSpecShipping');
+    if (specShip) specShip.textContent = shipLbl;
+
+    var topStockTxt = document.getElementById('modalTopStockText');
+    var topWrap = document.getElementById('modalTopStockWrap');
+    var topDot = document.getElementById('modalTopStockDot');
+    var addBtn = document.getElementById('modalAddToCartBtn');
+    if (rv.available) {
+      if (topWrap) topWrap.style.color = '#059669';
+      if (topDot) topDot.style.background = '#059669';
+      if (topStockTxt) {
+        topStockTxt.textContent = rv.isOriginal ? 'En Stock · Envío en 1 a 3 días hábiles' : 'En Stock · Envío aprox. 7 días';
+      }
+      if (addBtn) addBtn.disabled = false;
     } else {
-      var opts = window.BonitaRingSizing
-        ? window.BonitaRingSizing.getSizeOptions(modalRingResizeAction, modalRingBaseSize)
-        : (modalRingResizeAction === 'achicar' ? [6.5, 6, 5.5, 5, 4.5, 4] : [7.5, 8, 8.5, 9, 9.5, 10, 10.5, 11]);
-      if (selEl) {
-        selEl.innerHTML = '';
-        opts.forEach(function(sz) {
-          var o = document.createElement('option');
-          o.value = String(sz);
-          o.textContent = 'Talla ' + sz;
-          selEl.appendChild(o);
-        });
-      }
-      if (selLabel) {
-        selLabel.textContent = modalRingResizeAction === 'achicar'
-          ? '¿A qué talla deseas achicarlo?'
-          : '¿A qué talla deseas agrandarlo?';
-      }
-      if (selWrap) selWrap.style.display = 'block';
+      if (topWrap) topWrap.style.color = '#DC2626';
+      if (topDot) topDot.style.background = '#DC2626';
+      if (topStockTxt) topStockTxt.textContent = 'Sin Existencias · Vendido en Tienda';
+      if (addBtn) addBtn.disabled = true;
     }
-    updateModalRingSizingUI();
   }
 
   var modalEngravingStyle = 'Grabado de Taller (Mayúsculas)';
@@ -1639,14 +1616,14 @@
       modalMergedProps['Nombre Grabado Gratis'] = engName;
       modalMergedProps['Estilo Grabado'] = modalEngravingStyle;
     }
-    if (modalRingIsActive && (modalRingResizeAction === 'achicar' || modalRingResizeAction === 'agrandar') && window.BonitaRingSizing) {
-      var mSelEl = document.getElementById('modalRsTargetSelect');
-      var mTargetSz = mSelEl ? mSelEl.value : '';
-      var mPredCents = modalCartMerchCentsCache + Math.round(Number(p.basePrice || 0) * 100) * qty;
-      var mRsProps = window.BonitaRingSizing.buildLineProperties(modalRingResizeAction, modalRingBaseSize, mTargetSz, mPredCents);
-      if (mRsProps) {
-        for (var mrk in mRsProps) {
-          if (Object.prototype.hasOwnProperty.call(mRsProps, mrk)) modalMergedProps[mrk] = mRsProps[mrk];
+    if (modalRingIsActive && modalSelectedRingVariant && !modalSelectedRingVariant.isOriginal && window.BonitaRingSizing) {
+      var mHiddenProps = window.BonitaRingSizing.buildHiddenInternalProperties(
+        modalRingModel ? modalRingModel.originalSize : null,
+        modalSelectedRingVariant.size
+      );
+      if (mHiddenProps) {
+        for (var mrk in mHiddenProps) {
+          if (Object.prototype.hasOwnProperty.call(mHiddenProps, mrk)) modalMergedProps[mrk] = mHiddenProps[mrk];
         }
       }
     }
@@ -1663,15 +1640,23 @@
     var cartAddPostUrl = '{{ routes.cart_add_url | default: "/cart/add" }}';
     var cartPageUrl = '{{ routes.cart_url | default: "/cart" }}';
 
-    fetch(cartAddJsUrl, {
-      method: 'POST',
-      credentials: 'same-origin',
-      headers: {
-        'Content-Type': 'application/json',
-        'Accept': 'application/json',
-        'X-Requested-With': 'XMLHttpRequest'
-      },
-      body: JSON.stringify(cartPayload)
+    var modalGuardPromise = (modalRingIsActive && p.productId && window.BonitaRingSizing)
+      ? window.BonitaRingSizing.enforceSharedStockBeforeAdd(p.productId, Number(variantId), qty, modalRingModel ? modalRingModel.sharedStock : undefined)
+      : Promise.resolve({ allowedQty: qty });
+
+    modalGuardPromise
+    .then(function(guard) {
+      cartPayload.quantity = (guard && guard.allowedQty) ? guard.allowedQty : qty;
+      return fetch(cartAddJsUrl, {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json',
+          'X-Requested-With': 'XMLHttpRequest'
+        },
+        body: JSON.stringify(cartPayload)
+      });
     })
     .then(function(res) {
       if (!res.ok) throw new Error('Add to cart failed: ' + res.status);

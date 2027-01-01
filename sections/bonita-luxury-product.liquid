@@ -884,6 +884,10 @@
 {%- endunless -%}
 {%- assign pdp_type_low = product.type | downcase -%}
 {%- assign pdp_is_ring = false -%}
+{%- assign pdp_has_native_9_sizes = false -%}
+{%- if pdp_tags_str contains 'tallas-9-activo' -%}
+  {%- assign pdp_has_native_9_sizes = true -%}
+{%- endif -%}
 {%- assign pdp_resizing_disabled = false -%}
 {%- if pdp_tags_str contains 'sin-ajuste-talla' or pdp_tags_str contains 'no-resizing' or pdp_tags_str contains 'sin ajuste' -%}
   {%- assign pdp_resizing_disabled = true -%}
@@ -891,9 +895,11 @@
 {%- if product.metafields.custom.ring_resizing_enabled == false or product.metafields.custom.ring_resizing_enabled.value == false -%}
   {%- assign pdp_resizing_disabled = true -%}
 {%- endif -%}
-{%- unless pdp_resizing_disabled or pdp_tags_str contains 'interno-servicio' or pdp_tags_str contains 'cat:combos' or pdp_title_low contains 'combo' or product.handle == 'servicio-ajuste-talla-anillo' -%}
-  {%- if pdp_tags_str contains 'cat:anillos' or pdp_type_low contains 'anillo' or pdp_title_low contains 'anillo' or pdp_title_low contains 'alianza' -%}
-    {%- assign pdp_is_ring = true -%}
+{%- unless pdp_tags_str contains 'interno-servicio' or pdp_tags_str contains 'cat:combos' or pdp_title_low contains 'combo' or product.handle == 'servicio-ajuste-talla-anillo' -%}
+  {%- if pdp_has_native_9_sizes or pdp_tags_str contains 'cat:anillos' or pdp_type_low contains 'anillo' or pdp_title_low contains 'anillo' or pdp_title_low contains 'alianza' -%}
+    {%- unless pdp_title_low contains 'manilla' or pdp_title_low contains 'pulsera' -%}
+      {%- assign pdp_is_ring = true -%}
+    {%- endunless -%}
   {%- endif -%}
 {%- endunless -%}
 <section class="pdp-floating-page-backdrop" id="ProductSection-{{ section.id }}">
@@ -1044,6 +1050,10 @@
 
             {%- unless product.has_only_default_variant -%}
               {%- for option in product.options_with_values -%}
+                {%- assign opt_name_low = option.name | downcase | strip -%}
+                {%- if pdp_is_ring and opt_name_low == 'talla' -%}
+                  {%- continue -%}
+                {%- endif -%}
                 <div class="pdp-selector-group">
                   <div class="pdp-selector-label">
                     <span>{{ option.name }}</span>
@@ -1066,6 +1076,40 @@
               {%- endfor -%}
             {%- endunless -%}
 
+            {%- if pdp_is_ring -%}
+              <!-- Clean Luxury Ring Size Selector (Only Size + Final Price + Dynamic Shipping Estimate) -->
+              <div class="pdp-ring-sizing-box" id="pdpRingSizingBox">
+                <div class="pdp-selector-label" style="margin-bottom:7px;">
+                  <span>Selecciona tu Talla</span>
+                  <span id="pdpRingSelectedLabel">{{ selected_variant.option1 | default: '' }}</span>
+                </div>
+                <div class="pdp-rs-grid-9" id="pdpRsGrid9" role="group" aria-label="Tallas disponibles"></div>
+                <div class="pdp-rs-shipping-line" id="pdpRingShippingLine">
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;color:#059669;"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg>
+                  <span>Envío estimado: <strong id="pdpRingShippingValue">1 a 3 días hábiles</strong></span>
+                </div>
+              </div>
+              <style>
+                .pdp-rs-grid-9 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 8px; }
+                @media (max-width: 420px) { .pdp-rs-grid-9 { grid-template-columns: repeat(3, 1fr); } }
+                .pdp-rs-sz-btn {
+                  display: flex; align-items: center; justify-content: center;
+                  padding: 8px 4px; border-radius: 9px; border: 1.5px solid #cbd5e1;
+                  background: #fff; color: #08195b; font-size: 0.82rem; font-weight: 800;
+                  cursor: pointer; transition: all 0.15s ease; line-height: 1.15;
+                }
+                .pdp-rs-sz-btn:hover:not(:disabled) { border-color: #08195b; transform: translateY(-1px); }
+                .pdp-rs-sz-btn.active { background: #08195b; border-color: #08195b; color: #f6e2a1; box-shadow: 0 3px 10px rgba(8,25,91,0.22); }
+                .pdp-rs-sz-btn:disabled { opacity: 0.45; cursor: not-allowed; text-decoration: line-through; }
+                .pdp-rs-shipping-line {
+                  display: flex; align-items: center; gap: 6px;
+                  font-size: 0.74rem; color: #334155; padding-top: 4px;
+                  border-top: 1px solid rgba(209, 176, 84, 0.28);
+                }
+                .pdp-rs-shipping-line strong { color: #08195B; font-weight: 800; }
+              </style>
+            {%- endif -%}
+
             <!-- Goldsmith Specs Table -->
             <table class="pdp-specs-table-compact">
               <tbody>
@@ -1082,7 +1126,7 @@
                   <td class="spec-data" id="pdpSpecWeight">Oro Genuino Certificado</td>
                 </tr>
                 <tr>
-                  <td class="spec-title">Medida / Dimensión</td>
+                  <td class="spec-title">{% if pdp_is_ring %}Talla{% else %}Medida / Dimensión{% endif %}</td>
                   {%- assign pdp_init_size = selected_variant.title | strip -%}
                   {%- assign pdp_init_low = pdp_init_size | downcase -%}
                   {%- if pdp_init_size == blank or pdp_init_low == 'default title' or pdp_init_low == 'talla estándar' or pdp_init_low == 'talla estandar' or pdp_init_low == 'estándar' or pdp_init_low == 'estandar' -%}
@@ -1095,6 +1139,12 @@
                   {%- endif -%}
                   <td class="spec-data" id="pdpSpecSize">{{ pdp_init_size }}</td>
                 </tr>
+                {%- if pdp_is_ring -%}
+                <tr>
+                  <td class="spec-title">Plazo Estimado de Envío</td>
+                  <td class="spec-data" id="pdpSpecShipping" style="color:#059669; font-weight:700;">1 a 3 días hábiles</td>
+                </tr>
+                {%- endif -%}
                 {%- if pdp_is_nameplate_pave -%}
                 <tr>
                   <td class="spec-title">Personalización</td>
@@ -1117,60 +1167,6 @@
                 </tr>
               </tbody>
             </table>
-
-            {%- if pdp_is_ring -%}
-              <!-- 9-Size Shared-Inventory Workshop Resizing Selector (-2.0 to +2.0 in 0.5 steps; zero oversell) -->
-              <div class="pdp-ring-sizing-box" id="pdpRingSizingBox" data-unit-price-cents="{{ selected_variant.price | default: 0 }}" data-compare-price-cents="{{ selected_variant.compare_at_price | default: 0 }}">
-                <div class="pdp-rs-header">
-                  <div class="pdp-rs-header-left">
-                    <span class="pdp-rs-title"><span>✦</span> Selecciona tu talla (9 opciones)</span>
-                    <span class="pdp-rs-badge is-free" id="pdpRsBadge">Original · $0 extra</span>
-                  </div>
-                  {%- capture wa_rs_init_msg -%}Hola La Bonita Joyería, quiero consultar sobre el ajuste de talla de este anillo: {{ product.title | strip }} (SKU: {{ selected_variant.sku | default: product.id }}) — {{ shop.url }}/products/{{ product.handle }}{%- endcapture -%}
-                  <a id="pdpRsWaBtn" href="https://wa.me/15026980759?text={{ wa_rs_init_msg | url_encode }}" target="_blank" rel="noopener noreferrer" class="pdp-rs-wa-btn" aria-label="Consultar ajuste de talla por WhatsApp">
-                    <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M12.031 2C6.502 2 2.004 6.498 2.004 12.027c0 1.766.462 3.49 1.339 5.01L2 22l5.086-1.333a9.978 9.978 0 0 0 4.945 1.307h.004c5.528 0 10.026-4.499 10.026-10.027 0-2.679-1.044-5.197-2.94-7.093A9.96 9.96 0 0 0 12.031 2zm5.847 14.236c-.248.698-1.448 1.335-2.008 1.416-.527.077-1.196.109-1.93-.123-.444-.141-1.015-.33-1.744-.645-3.068-1.324-5.072-4.41-5.225-4.614-.152-.203-1.246-1.658-1.246-3.163 0-1.505.788-2.244 1.068-2.55.28-.306.611-.383.815-.383.204 0 .408.002.586.011.188.009.44-.071.688.526.255.612.866 2.115.943 2.268.076.153.127.331.025.535-.102.204-.153.331-.306.51-.153.178-.321.398-.458.535-.153.153-.312.319-.134.625.178.306.792 1.307 1.701 2.118 1.169 1.042 2.154 1.365 2.46 1.518.306.153.484.128.662-.076.178-.204.764-.892.968-1.198.204-.306.408-.255.688-.153.28.102 1.784.841 2.09.994.306.153.51.229.586.357.076.127.076.739-.172 1.437z"/></svg>
-                    <span>WhatsApp</span>
-                  </a>
-                </div>
-                <div class="pdp-rs-grid-9" id="pdpRsGrid9" role="group" aria-label="9 tallas disponibles con ajuste en taller"></div>
-                <div class="pdp-rs-pills" id="pdpRsLegacyPills" style="display:none;" role="group" aria-label="Opciones de ajuste de talla">
-                  <button type="button" class="pdp-rs-pill active" data-rs-action="none" onclick="setPdpRingResize('none', this)">
-                    Original
-                    <small id="pdpRsOrigHint">$0</small>
-                  </button>
-                  <button type="button" class="pdp-rs-pill" data-rs-action="achicar" onclick="setPdpRingResize('achicar', this)">
-                    Achicar
-                    <small id="pdpRsAchicarHint">+$20–$25</small>
-                  </button>
-                  <button type="button" class="pdp-rs-pill" data-rs-action="agrandar" onclick="setPdpRingResize('agrandar', this)">
-                    Agrandar
-                    <small id="pdpRsAgrandarHint">+$20–$50</small>
-                  </button>
-                </div>
-                <div class="pdp-rs-select-wrap" id="pdpRsSelectWrap" style="display:none;">
-                  <label class="pdp-rs-select-label" for="pdpRsTargetSelect" id="pdpRsSelectLabel">Selecciona tu talla deseada:</label>
-                  <select id="pdpRsTargetSelect" class="pdp-rs-select" onchange="updatePdpRsWaLink()"></select>
-                </div>
-                <div class="pdp-rs-note" id="pdpRsNote">
-                  Inventario físico compartido: elige tu talla exacta y nuestro taller la adapta a tu medida.
-                </div>
-                <div class="pdp-rs-disclaimer" id="pdpRsLeadTime">Envío hoy en la talla original. Las modificaciones de taller requieren <strong>1 a 3 días hábiles adicionales</strong> de preparación y están sujetas a validación técnica.</div>
-              </div>
-              <style>
-                .pdp-rs-grid-9 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 8px; }
-                .pdp-rs-sz-btn {
-                  display: flex; flex-direction: column; align-items: center; justify-content: center;
-                  padding: 7px 4px; border-radius: 9px; border: 1.5px solid #cbd5e1;
-                  background: #fff; color: #08195b; font-size: 0.78rem; font-weight: 800;
-                  cursor: pointer; transition: all 0.15s ease; line-height: 1.15;
-                }
-                .pdp-rs-sz-btn small { font-size: 0.63rem; font-weight: 700; color: #64748b; margin-top: 2px; }
-                .pdp-rs-sz-btn.is-orig { border-color: #d1b054; background: #fffdf5; }
-                .pdp-rs-sz-btn:hover { border-color: #08195b; transform: translateY(-1px); }
-                .pdp-rs-sz-btn.active { background: #08195b; border-color: #08195b; color: #f6e2a1; box-shadow: 0 3px 10px rgba(8,25,91,0.22); }
-                .pdp-rs-sz-btn.active small { color: #fef3c7; }
-              </style>
-            {%- endif -%}
 
             <!-- Actions Row -->
             <div class="pdp-actions-row-unified">
@@ -1340,12 +1336,19 @@
     var input = document.getElementById('pdpQuantityInput');
     if (!input) return;
     var current = parseInt(input.value) || 1;
-    var next = Math.max(1, Math.min(10, current + delta));
+    var maxAllowed = (typeof pdpRingSharedStock === 'number' && pdpRingSharedStock > 0) ? Math.min(10, pdpRingSharedStock) : 10;
+    var next = Math.max(1, Math.min(maxAllowed, current + delta));
     input.value = next;
-    if (typeof updatePdpRingSizingUI === 'function') updatePdpRingSizingUI();
   }
 
+  var pdpProductId = {{ product.id | json }};
+  var pdpProductTags = {{ product.tags | json }};
   var pdpProductVariants = {{ product.variants | json }};
+  var pdpVariantStockMap = {
+    {%- for v in product.variants -%}
+      {{ v.id | append: '' | json }}: {{ v.inventory_quantity | default: 0 | json }}{% unless forloop.last %},{% endunless %}
+    {%- endfor -%}
+  };
   var pdpDepsOk = {{ deps_ok | json }};
   var pdpAvailableDepSkus = {{ available_dep_skus | json }};
 
@@ -1638,50 +1641,55 @@
     });
   }
 
-  var pdpRingResizeAction = 'none';
+  var pdpRingModel = null;
+  var pdpSelectedRingVariant = null;
   var pdpRingBaseSize = null;
-  var pdpSelectedSteppedOpt = null;
-  var pdpCartMerchCentsCache = 0;
-
-  function refreshPdpRingCartCache() {
-    if (!window.BonitaRingSizing) return;
-    window.BonitaRingSizing.loadLiveConfig().then(function() {
-      renderPdpRingGrid9();
-      updatePdpRingSizingUI();
-    });
-  }
+  var pdpRingSharedStock = null;
 
   function renderPdpRingGrid9() {
     var grid = document.getElementById('pdpRsGrid9');
-    var leg = document.getElementById('pdpRsLegacyPills');
     var box = document.getElementById('pdpRingSizingBox');
     if (!grid || !box || !window.BonitaRingSizing) return;
-    var baseCents = Number(box.getAttribute('data-unit-price-cents') || 0);
-    var opts = window.BonitaRingSizing.getSteppedSizeOptions(pdpRingBaseSize);
-    if (!opts || opts.length === 0) {
-      grid.style.display = 'none';
-      if (leg) leg.style.display = 'flex';
+
+    pdpRingModel = window.BonitaRingSizing.extractNativeRingModel({
+      productId: pdpProductId,
+      variants: pdpProductVariants,
+      tags: pdpProductTags,
+      title: {{ product.title | json }},
+      stockMap: pdpVariantStockMap
+    });
+    pdpRingBaseSize = pdpRingModel.originalSize;
+    pdpRingSharedStock = pdpRingModel.sharedStock;
+
+    if (!pdpRingModel.variants || pdpRingModel.variants.length === 0) {
+      box.style.display = 'none';
       return;
     }
-    grid.style.display = 'grid';
-    if (leg) leg.style.display = 'none';
-    if (!pdpSelectedSteppedOpt) {
-      pdpSelectedSteppedOpt = opts.find(function(o) { return o.isOriginal; }) || opts[0];
+
+    if (!pdpSelectedRingVariant) {
+      pdpSelectedRingVariant = pdpRingModel.defaultVariant;
     } else {
-      var match = opts.find(function(o) { return o.deltaKey === pdpSelectedSteppedOpt.deltaKey; });
-      pdpSelectedSteppedOpt = match || opts.find(function(o) { return o.isOriginal; }) || opts[0];
+      var found = pdpRingModel.variants.find(function(v) { return v.id === pdpSelectedRingVariant.id; });
+      pdpSelectedRingVariant = found || pdpRingModel.defaultVariant;
     }
+
     grid.innerHTML = '';
-    opts.forEach(function(opt) {
+    var count = pdpRingModel.variants.length;
+    grid.style.gridTemplateColumns = count === 1 ? 'repeat(1, minmax(96px, 140px))' : (count <= 5 ? 'repeat(' + count + ', 1fr)' : 'repeat(5, 1fr)');
+
+    pdpRingModel.variants.forEach(function(rv) {
       var btn = document.createElement('button');
       btn.type = 'button';
-      var isActive = pdpSelectedSteppedOpt && pdpSelectedSteppedOpt.deltaKey === opt.deltaKey;
-      btn.className = 'pdp-rs-sz-btn' + (opt.isOriginal ? ' is-orig' : '') + (isActive ? ' active' : '');
-      var subTxt = opt.isOriginal ? 'Original ($0)' : ('+$' + opt.feeUsd + ' USD');
-      btn.innerHTML = '<span>Talla ' + opt.targetSize + '</span><small>' + subTxt + '</small>';
+      var isActive = pdpSelectedRingVariant && pdpSelectedRingVariant.id === rv.id;
+      btn.className = 'pdp-rs-sz-btn' + (isActive ? ' active' : '');
+      btn.textContent = count === 1 && String(rv.sizeLabel).toLowerCase().indexOf('talla') === -1
+        ? ('Talla ' + rv.sizeLabel)
+        : String(rv.sizeLabel).replace(/^talla\s*/i, '');
+      if (!rv.available || pdpRingSharedStock <= 0) {
+        btn.disabled = true;
+      }
       btn.addEventListener('click', function() {
-        pdpSelectedSteppedOpt = opt;
-        pdpRingResizeAction = opt.action;
+        pdpSelectedRingVariant = rv;
         renderPdpRingGrid9();
         updatePdpRingSizingUI();
       });
@@ -1689,112 +1697,96 @@
     });
   }
 
-  function updatePdpRsWaLink() {
-    var waBtn = document.getElementById('pdpRsWaBtn');
-    if (!waBtn) return;
-    var title = {{ product.title | json }} || 'Anillo';
-    var skuEl = document.getElementById('pdpSkuValue');
-    var skuVal = skuEl ? skuEl.textContent.trim() : {{ selected_variant.sku | default: '' | json }};
-    var skuPart = skuVal ? (' (SKU: ' + skuVal + ')') : '';
-    var origPart = pdpRingBaseSize ? (' · Talla original ' + pdpRingBaseSize) : '';
-    var prodUrl = window.location.origin + '/products/' + {{ product.handle | json }};
-    var msg;
-    if (pdpSelectedSteppedOpt && !pdpSelectedSteppedOpt.isOriginal) {
-      msg = 'Hola La Bonita Joyería, quiero consultar sobre ajustar a Talla ' + pdpSelectedSteppedOpt.targetSize + ' (+$' + pdpSelectedSteppedOpt.feeUsd + ' en taller) este anillo: ' + title + skuPart + origPart + ' — ' + prodUrl;
-    } else {
-      msg = 'Hola La Bonita Joyería, quiero consultar sobre el ajuste de talla de este anillo: ' + title + skuPart + origPart + ' — ' + prodUrl;
-    }
-    waBtn.href = 'https://wa.me/15026980759?text=' + encodeURIComponent(msg);
-  }
-
   function updatePdpRingSizingUI() {
     var box = document.getElementById('pdpRingSizingBox');
-    if (!box) return;
-    updatePdpRsWaLink();
-    var unitCents = Number(box.getAttribute('data-unit-price-cents') || 0);
-    var feeUsd = (pdpSelectedSteppedOpt && !pdpSelectedSteppedOpt.isOriginal) ? Number(pdpSelectedSteppedOpt.feeUsd || 0) : 0;
-    var finalCents = unitCents + (feeUsd * 100);
+    if (!box || !pdpSelectedRingVariant) return;
+
+    var rv = pdpSelectedRingVariant;
+    var hid = document.getElementById('pdpSelectedVariantId');
+    if (hid) hid.value = String(rv.id);
+
+    var cleanSz = String(rv.sizeLabel).replace(/^talla\s*/i, '');
+    var displaySz = /^\d+(?:\.\d+)?$/.test(cleanSz) ? ('Talla ' + cleanSz) : cleanSz;
+
+    var selLbl = document.getElementById('pdpRingSelectedLabel');
+    if (selLbl) selLbl.textContent = displaySz;
+
+    var specSz = document.getElementById('pdpSpecSize');
+    if (specSz) specSz.textContent = displaySz;
+
     var pEl = document.getElementById('pdpPriceNow');
-    if (pEl && unitCents > 0) {
-      pEl.textContent = '$' + (finalCents / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' USD';
+    if (pEl && rv.priceCents > 0) {
+      pEl.textContent = '$' + (rv.priceCents / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' USD';
+    }
+    var pWas = document.getElementById('pdpPriceWas');
+    if (pWas) {
+      if (rv.compareAtCents > rv.priceCents) {
+        pWas.textContent = '$' + (rv.compareAtCents / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' USD';
+        pWas.style.display = 'inline';
+      } else {
+        pWas.style.display = 'none';
+      }
     }
     var affEl = document.getElementById('pdpAffirmMonthly');
-    if (affEl && finalCents > 0) {
-      affEl.textContent = '$' + Math.max(35, Math.round(finalCents / 1200)) + '/mes';
+    if (affEl && rv.priceCents > 0) {
+      affEl.textContent = '$' + Math.max(35, Math.round(rv.priceCents / 1200)) + '/mes';
     }
 
-    var badge = document.getElementById('pdpRsBadge');
-    var note = document.getElementById('pdpRsNote');
-    var lead = document.getElementById('pdpRsLeadTime');
+    var shipTxt = window.BonitaRingSizing
+      ? window.BonitaRingSizing.getShippingLabel(rv.isOriginal)
+      : (rv.isOriginal ? '1 a 3 días hábiles' : 'aproximadamente 7 días');
+    var shipEl = document.getElementById('pdpRingShippingValue');
+    if (shipEl) shipEl.textContent = shipTxt;
+    var specShip = document.getElementById('pdpSpecShipping');
+    if (specShip) specShip.textContent = shipTxt;
+
+    var qtyEl = document.getElementById('pdpQuantityInput');
+    if (qtyEl && typeof pdpRingSharedStock === 'number' && pdpRingSharedStock > 0) {
+      var curQ = parseInt(qtyEl.value, 10) || 1;
+      if (curQ > pdpRingSharedStock) qtyEl.value = String(pdpRingSharedStock);
+    }
+
+    var subBtn = document.getElementById('pdpSubmitBtn');
+    var stockStatus = document.getElementById('pdpStockStatus');
+    var stockDot = document.getElementById('pdpStockDot');
     var stockText = document.getElementById('pdpStockText');
-    var leadLbl = (window.BonitaRingSizing && window.BonitaRingSizing.getLiveConfig().leadTimeLabel)
-      ? window.BonitaRingSizing.getLiveConfig().leadTimeLabel
-      : '1 a 3 días hábiles adicionales de preparación en taller';
+    var isAvail = rv.available && (pdpRingSharedStock === null || pdpRingSharedStock > 0) && pdpDepsOk;
 
-    if (feeUsd === 0) {
-      if (badge) {
-        badge.classList.add('is-free');
-        badge.classList.remove('is-paid');
-        badge.textContent = pdpRingBaseSize ? ('Talla ' + pdpRingBaseSize + ' Original · $0 extra') : 'Original · $0 extra';
-      }
-      if (note) {
-        note.innerHTML = '<span style="color:#047857;font-weight:700;">✓ Talla original disponible:</span> sin cargo adicional ni espera extra de taller.';
-      }
-      if (stockText && stockText.textContent.indexOf('Sin Existencias') === -1) {
-        stockText.textContent = 'En Stock · Envío Hoy';
-      }
-    } else {
-      if (badge) {
-        badge.classList.remove('is-free');
-        badge.classList.add('is-paid');
-        badge.textContent = 'Ajuste taller: +$' + feeUsd + ' USD';
-      }
-      if (note) {
-        note.innerHTML = '<strong>$' + (unitCents / 100).toFixed(2) + '</strong> joya + <strong>$' + feeUsd + '</strong> ajuste en taller (Talla ' + pdpSelectedSteppedOpt.baseSize + ' → <strong>Talla ' + pdpSelectedSteppedOpt.targetSize + '</strong>). Se suma automáticamente al carrito.';
-      }
-      if (lead) {
-        lead.innerHTML = '<strong>Preparación en taller:</strong> requiere <strong>' + leadLbl + '</strong>. Inventario compartido con tienda física.';
-      }
-      if (stockText && stockText.textContent.indexOf('Sin Existencias') === -1) {
-        stockText.textContent = 'En Stock · Ajuste en Taller';
+    if (subBtn) {
+      if (isAvail) {
+        subBtn.removeAttribute('disabled');
+        var sp = subBtn.querySelector('span');
+        if (sp) sp.textContent = 'Agregar al Carrito';
+        if (stockStatus) stockStatus.style.color = '#059669';
+        if (stockDot) {
+          stockDot.style.background = '#10B981';
+          stockDot.style.boxShadow = '0 0 8px rgba(16, 185, 129, 0.4)';
+        }
+        if (stockText) {
+          stockText.textContent = rv.isOriginal ? 'En Stock · Envío en 1 a 3 días hábiles' : 'En Stock · Envío aprox. 7 días';
+        }
+      } else {
+        subBtn.setAttribute('disabled', 'disabled');
+        var spOut = subBtn.querySelector('span');
+        if (spOut) spOut.textContent = 'Agotado';
+        if (stockStatus) stockStatus.style.color = '#DC2626';
+        if (stockDot) {
+          stockDot.style.background = '#DC2626';
+          stockDot.style.boxShadow = '0 0 8px rgba(220, 38, 38, 0.4)';
+        }
+        if (stockText) stockText.textContent = 'Sin Existencias · Vendido en Tienda';
       }
     }
-  }
 
-  function setPdpRingResize(action, btnEl) {
-    pdpRingResizeAction = action || 'none';
-    var box = document.getElementById('pdpRingSizingBox');
-    if (box) {
-      box.querySelectorAll('.pdp-rs-pill').forEach(function(b) {
-        b.classList.toggle('active', b.getAttribute('data-rs-action') === pdpRingResizeAction);
-      });
+    // Update main WhatsApp CTA cleanly with selected size & price (zero mention of workshop/taller)
+    var waMain = document.querySelector('a[data-wa-context^="PDP:"]');
+    if (waMain) {
+      var skuTxt = rv.sku ? (' · SKU: ' + rv.sku) : '';
+      var priceStr = '$' + (rv.priceCents / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      var prodUrl = window.location.origin + '/products/' + {{ product.handle | json }};
+      var msg = 'Hola La Bonita Joyería, me interesa esta pieza: ' + ({{ product.title | json }} || '') + ' (' + displaySz + skuTxt + ' · ' + priceStr + ') — ' + prodUrl;
+      waMain.href = 'https://wa.me/15026980759?text=' + encodeURIComponent(msg);
     }
-    var selWrap = document.getElementById('pdpRsSelectWrap');
-    var selEl = document.getElementById('pdpRsTargetSelect');
-    var selLabel = document.getElementById('pdpRsSelectLabel');
-    if (pdpRingResizeAction === 'none') {
-      if (selWrap) selWrap.style.display = 'none';
-    } else {
-      var opts = window.BonitaRingSizing
-        ? window.BonitaRingSizing.getSizeOptions(pdpRingResizeAction, pdpRingBaseSize)
-        : (pdpRingResizeAction === 'achicar' ? [6.5, 6, 5.5, 5, 4.5, 4] : [7.5, 8, 8.5, 9, 9.5, 10, 10.5, 11]);
-      if (selEl) {
-        selEl.innerHTML = '';
-        opts.forEach(function(sz) {
-          var o = document.createElement('option');
-          o.value = String(sz);
-          o.textContent = 'Talla ' + sz;
-          selEl.appendChild(o);
-        });
-      }
-      if (selLabel) {
-        selLabel.textContent = pdpRingResizeAction === 'achicar'
-          ? '¿A qué talla deseas achicarlo?'
-          : '¿A qué talla deseas agrandarlo?';
-      }
-      if (selWrap) selWrap.style.display = 'block';
-    }
-    updatePdpRingSizingUI();
   }
 
   function handlePdpAddToCart(ev, formEl) {
@@ -1812,7 +1804,6 @@
     var npInput = document.getElementById('pdpNameplateInput');
     var npRaw = npInput ? npInput.value.replace(/[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ]/g, '').slice(0, 10) : '';
     var npName = npRaw ? (npRaw.charAt(0).toUpperCase() + npRaw.slice(1).toLowerCase()) : '';
-    var payload = { id: Number(variantId), quantity: qty };
     var mergedProps = {};
     if (npName) {
       mergedProps['Nombre Personalizado'] = npName;
@@ -1823,26 +1814,13 @@
       mergedProps['Estilo Grabado'] = pdpEngravingStyle;
     }
 
-    var rsBox = document.getElementById('pdpRingSizingBox');
-    if (rsBox && window.BonitaRingSizing) {
-      var rsProps = null;
-      if (pdpSelectedSteppedOpt && !pdpSelectedSteppedOpt.isOriginal && pdpSelectedSteppedOpt.feeUsd > 0) {
-        rsProps = window.BonitaRingSizing.buildSteppedLineProperties(pdpSelectedSteppedOpt);
-      } else if (pdpRingResizeAction === 'achicar' || pdpRingResizeAction === 'agrandar') {
-        var selEl = document.getElementById('pdpRsTargetSelect');
-        var targetSz = selEl ? selEl.value : '';
-        if (targetSz) {
-          rsProps = window.BonitaRingSizing.buildLineProperties(pdpRingResizeAction, pdpRingBaseSize, targetSz);
+    if (pdpSelectedRingVariant && !pdpSelectedRingVariant.isOriginal && window.BonitaRingSizing) {
+      var hiddenProps = window.BonitaRingSizing.buildHiddenInternalProperties(pdpRingBaseSize, pdpSelectedRingVariant.size);
+      if (hiddenProps) {
+        for (var hk in hiddenProps) {
+          if (Object.prototype.hasOwnProperty.call(hiddenProps, hk)) mergedProps[hk] = hiddenProps[hk];
         }
       }
-      if (rsProps) {
-        for (var rk in rsProps) {
-          if (Object.prototype.hasOwnProperty.call(rsProps, rk)) mergedProps[rk] = rsProps[rk];
-        }
-      }
-    }
-    if (Object.keys(mergedProps).length > 0) {
-      payload.properties = mergedProps;
     }
 
     var origHtml = subBtn ? subBtn.innerHTML : '';
@@ -1852,17 +1830,25 @@
     }
 
     var cartAddUrl = '{{ routes.cart_add_url }}.js';
-    var cartUrl = '{{ routes.cart_url }}';
+    var guardPromise = (pdpSelectedRingVariant && window.BonitaRingSizing)
+      ? window.BonitaRingSizing.enforceSharedStockBeforeAdd(pdpProductId, Number(variantId), qty, pdpRingSharedStock)
+      : Promise.resolve({ allowedQty: qty });
 
-    fetch(cartAddUrl, {
-      method: 'POST',
-      credentials: 'same-origin',
-      headers: {
-        'Content-Type': 'application/json',
-        'Accept': 'application/json',
-        'X-Requested-With': 'XMLHttpRequest'
-      },
-      body: JSON.stringify(payload)
+    guardPromise
+    .then(function(guard) {
+      var finalQty = (guard && guard.allowedQty) ? guard.allowedQty : qty;
+      var payload = { id: Number(variantId), quantity: finalQty };
+      if (Object.keys(mergedProps).length > 0) payload.properties = mergedProps;
+      return fetch(cartAddUrl, {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json',
+          'X-Requested-With': 'XMLHttpRequest'
+        },
+        body: JSON.stringify(payload)
+      });
     })
     .then(function(res) {
       if (!res.ok) throw new Error('HTTP ' + res.status);
@@ -1873,7 +1859,6 @@
       return syncWork.then(function() { return addedItem; });
     })
     .then(function(addedItem) {
-      if (typeof refreshPdpRingCartCache === 'function') refreshPdpRingCartCache();
       if (typeof window.bonitaTrackEvent === 'function') {
         window.bonitaTrackEvent('add_to_cart', {
           currency: 'USD',
@@ -2028,24 +2013,21 @@
       }
     }
 
-    // Initialize PDP Ring Resizing selector with exact parsed ring size & live cart subtotal
+    // Initialize PDP Ring Size selector (clean 9-size real variants, zero workshop mention)
     if (document.getElementById('pdpRingSizingBox')) {
-      var parsedSzTxt = sizeEl ? sizeEl.textContent.trim() : '';
-      if (window.BonitaRingSizing) {
-        pdpRingBaseSize = window.BonitaRingSizing.parseRingBaseSize(parsedSzTxt, title);
-      } else {
-        var mFallback = (parsedSzTxt + ' ' + title).match(/\btalla\s*(\d+(?:\.\d+)?)\b/i);
-        pdpRingBaseSize = mFallback ? parseFloat(mFallback[1]) : null;
-      }
-      updatePdpRingSizingUI();
-      if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', function() {
-          renderPdpRingGrid9();
-          refreshPdpRingCartCache();
-        });
-      } else {
+      var initRingUI = function() {
         renderPdpRingGrid9();
-        refreshPdpRingCartCache();
+        updatePdpRingSizingUI();
+        if (window.BonitaRingSizing) {
+          window.BonitaRingSizing.loadLiveConfig().then(function() {
+            updatePdpRingSizingUI();
+          });
+        }
+      };
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initRingUI);
+      } else {
+        initRingUI();
       }
     }
   })();

@@ -1,187 +1,48 @@
 {% comment %}
-  La Bonita Jewelry — Motor Centralizado de Ajuste de Talla de Anillos v2 (9 Tallas · Inventario Compartido)
-  - 1 solo SKU físico en Shopify + POS => 9 tallas seleccionables (-2.0 a +2.0 en pasos de 0.5) SIN sobreventa.
-  - Mismas fotografías, precio actualizado en vivo según tarifa de taller centralizada desde el CRM:
-      https://la-bonita-crm.vercel.app/api/storefront/ring-sizing-config
-  - Tarifas por defecto (editables centralmente en integration_configs.ring_resizing):
-      -2.0: $25 | -1.5: $25 | -1.0: $20 | -0.5: $20 | 0 (Original): $0
-      +0.5: $20 | +1.0: $30 | +1.5: $40 | +2.0: $50
-  - Sincroniza automáticamente los cargos con variantes ocultas (`SERV-TALLA-20/25/30/40/50`) en carrito y checkout.
-  - Mantiene compatibilidad total con carritos previos ($35/$45).
+  La Bonita Jewelry — Motor Nativo de Tallas de Anillos v3 (9 Variantes Shopify · Inventario Físico Compartido)
+  - El cliente visualiza ÚNICAMENTE la talla y su precio final integrado (CERO menciones a taller, modificaciones o recargos).
+  - Plazo estimado de envío dinámico:
+      • Talla original: 1 a 3 días hábiles
+      • Otras tallas: aproximadamente 7 días
+  - Inventario físico compartido (protección en navegador + sincronización atómica por webhook en servidor).
+  - Limpia automáticamente cualquier ítem heredado `SERV-TALLA-*` de carritos antiguos.
 {% endcomment %}
 <script>
 (function() {
-  if (window.BonitaRingSizing && window.BonitaRingSizing.__v === 2) return;
+  if (window.BonitaRingSizing && window.BonitaRingSizing.__v === 3) return;
 
   var CONFIG_ENDPOINT = 'https://la-bonita-crm.vercel.app/api/storefront/ring-sizing-config';
   var SERVICE_HANDLE = 'servicio-ajuste-talla-anillo';
-  var LEGACY_ACHICAR_ID = 68033078460512; // $35
-  var LEGACY_AGRANDAR_ID = 68033078493280; // $45
-  var FULL_SIZES = [3.5, 4, 4.5, 5, 5.5, 6, 6.5, 7, 7.5, 8, 8.5, 9, 9.5, 10, 10.5, 11, 11.5, 12, 12.5, 13, 13.5, 14];
-  var DEFAULT_OFFSETS = [-2, -1.5, -1, -0.5, 0, 0.5, 1, 1.5, 2];
+  var LEGACY_SERVICE_VIDS = {
+    68033078460512: true,
+    68033078493280: true,
+    68122068353120: true,
+    68122068385888: true,
+    68122068418656: true,
+    68122068451424: true,
+    68122068484192: true
+  };
 
   var liveConfig = {
-    mode: 'stepped_workshop_v2',
+    mode: 'native_variants_v3',
     defaultEnabled: true,
-    leadTimeLabel: '1 a 3 días hábiles adicionales de preparación en taller',
-    feesUsd: {
-      '-2.0': 25,
-      '-1.5': 25,
-      '-1.0': 20,
-      '-0.5': 20,
-      '0': 0,
-      '+0.5': 20,
-      '+1.0': 30,
-      '+1.5': 40,
-      '+2.0': 50
-    },
-    feeVariantMap: {
-      '20': 68122068353120,
-      '25': 68122068385888,
-      '30': 68122068418656,
-      '35': 68033078460512,
-      '40': 68122068451424,
-      '45': 68033078493280,
-      '50': 68122068484192
-    }
+    lowerSurchargeUsd: 35,
+    upperSurchargeUsd: 45,
+    origShippingLabel: '1 a 3 días hábiles',
+    modShippingLabel: 'aproximadamente 7 días'
   };
 
   var _configLoaded = false;
   var _configPromise = null;
-  var _syncQueue = Promise.resolve();
+  var _productJsCache = {};
+  var _sharedStockRegistry = {}; // productId -> maxSharedStock
   var _isInternalFetch = false;
 
-  function offsetKey(delta) {
-    var d = Math.round(Number(delta) * 2) / 2;
-    if (d === 0) return '0';
-    return (d > 0 ? '+' : '') + d.toFixed(1);
-  }
-
-  function allServiceVariantIds() {
-    var set = {};
-    set[LEGACY_ACHICAR_ID] = true;
-    set[LEGACY_AGRANDAR_ID] = true;
-    for (var k in liveConfig.feeVariantMap) {
-      if (Object.prototype.hasOwnProperty.call(liveConfig.feeVariantMap, k)) {
-        set[Number(liveConfig.feeVariantMap[k])] = true;
-      }
-    }
-    return set;
-  }
-
-  function isServiceItem(it) {
-    if (!it) return false;
-    var vid = Number(it.variant_id || it.id || 0);
-    if (allServiceVariantIds()[vid]) return true;
-    if (it.handle === SERVICE_HANDLE) return true;
-    var sku = String(it.sku || '').toUpperCase();
-    return sku.indexOf('SERV-TALLA-') === 0 || sku === 'SERV-ACHICAR-ANILLO' || sku === 'SERV-AGRANDAR-ANILLO';
-  }
-
-  function formatMoneyUsd(cents) {
-    var v = (Number(cents || 0) / 100);
-    return '$' + v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  }
-
-  function parseRingBaseSize(rawSize, title) {
-    var sources = [String(rawSize || ''), String(title || '')];
-    for (var s = 0; s < sources.length; s++) {
-      var txt = sources[s];
-      if (!txt) continue;
-      if (/tallas\s+\d+(?:\.\d+)?\s*(?:y|&|,|-)\s*\d+/i.test(txt)) {
-        return null;
-      }
-      var m = txt.match(/\btalla\s*(\d+(?:\.\d+)?)\b/i);
-      if (m) {
-        var n = parseFloat(m[1]);
-        if (!isNaN(n) && n >= 3.5 && n <= 14.5) return n;
-      }
-      var mSize = txt.match(/\bsize\s*(\d+(?:\.\d+)?)\b/i);
-      if (mSize) {
-        var ns = parseFloat(mSize[1]);
-        if (!isNaN(ns) && ns >= 3.5 && ns <= 14.5) return ns;
-      }
-      if (s === 0) {
-        var m2 = txt.trim().match(/^(\d+(?:\.\d+)?)$/);
-        if (m2) {
-          var n2 = parseFloat(m2[1]);
-          if (!isNaN(n2) && n2 >= 3.5 && n2 <= 14.5) return n2;
-        }
-      }
-    }
-    return null;
-  }
-
-  function getFeeForDelta(delta) {
-    var key = offsetKey(delta);
-    if (key === '0') return 0;
-    var val = Number(liveConfig.feesUsd[key]);
-    if (isFinite(val) && val >= 0) return Math.round(val);
-    return delta < 0 ? 25 : 40;
-  }
-
-  function getSteppedSizeOptions(baseSize) {
-    if (baseSize === null || isNaN(baseSize)) return [];
-    var out = [];
-    for (var i = 0; i < DEFAULT_OFFSETS.length; i++) {
-      var d = DEFAULT_OFFSETS[i];
-      var target = Math.round((Number(baseSize) + d) * 2) / 2;
-      if (target < 3 || target > 15) continue;
-      var feeUsd = getFeeForDelta(d);
-      var key = offsetKey(d);
-      out.push({
-        targetSize: target,
-        baseSize: Number(baseSize),
-        delta: d,
-        deltaKey: key,
-        isOriginal: d === 0,
-        action: d === 0 ? 'none' : (d < 0 ? 'achicar' : 'agrandar'),
-        feeUsd: feeUsd,
-        feeVariantId: feeUsd > 0 ? Number(liveConfig.feeVariantMap[String(feeUsd)] || 0) : 0
-      });
-    }
-    return out;
-  }
-
-  function getSizeOptions(action, baseSize) {
-    if (action === 'achicar') {
-      if (baseSize !== null && !isNaN(baseSize)) {
-        return FULL_SIZES.filter(function(sz) { return sz < baseSize && sz >= baseSize - 2; }).reverse();
-      }
-      return [6.5, 6, 5.5, 5];
-    }
-    if (action === 'agrandar') {
-      if (baseSize !== null && !isNaN(baseSize)) {
-        return FULL_SIZES.filter(function(sz) { return sz > baseSize && sz <= baseSize + 2; });
-      }
-      return [7.5, 8, 8.5, 9];
-    }
-    return [];
-  }
-
-  function resolveFeeVariantId(feeUsd) {
-    var f = Math.round(Number(feeUsd || 0));
-    if (f <= 0) return 0;
-    if (liveConfig.feeVariantMap[String(f)]) return Number(liveConfig.feeVariantMap[String(f)]);
-    // Fallback to nearest available tariff variant
-    var keys = Object.keys(liveConfig.feeVariantMap).map(Number).filter(function(n) { return n > 0; }).sort(function(a, b) { return Math.abs(a - f) - Math.abs(b - f); });
-    return keys.length > 0 ? Number(liveConfig.feeVariantMap[String(keys[0])]) : 0;
-  }
-
-  function buildSteppedLineProperties(opt) {
-    if (!opt || opt.isOriginal || opt.feeUsd <= 0) return null;
-    var verb = opt.delta < 0 ? 'Achicar' : 'Agrandar';
-    return {
-      'Talla Seleccionada': 'Talla ' + opt.targetSize + ' (Original: ' + opt.baseSize + ')',
-      'Ajuste de Taller': verb + ' ' + opt.deltaKey + ' talla (+$' + opt.feeUsd + ' USD)',
-      'Preparación Estimada': liveConfig.leadTimeLabel,
-      '_ring_resize_type': opt.action,
-      '_ring_orig_size': String(opt.baseSize),
-      '_ring_target_size': String(opt.targetSize),
-      '_ring_resize_delta': opt.deltaKey,
-      '_ring_resize_fee_usd': String(opt.feeUsd),
-      '_ring_workshop_required': 'true'
-    };
+  function internalFetch(url, opts) {
+    _isInternalFetch = true;
+    var p = window.fetch(url, opts);
+    _isInternalFetch = false;
+    return p;
   }
 
   function loadLiveConfig() {
@@ -191,10 +52,10 @@
       .then(function(r) { return r.json(); })
       .then(function(data) {
         if (data && data.ok && data.config) {
-          if (data.config.feesUsd) liveConfig.feesUsd = data.config.feesUsd;
-          if (data.config.feeVariantMap) liveConfig.feeVariantMap = data.config.feeVariantMap;
-          if (data.config.leadTimeLabel) liveConfig.leadTimeLabel = data.config.leadTimeLabel;
-          if (typeof data.config.defaultEnabled === 'boolean') liveConfig.defaultEnabled = data.config.defaultEnabled;
+          if (data.config.origShippingLabel) liveConfig.origShippingLabel = data.config.origShippingLabel;
+          if (data.config.modShippingLabel) liveConfig.modShippingLabel = data.config.modShippingLabel;
+          if (typeof data.config.lowerSurchargeUsd === 'number') liveConfig.lowerSurchargeUsd = data.config.lowerSurchargeUsd;
+          if (typeof data.config.upperSurchargeUsd === 'number') liveConfig.upperSurchargeUsd = data.config.upperSurchargeUsd;
         }
         _configLoaded = true;
         return liveConfig;
@@ -205,11 +66,178 @@
     return _configPromise;
   }
 
-  function internalFetch(url, opts) {
-    _isInternalFetch = true;
-    var p = window.fetch(url, opts);
-    _isInternalFetch = false;
-    return p;
+  function isLegacyServiceItem(it) {
+    if (!it) return false;
+    var vid = Number(it.variant_id || it.id || 0);
+    if (LEGACY_SERVICE_VIDS[vid]) return true;
+    if (it.handle === SERVICE_HANDLE) return true;
+    var sku = String(it.sku || '').toUpperCase();
+    return sku.indexOf('SERV-TALLA-') === 0 || sku === 'SERV-ACHICAR-ANILLO' || sku === 'SERV-AGRANDAR-ANILLO';
+  }
+
+  function formatSizeNum(n) {
+    var r = Math.round(Number(n) * 2) / 2;
+    return (r % 1 === 0) ? String(Math.round(r)) : r.toFixed(1);
+  }
+
+  function parseHalfSize(raw) {
+    if (raw === null || raw === undefined) return null;
+    var txt = String(raw).replace(/^talla\s*/i, '').replace(/^size\s*/i, '').trim();
+    var m = txt.match(/^(\d+(?:\.\d+)?)$/);
+    if (!m) return null;
+    var n = parseFloat(m[1]);
+    if (isNaN(n) || n < 3 || n > 15.5) return null;
+    return Math.round(n * 2) / 2;
+  }
+
+  function parseRingBaseSize(rawSize, title, tagsArr) {
+    if (Array.isArray(tagsArr)) {
+      for (var i = 0; i < tagsArr.length; i++) {
+        var t = String(tagsArr[i] || '').trim();
+        var mo = t.match(/^talla-orig:(\d+(?:\.\d+)?)$/i);
+        if (mo) {
+          var no = parseFloat(mo[1]);
+          if (!isNaN(no) && no >= 3 && no <= 15.5) return Math.round(no * 2) / 2;
+        }
+      }
+    }
+    var sources = [String(rawSize || ''), String(title || '')];
+    for (var s = 0; s < sources.length; s++) {
+      var txt = sources[s];
+      if (!txt) continue;
+      if (/tallas\s+\d+(?:\.\d+)?\s*(?:y|&|,|-|\/)\s*\d+/i.test(txt)) return null;
+      var m = txt.match(/\b(?:talla|size)\s*(\d+(?:\.\d+)?)\b/i);
+      if (m) {
+        var n = parseFloat(m[1]);
+        if (!isNaN(n) && n >= 3 && n <= 15.5) return Math.round(n * 2) / 2;
+      }
+      if (s === 0) {
+        var direct = parseHalfSize(txt);
+        if (direct !== null) return direct;
+      }
+    }
+    return null;
+  }
+
+  function registerSharedStock(productId, stockQty) {
+    var pid = Number(productId || 0);
+    var qty = Number(stockQty);
+    if (pid > 0 && isFinite(qty) && qty >= 0) {
+      _sharedStockRegistry[pid] = Math.max(0, Math.round(qty));
+    }
+  }
+
+  function extractNativeRingModel(params) {
+    var variants = Array.isArray(params.variants) ? params.variants : [];
+    var tags = Array.isArray(params.tags) ? params.tags : [];
+    var title = String(params.title || '');
+    var stockMap = params.stockMap || null;
+    var productId = Number(params.productId || 0);
+
+    var tagsLow = tags.map(function(t) { return String(t || '').toLowerCase().trim(); });
+    var has9Active = tagsLow.indexOf('tallas-9-activo') !== -1;
+    var isDisabled = tagsLow.indexOf('sin-ajuste-talla') !== -1 || tagsLow.indexOf('no-resizing') !== -1;
+    var origSize = parseRingBaseSize('', title, tags);
+
+    if (origSize === null && variants.length > 0) {
+      // Variant #1 or lowest-priced variant is the original size
+      var sortedByPrice = variants.slice().sort(function(a, b) {
+        return Number(a.price || 0) - Number(b.price || 0);
+      });
+      origSize = parseHalfSize(sortedByPrice[0].option1 || sortedByPrice[0].title);
+    }
+
+    var parsedVariants = [];
+    var minStock = Infinity;
+    var anyUnavailable = false;
+
+    for (var i = 0; i < variants.length; i++) {
+      var v = variants[i];
+      var sz = parseHalfSize(v.option1 || (v.options && v.options[0]) || v.title);
+      if (sz === null && variants.length === 1 && origSize !== null) {
+        sz = origSize;
+      }
+      var vQty = null;
+      if (stockMap && Object.prototype.hasOwnProperty.call(stockMap, String(v.id))) {
+        vQty = Math.max(0, Number(stockMap[String(v.id)] || 0));
+      } else if (typeof v.inventory_quantity === 'number') {
+        vQty = Math.max(0, Number(v.inventory_quantity));
+      }
+      if (vQty !== null && vQty < minStock) minStock = vQty;
+      if (v.available === false) anyUnavailable = true;
+
+      var isOrig = (origSize !== null && sz !== null) ? (Math.abs(sz - origSize) < 0.01) : (i === 0);
+      parsedVariants.push({
+        id: Number(v.id),
+        sku: String(v.sku || ''),
+        size: sz,
+        sizeLabel: sz !== null ? formatSizeNum(sz) : String(v.title || 'Estándar'),
+        priceCents: Number(v.price || 0),
+        compareAtCents: Number(v.compare_at_price || 0),
+        available: Boolean(v.available !== false),
+        isOriginal: isOrig,
+        delta: (origSize !== null && sz !== null) ? (Math.round((sz - origSize) * 2) / 2) : 0
+      });
+    }
+
+    // Shared inventory rule: if any sibling variant sold out (available=false or minStock=0), all 9 sizes are exhausted
+    var sharedStock = (minStock !== Infinity) ? minStock : (anyUnavailable ? 0 : 1);
+    if (has9Active && anyUnavailable) {
+      sharedStock = 0;
+    }
+    if (sharedStock <= 0 && has9Active) {
+      for (var k = 0; k < parsedVariants.length; k++) {
+        parsedVariants[k].available = false;
+      }
+    }
+
+    if (productId > 0 && isFinite(sharedStock)) {
+      registerSharedStock(productId, sharedStock);
+    }
+
+    // Sort numerically ascending so buttons read naturally (e.g. 5, 5.5, 6, 6.5, 7, 7.5, 8, 8.5, 9)
+    parsedVariants.sort(function(a, b) {
+      if (a.size !== null && b.size !== null) return a.size - b.size;
+      return 0;
+    });
+
+    var defaultSelected = null;
+    for (var d = 0; d < parsedVariants.length; d++) {
+      if (parsedVariants[d].isOriginal) {
+        defaultSelected = parsedVariants[d];
+        break;
+      }
+    }
+    if (!defaultSelected && parsedVariants.length > 0) defaultSelected = parsedVariants[0];
+
+    return {
+      has9Active: has9Active,
+      isDisabled: isDisabled,
+      originalSize: origSize,
+      sharedStock: sharedStock,
+      variants: parsedVariants,
+      defaultVariant: defaultSelected
+    };
+  }
+
+  function getShippingLabel(isOriginal) {
+    return isOriginal ? liveConfig.origShippingLabel : liveConfig.modShippingLabel;
+  }
+
+  /**
+   * Underscore-prefixed properties are 100% hidden from the buyer in Shopify Cart & Hosted Checkout,
+   * while stored on Order Line Items for internal workshop identification.
+   */
+  function buildHiddenInternalProperties(origSize, targetSize) {
+    if (origSize === null || targetSize === null) return null;
+    var delta = Math.round((Number(targetSize) - Number(origSize)) * 2) / 2;
+    if (Math.abs(delta) < 0.01) return null;
+    return {
+      '_lbj_orig_size': formatSizeNum(origSize),
+      '_lbj_target_size': formatSizeNum(targetSize),
+      '_lbj_size_delta': (delta > 0 ? '+' : '') + delta.toFixed(1),
+      '_lbj_workshop_mod': delta < 0 ? 'achicar' : 'agrandar'
+    };
   }
 
   function fetchCartRaw() {
@@ -218,21 +246,6 @@
       cache: 'no-store',
       headers: { 'Accept': 'application/json' }
     }).then(function(r) { return r.json(); });
-  }
-
-  function computeMerchCents(cart) {
-    var items = (cart && Array.isArray(cart.items)) ? cart.items : [];
-    var total = 0;
-    for (var i = 0; i < items.length; i++) {
-      if (!isServiceItem(items[i])) {
-        total += Number(items[i].final_line_price != null ? items[i].final_line_price : (items[i].line_price || 0));
-      }
-    }
-    return total;
-  }
-
-  function getCartMerchandiseCents() {
-    return fetchCartRaw().then(computeMerchCents).catch(function() { return 0; });
   }
 
   function refreshCartDrawerDom() {
@@ -262,188 +275,164 @@
     });
   }
 
-  function doSyncCart(options) {
-    options = options || {};
-    return loadLiveConfig().then(fetchCartRaw).then(function(cart) {
+  /**
+   * Before adding a shared-stock ring variant to cart, ensures total quantity across all 9 size variants
+   * of that same physical ring in the buyer's cart never exceeds `sharedStock`.
+   */
+  function enforceSharedStockBeforeAdd(productId, targetVariantId, requestedQty, sharedStock) {
+    var pid = Number(productId || 0);
+    var maxStock = (typeof sharedStock === 'number' && isFinite(sharedStock))
+      ? Math.max(0, Math.round(sharedStock))
+      : (_sharedStockRegistry[pid] !== undefined ? _sharedStockRegistry[pid] : null);
+
+    if (!pid || maxStock === null || maxStock <= 0) {
+      return Promise.resolve({ allowedQty: Math.max(1, Number(requestedQty || 1)) });
+    }
+
+    var cappedReq = Math.max(1, Math.min(maxStock, Number(requestedQty || 1)));
+    return fetchCartRaw().then(function(cart) {
       var items = Array.isArray(cart.items) ? cart.items : [];
-      var neededByVid = {};
-      var currentByVid = {};
-      var keysByVid = {};
-      var hasAnyWorkshopRing = false;
+      var siblingItems = [];
+      var existingTotal = 0;
+      for (var i = 0; i < items.length; i++) {
+        var it = items[i];
+        if (Number(it.product_id) === pid) {
+          existingTotal += Number(it.quantity || 0);
+          siblingItems.push(it);
+        }
+      }
+      if (existingTotal + cappedReq <= maxStock) {
+        return { allowedQty: cappedReq };
+      }
+
+      // Free room by trimming previous size selections of this same ring so total stays <= maxStock
+      var needToRemove = (existingTotal + cappedReq) - maxStock;
+      var updates = {};
+      var touched = false;
+      for (var s = 0; s < siblingItems.length && needToRemove > 0; s++) {
+        var sib = siblingItems[s];
+        var curQ = Number(sib.quantity || 0);
+        var drop = Math.min(curQ, needToRemove);
+        updates[sib.key] = Math.max(0, curQ - drop);
+        needToRemove -= drop;
+        touched = true;
+      }
+      if (!touched) return { allowedQty: cappedReq };
+
+      return internalFetch('/cart/update.js', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify({ updates: updates })
+      }).then(function() {
+        return { allowedQty: cappedReq, replacedPreviousSize: true };
+      });
+    }).catch(function() {
+      return { allowedQty: cappedReq };
+    });
+  }
+
+  /**
+   * Cleans any legacy `SERV-TALLA-*` workshop line items left in old browser carts and enforces shared-stock caps.
+   */
+  function syncCart(options) {
+    options = options || {};
+    return fetchCartRaw().then(function(cart) {
+      var items = Array.isArray(cart.items) ? cart.items : [];
+      var updates = {};
+      var hasUpdates = false;
+      var byPid = {};
 
       for (var i = 0; i < items.length; i++) {
         var it = items[i];
-        var vid = Number(it.variant_id || 0);
-        if (isServiceItem(it)) {
-          currentByVid[vid] = (currentByVid[vid] || 0) + Number(it.quantity || 0);
-          if (!keysByVid[vid]) keysByVid[vid] = [];
-          keysByVid[vid].push(it.key);
+        if (isLegacyServiceItem(it)) {
+          updates[it.key] = 0;
+          hasUpdates = true;
           continue;
         }
-        var props = it.properties || {};
-        if (props._ring_resize_fee_usd && Number(props._ring_resize_fee_usd) > 0) {
-          var feeVid = resolveFeeVariantId(Number(props._ring_resize_fee_usd));
-          if (feeVid > 0) {
-            neededByVid[feeVid] = (neededByVid[feeVid] || 0) + Number(it.quantity || 1);
-            hasAnyWorkshopRing = true;
-          }
-        } else if (props._ring_resize_type === 'achicar' || props._ring_resize_type === 'agrandar') {
-          // Legacy fallback
-          var merchCents = computeMerchCents(cart);
-          if (merchCents <= 25000) {
-            var legVid = props._ring_resize_type === 'achicar' ? LEGACY_ACHICAR_ID : LEGACY_AGRANDAR_ID;
-            neededByVid[legVid] = (neededByVid[legVid] || 0) + Number(it.quantity || 1);
-            hasAnyWorkshopRing = true;
-          }
-        }
-      }
-
-      var allVids = {};
-      Object.keys(neededByVid).forEach(function(k) { allVids[k] = true; });
-      Object.keys(currentByVid).forEach(function(k) { allVids[k] = true; });
-
-      var updatesObj = {};
-      var hasUpdates = false;
-      var itemsToAdd = [];
-
-      Object.keys(allVids).forEach(function(vk) {
-        var vid = Number(vk);
-        var need = neededByVid[vid] || 0;
-        var cur = currentByVid[vid] || 0;
-        var keys = keysByVid[vid] || [];
-        if (cur !== need) {
-          if (keys.length > 0) {
-            updatesObj[keys[0]] = need;
-            for (var x = 1; x < keys.length; x++) updatesObj[keys[x]] = 0;
+        var pid = Number(it.product_id || 0);
+        if (pid > 0 && _sharedStockRegistry[pid] !== undefined) {
+          var cap = _sharedStockRegistry[pid];
+          var used = byPid[pid] || 0;
+          var q = Number(it.quantity || 0);
+          if (used + q > cap) {
+            var keep = Math.max(0, cap - used);
+            updates[it.key] = keep;
             hasUpdates = true;
-          } else if (need > 0) {
-            itemsToAdd.push({
-              id: vid,
-              quantity: need,
-              properties: { 'Servicio': 'Modificación de talla en taller · La Bonita Joyería' }
-            });
+            byPid[pid] = used + keep;
+          } else {
+            byPid[pid] = used + q;
           }
         }
-      });
-
-      var chain = Promise.resolve();
-      var changed = false;
-
-      if (hasUpdates) {
-        changed = true;
-        chain = chain.then(function() {
-          return internalFetch('/cart/update.js', {
-            method: 'POST',
-            credentials: 'same-origin',
-            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-            body: JSON.stringify({
-              updates: updatesObj,
-              attributes: { 'taller_ajuste_talla': hasAnyWorkshopRing ? 'SI' : 'NO' }
-            })
-          }).then(function(r) { return r.json(); });
-        });
-      }
-      if (itemsToAdd.length > 0) {
-        changed = true;
-        chain = chain.then(function() {
-          return internalFetch('/cart/add.js', {
-            method: 'POST',
-            credentials: 'same-origin',
-            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-            body: JSON.stringify({ items: itemsToAdd })
-          }).then(function(r) { return r.json(); });
-        }).then(function() {
-          return internalFetch('/cart/update.js', {
-            method: 'POST',
-            credentials: 'same-origin',
-            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-            body: JSON.stringify({ attributes: { 'taller_ajuste_talla': hasAnyWorkshopRing ? 'SI' : 'NO' } })
-          }).then(function(r) { return r.json(); });
-        });
       }
 
-      return chain.then(function() {
-        if (!changed) return { changed: false, cart: cart };
-        return fetchCartRaw().then(function(freshCart) {
-          updateHeaderBadges(freshCart);
-          var post = options.skipDrawerRefresh ? Promise.resolve() : refreshCartDrawerDom();
-          return post.then(function() { return { changed: true, cart: freshCart }; });
-        });
-      });
-    });
-  }
+      if (!hasUpdates) return { changed: false, cart: cart };
 
-  function syncCart(options) {
-    var next = _syncQueue.then(function() { return doSyncCart(options); }).catch(function(err) {
-      console.warn('BonitaRingSizing v2 sync error:', err);
+      return internalFetch('/cart/update.js', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify({ updates: updates })
+      })
+      .then(function(r) { return r.json(); })
+      .then(function(freshCart) {
+        updateHeaderBadges(freshCart);
+        var post = options.skipDrawerRefresh ? Promise.resolve() : refreshCartDrawerDom();
+        return post.then(function() { return { changed: true, cart: freshCart }; });
+      });
+    }).catch(function(err) {
       return { changed: false, error: err };
     });
-    _syncQueue = next.then(function() {}, function() {});
-    return next;
   }
 
-  if (typeof window.fetch === 'function' && !window.__lbRingFetchWrapped) {
-    window.__lbRingFetchWrapped = true;
-    var origFetch = window.fetch.bind(window);
-    var syncTimer = null;
-    window.fetch = function(input, init) {
-      var url = (typeof input === 'string') ? input : (input && input.url ? input.url : '');
-      var isExternalCartMutation = !_isInternalFetch && /\/cart\/(change|update|clear)(?:\.js)?(?:\?|$)/i.test(url);
-      var p = origFetch(input, init);
-      if (isExternalCartMutation) {
-        p.then(function(resp) {
-          if (resp && resp.ok) {
-            clearTimeout(syncTimer);
-            syncTimer = setTimeout(function() {
-              syncCart().then(function(res) {
-                if (res && res.changed && window.location.pathname.indexOf('/cart') !== -1) {
-                  window.location.reload();
-                }
-              });
-            }, 220);
-          }
-        }).catch(function() {});
-      }
-      return p;
-    };
+  function fetchProductJson(urlOrHandle) {
+    var raw = String(urlOrHandle || '').trim();
+    if (!raw) return Promise.resolve(null);
+    var handle = raw;
+    var m = raw.match(/\/products\/([^/?#]+)/i);
+    if (m) handle = m[1];
+    handle = handle.replace(/\.js$/i, '');
+    if (!handle) return Promise.resolve(null);
+    if (_productJsCache[handle]) return Promise.resolve(_productJsCache[handle]);
+
+    return internalFetch('/products/' + encodeURIComponent(handle) + '.js', {
+      credentials: 'same-origin',
+      headers: { 'Accept': 'application/json' }
+    })
+      .then(function(r) { return r.ok ? r.json() : null; })
+      .then(function(data) {
+        if (data && data.id) _productJsCache[handle] = data;
+        return data;
+      })
+      .catch(function() { return null; });
   }
 
   if (window.location.pathname.indexOf('/cart') !== -1) {
-    var runCartPageCheck = function() {
+    var runCartCheck = function() {
       syncCart({ skipDrawerRefresh: true }).then(function(res) {
         if (res && res.changed) window.location.reload();
       });
     };
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', runCartPageCheck);
-    else runCartPageCheck();
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', runCartCheck);
+    else runCartCheck();
   }
 
+  loadLiveConfig();
+
   window.BonitaRingSizing = {
-    __v: 2,
-    SERVICE_HANDLE: SERVICE_HANDLE,
+    __v: 3,
     getLiveConfig: function() { return liveConfig; },
     loadLiveConfig: loadLiveConfig,
-    isServiceItem: isServiceItem,
-    formatMoneyUsd: formatMoneyUsd,
+    isServiceItem: isLegacyServiceItem,
+    formatSizeNum: formatSizeNum,
+    parseHalfSize: parseHalfSize,
     parseRingBaseSize: parseRingBaseSize,
-    getFeeForDelta: getFeeForDelta,
-    getSteppedSizeOptions: getSteppedSizeOptions,
-    getSizeOptions: getSizeOptions,
-    buildSteppedLineProperties: buildSteppedLineProperties,
-    buildLineProperties: function(action, origSize, targetSize) {
-      var delta = (origSize && targetSize) ? (Number(targetSize) - Number(origSize)) : (action === 'achicar' ? -1 : 1);
-      var feeUsd = getFeeForDelta(delta);
-      return buildSteppedLineProperties({
-        targetSize: targetSize,
-        baseSize: origSize || targetSize,
-        delta: delta,
-        deltaKey: offsetKey(delta),
-        isOriginal: false,
-        action: action,
-        feeUsd: feeUsd
-      });
-    },
-    getCartMerchandiseCents: getCartMerchandiseCents,
+    registerSharedStock: registerSharedStock,
+    extractNativeRingModel: extractNativeRingModel,
+    getShippingLabel: getShippingLabel,
+    buildHiddenInternalProperties: buildHiddenInternalProperties,
+    enforceSharedStockBeforeAdd: enforceSharedStockBeforeAdd,
+    fetchProductJson: fetchProductJson,
     syncCart: syncCart,
     refreshCartDrawerDom: refreshCartDrawerDom
   };
